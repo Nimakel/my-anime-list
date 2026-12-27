@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Приглашения')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wide">
+    <h1>Приглашения</h1>
+    <p>По одной ссылке может зарегистрироваться один человек. Ссылка действует 7 дней.</p>
+    <p class="notice" th:if="${local}">Вы открыли сайт на своём компьютере, поэтому ссылки ниже работают только на нём. Чтобы пригласить других, включите временную ссылку, войдите через неё и скопируйте приглашение там.</p>
+    <form th:action="@{/admin/invitations}" method="post"><button class="main">Создать приглашение</button></form>
+    <p class="muted" th:if="${invitations.isEmpty()}">Приглашений пока нет.</p>
+    <ul class="list">
+        <li th:each="invitation : ${invitations}">
+            <th:block th:if="${invitation.usedBy != null}">
+                <span>Зарегистрировался <b th:text="${invitation.usedBy.login}"></b></span>
+                <span class="muted" th:text="${dates.format(invitation.usedAt)}"></span>
+            </th:block>
+            <th:block th:if="${invitation.usedBy == null}" th:with="expired=${invitation.expired}">
+                <span th:if="${expired}">Срок действия истёк</span>
+                <input th:unless="${expired}" readonly aria-label="Ссылка приглашения" th:value="${registrationUrl + invitation.code}">
+                <button th:unless="${expired}" type="button" data-copy>Скопировать</button>
+                <span class="muted" th:text="'до ' + ${dates.format(invitation.expiresAt)}"></span>
+                <form th:action="@{/admin/invitations/{id}/revoke(id=${invitation.id})}" method="post">
+                    <button class="link" th:text="${expired} ? 'Удалить' : 'Отозвать'"></button>
+                </form>
+            </th:block>
+        </li>
+    </ul>
+    <p id="copied" class="muted" role="status"></p>
+</main>
+<script th:src="@{/js/invitations.js}"></script>
+</body>
+</html>

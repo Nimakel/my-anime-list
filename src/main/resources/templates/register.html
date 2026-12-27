@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Регистрация')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <h1>Регистрация</h1>
+    <form th:action="@{/register}" th:object="${form}" method="post" class="fields">
+        <ul class="notice bad" role="alert" th:if="${#fields.hasAnyErrors()}">
+            <li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li>
+        </ul>
+        <input type="hidden" name="code" th:value="${code}">
+        <label for="login">Логин</label>
+        <input id="login" th:field="*{login}" autocomplete="username" autocapitalize="none" required minlength="3" maxlength="30" aria-describedby="login-hint">
+        <p id="login-hint" class="muted">От 3 до 30 латинских букв, цифр и знаков&nbsp;.&nbsp;_&nbsp;-</p>
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="40" aria-describedby="password-hint">
+        <p id="password-hint" class="muted">От 8 до 40 символов</p>
+        <label for="repeatPassword">Пароль ещё раз</label>
+        <input id="repeatPassword" name="repeatPassword" type="password" autocomplete="new-password" required>
+        <button class="main">Создать аккаунт</button>
+    </form>
+</main>
+</body>
+</html>

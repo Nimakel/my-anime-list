@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Вход')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <h1>Вход</h1>
+    <p class="notice" role="status" th:if="${param.registered}">Аккаунт создан. Войдите с новым логином и паролем.</p>
+    <p class="notice" role="status" th:if="${param.logout}">Вы вышли из аккаунта.</p>
+    <p class="notice bad" role="alert" th:if="${param.error}">Неверный логин или пароль.</p>
+    <form th:action="@{/login}" method="post" class="fields">
+        <label for="username">Логин</label>
+        <input id="username" name="username" autocomplete="username" autocapitalize="none" required autofocus>
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="main">Войти</button>
+    </form>
+    <p class="muted">Сайт пока открыт только для приглашённых. Чтобы создать аккаунт, откройте ссылку из приглашения.</p>
+</main>
+</body>
+</html>

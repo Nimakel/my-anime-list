@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Вики аниме'">Вики аниме</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600&display=swap">
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header th:fragment="header" class="top">
+    <a class="brand" th:href="@{/}">Вики аниме</a>
+    <nav sec:authorize="isAuthenticated()" aria-label="Сайт">
+        <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/invitations}">Приглашения</a>
+        <span class="muted" sec:authentication="name"></span>
+        <form th:action="@{/logout}" method="post"><button class="link">Выйти</button></form>
+    </nav>
+</header>
+</body>
+</html>
