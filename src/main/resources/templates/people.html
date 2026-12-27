@@ -10,12 +10,16 @@
     </div>
     <form class="search" method="get" th:action="@{/people}" role="search">
         <input type="search" name="q" th:value="${q}" placeholder="Имя в любом написании" aria-label="Имя">
+        <select name="job" aria-label="Основная роль">
+            <option value="">Все роли</option>
+            <option th:each="item : ${jobs}" th:value="${item}" th:text="${item.profession}" th:selected="${item == job}"></option>
+        </select>
         <button class="main">Найти</button>
     </form>
     <p class="muted" role="status" th:text="'Найдено: ' + ${people.size()}"></p>
     <p th:if="${people.isEmpty()}">Никого не нашлось. <a th:href="@{/people}">Показать всех</a></p>
     <ul class="names">
-        <li th:each="person : ${people}"><a th:href="@{/people/{id}(id=${person.id})}" th:text="${person.name}"></a></li>
+        <li th:each="person : ${people}"><a th:href="@{/people/{id}(id=${person.id})}"><span th:text="${person.name}"></span> <span class="muted" th:if="${mainJobs.containsKey(person.id)}" th:text="${mainJobs.get(person.id).profession}"></span></a></li>
     </ul>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>

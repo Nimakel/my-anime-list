@@ -23,6 +23,12 @@
         <textarea id="aliases" th:field="*{aliases}" rows="4" aria-describedby="aliases-hint"></textarea>
         <p id="aliases-hint" class="muted">Каждое с новой строки. По ним запись найдётся в поиске.</p>
         <th:block th:if="${section.person}">
+            <label for="mainJob">Основная роль</label>
+            <select id="mainJob" th:field="*{mainJob}" aria-describedby="job-hint">
+                <option value="">Определять по работам</option>
+                <option th:each="item : ${jobs}" th:value="${item}" th:text="${item.profession}"></option>
+            </select>
+            <p id="job-hint" class="muted">Без выбора сайт берёт роль, в которой у человека больше всего работ.</p>
             <label for="description">Описание</label>
             <textarea id="description" th:field="*{description}" maxlength="5000" rows="5"></textarea>
             <label for="birthDate">Дата рождения</label>

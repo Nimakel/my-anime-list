@@ -1,5 +1,6 @@
 package com.animelist.dto.request;
 
+import com.animelist.model.AnimeAuthor;
 import com.animelist.model.PartialDate;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
@@ -14,6 +15,8 @@ import lombok.EqualsAndHashCode;
 public class PersonForm extends NameForm {
     @Size(max = 5000, message = "Описание: не больше 5000 символов.")
     private String description;
+    /** Null means the most frequent job. */
+    private AnimeAuthor.Job mainJob;
     private String birthDate;
     private String deathDate;
     @Min(value = 1800, message = "Годы активности: от 1800 до 2100.")

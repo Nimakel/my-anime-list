@@ -83,6 +83,27 @@ class PeopleTests {
     }
 
     @Test
+    void mainJobIsMostFrequentUnlessAdminChoosesAnother() throws Exception {
+        Author person = person("Разносторонний Человек");
+        anime("Работа 1", person, Job.DIRECTOR, Job.COMPOSER);
+        anime("Работа 2", person, Job.COMPOSER);
+        flushAndClear();
+        assertThat(authorService.getMainJobs()).containsEntry(person.getId(), Job.COMPOSER);
+        mvc.perform(get("/people?q=Разносторонний&job=COMPOSER").with(USER))
+                .andExpect(content().string(containsString("Разносторонний Человек")));
+
+        mvc.perform(post("/admin/people/" + person.getId()).with(csrf()).with(ADMIN)
+                        .param("name", "Разносторонний Человек").param("mainJob", "DIRECTOR"))
+                .andExpect(status().is3xxRedirection());
+        flushAndClear();
+        mvc.perform(get("/people?q=Разносторонний&job=COMPOSER").with(USER))
+                .andExpect(content().string(not(containsString("Разносторонний Человек"))));
+        mvc.perform(get("/people/" + person.getId()).with(USER))
+                .andExpect(content().string(containsString("Основная роль")))
+                .andExpect(content().string(containsString("/people?job=DIRECTOR")));
+    }
+
+    @Test
     void similarNameNeedsConfirmation() throws Exception {
         long before = authorService.search("").size();
         mvc.perform(post("/admin/people/new").with(csrf()).with(ADMIN)

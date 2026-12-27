@@ -10,7 +10,8 @@
     </div>
     <p class="muted" th:unless="${person.aliases.isEmpty()}" th:text="'Другие написания: ' + ${#strings.listJoin(person.aliases, ', ')}"></p>
     <p class="description" th:if="${person.description}" th:text="${person.description}"></p>
-    <dl th:if="${person.birthDate != null or person.deathDate != null or person.activeFrom != null or person.activeTo != null}">
+    <dl th:if="${mainJob != null or person.birthDate != null or person.deathDate != null or person.activeFrom != null or person.activeTo != null}">
+        <th:block th:if="${mainJob}"><dt>Основная роль</dt><dd><a th:href="@{/people(job=${mainJob})}" th:text="${mainJob.profession}"></a></dd></th:block>
         <th:block th:if="${person.birthDate}"><dt>Дата рождения</dt><dd th:text="${person.birthDate.label()}"></dd></th:block>
         <th:block th:if="${person.deathDate}"><dt>Дата смерти</dt><dd th:text="${person.deathDate.label()}"></dd></th:block>
         <th:block th:if="${person.activeFrom != null or person.activeTo != null}"><dt>Годы активности</dt>
