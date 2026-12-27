@@ -16,6 +16,7 @@ import com.animelist.service.CatalogueService;
 import com.animelist.service.CommentService;
 import com.animelist.service.FavoriteService;
 import com.animelist.service.ImageService;
+import com.animelist.service.NewsService;
 import com.animelist.service.PersonalListService;
 import com.animelist.service.ReviewService;
 import org.springframework.data.domain.Sort;
@@ -40,6 +41,7 @@ public class CatalogueController {
     private final PersonalListService listService;
     private final FavoriteService favoriteService;
     private final ImageService imageService;
+    private final NewsService newsService;
     private final ReviewService reviewService;
     private final CommentService commentService;
     private final StudioRepository studioRepository;
@@ -54,6 +56,8 @@ public class CatalogueController {
         studios.stream().filter(s -> s.getId().equals(filter.getStudio())).findFirst()
                 .ifPresent(studio -> {
                     model.addAttribute("chosenStudio", studio);
+                    model.addAttribute("studioHasNews",
+                            newsService.hasStudioNews(studio.getId()));
                     model.addAttribute("imageSource", imageService.getSource(studio));
                 });
         return "catalogue";

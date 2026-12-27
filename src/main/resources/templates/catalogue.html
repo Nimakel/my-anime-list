@@ -13,6 +13,7 @@
         <div>
             <h2 th:text="${chosenStudio.name}"></h2>
             <p th:replace="~{image :: source}"></p>
+            <a th:if="${studioHasNews}" th:href="@{/news(studio=${chosenStudio.id})}">Новости студии</a>
             <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/studios/{id}(id=${chosenStudio.id})}">Изменить студию</a>
         </div>
     </div>

@@ -10,7 +10,8 @@ import java.time.format.DateTimeFormatter;
  * Values the comments.html and reviews.html fragments need on every page that shows them.
  */
 @ControllerAdvice(assignableTypes = {CatalogueController.class, PeopleController.class,
-        HeroController.class, PersonalListController.class, ModerationController.class})
+        HeroController.class, PersonalListController.class, ModerationController.class,
+        NewsController.class})
 public class SharedModel {
     @ModelAttribute("dates")
     public DateTimeFormatter dates() {

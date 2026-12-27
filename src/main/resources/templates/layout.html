@@ -17,6 +17,7 @@
         <a class="brand" th:href="@{/}">Вики аниме</a>
         <nav sec:authorize="isAuthenticated()" aria-label="Сайт">
             <a th:href="@{/}">Каталог</a>
+            <a th:href="@{/news}">Новости</a>
             <a th:href="@{/people}">Люди</a>
             <a th:href="@{/heroes}">Персонажи</a>
             <th:block sec:authorize="hasAuthority('ADMIN')">
@@ -67,5 +68,13 @@
     <b th:text="${anime.title}"></b>
     <span class="muted" th:text="${anime.kind.label} + ${anime.releaseYear != null ? ', ' + anime.releaseYear : ''} + ${anime.kind.name() != 'MOVIE' and anime.totalEpisodes != null ? ', ' + anime.totalEpisodes + ' сер.' : ''}"></span>
 </a>
+<article th:fragment="news(item)">
+    <img th:if="${item.imageId}" th:src="@{/images/{id}(id=${item.imageId})}" loading="lazy" alt="">
+    <div>
+        <h3><a th:href="@{/news/{id}(id=${item.id})}" th:text="${item.title}"></a></h3>
+        <p class="muted" th:text="${item.publishedAt != null ? dates.format(item.publishedAt) : 'Черновик, видят только администраторы'}"></p>
+        <p th:text="${#strings.abbreviate(item.text, 220)}"></p>
+    </div>
+</article>
 </body>
 </html>

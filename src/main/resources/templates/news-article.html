@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head(${news.title})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="article">
+    <p class="muted" th:text="${news.publishedAt != null ? dates.format(news.publishedAt) : 'Черновик, видят только администраторы'}"></p>
+    <h1 th:text="${news.title}"></h1>
+    <img class="picture" th:if="${news.imageId}" th:src="@{/images/{id}(id=${news.imageId})}" alt="">
+    <p th:replace="~{image :: source}"></p>
+    <p class="description" th:text="${news.text}"></p>
+    <dl th:unless="${people.isEmpty() and studios.isEmpty()}">
+        <dt>Связано с</dt>
+        <dd>
+            <ul class="linked">
+                <li th:each="person : ${people}"><a th:href="@{/people/{id}(id=${person.id})}" th:text="${person.name}"></a></li>
+                <li th:each="studio : ${studios}"><a th:href="@{/(studio=${studio.id})}" th:text="${studio.name}"></a></li>
+            </ul>
+        </dd>
+    </dl>
+    <div class="buttons">
+        <a class="button" th:href="@{/news}">Все новости</a>
+        <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/news/{id}(id=${news.id})}">Изменить</a>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
