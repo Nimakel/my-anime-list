@@ -3,7 +3,8 @@
 <body>
 <section th:fragment="comments(path, id)" id="comments">
     <h2>Комментарии</h2>
-    <form class="fields comment-form" th:action="@{/{path}/{id}/comments(path=${path},id=${id})}" method="post">
+    <p class="muted" sec:authorize="!hasAnyAuthority('USER', 'ADMIN')"><a th:href="@{/login}">Войдите</a>, чтобы оставить комментарий.</p>
+    <form sec:authorize="hasAnyAuthority('USER', 'ADMIN')" class="fields comment-form" th:action="@{/{path}/{id}/comments(path=${path},id=${id})}" method="post">
         <p class="bad" role="alert" th:if="${commentError}" th:text="${commentError}"></p>
         <label for="text">Ваш комментарий</label>
         <textarea id="text" name="text" rows="3" required th:maxlength="${maxCommentLength}" th:text="${commentText}"></textarea>

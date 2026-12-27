@@ -8,18 +8,36 @@
     <link rel="stylesheet" th:href="@{/css/site.css}">
 </head>
 <body>
-<header th:fragment="header" class="top">
-    <a class="brand" th:href="@{/}">Вики аниме</a>
-    <nav sec:authorize="isAuthenticated()" aria-label="Сайт">
-        <a th:href="@{/}">Каталог</a>
-        <a th:href="@{/people}">Люди</a>
-        <a th:href="@{/heroes}">Персонажи</a>
-        <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/studios}">Студии</a>
-        <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/invitations}">Приглашения</a>
-        <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/moderation}">Модерация</a>
-        <a th:href="@{/users/{login}(login=${#authentication.name})}" title="Мой список и избранное" th:text="${#authentication.name}"></a>
-        <form th:action="@{/logout}" method="post"><button class="link">Выйти</button></form>
-    </nav>
+<header th:fragment="header">
+    <div class="view-mode" th:if="${viewMode}">
+        <span th:text="${viewMode.explanation}"></span>
+        <form th:action="@{/view-as}" method="post"><button>Вернуть вид администратора</button></form>
+    </div>
+    <div class="top">
+        <a class="brand" th:href="@{/}">Вики аниме</a>
+        <nav sec:authorize="isAuthenticated()" aria-label="Сайт">
+            <a th:href="@{/}">Каталог</a>
+            <a th:href="@{/people}">Люди</a>
+            <a th:href="@{/heroes}">Персонажи</a>
+            <th:block sec:authorize="hasAuthority('ADMIN')">
+                <a th:href="@{/admin/studios}">Студии</a>
+                <a th:href="@{/admin/invitations}">Приглашения</a>
+                <a th:href="@{/admin/moderation}">Модерация</a>
+                <details class="view-as">
+                    <summary>Посмотреть как</summary>
+                    <form th:action="@{/view-as}" method="post">
+                        <button name="mode" value="USER">Обычный пользователь</button>
+                        <button name="mode" value="GUEST">Гость</button>
+                    </form>
+                </details>
+            </th:block>
+            <th:block sec:authorize="hasAnyAuthority('USER', 'ADMIN')">
+                <a th:href="@{/users/{login}(login=${#authentication.name})}" title="Мой список и избранное" th:text="${#authentication.name}"></a>
+                <form th:action="@{/logout}" method="post"><button class="link">Выйти</button></form>
+            </th:block>
+            <a sec:authorize="!hasAnyAuthority('USER', 'ADMIN')" th:href="@{/login}">Войти</a>
+        </nav>
+    </div>
 </header>
 <footer th:fragment="footer">
     Данные каталога: <a href="https://github.com/manami-project/anime-offline-database">anime-offline-database</a>

@@ -24,17 +24,20 @@
                 <dd><th:block th:each="studio, i : ${studios}"><a th:href="@{/(studio=${studio.id})}" th:text="${studio.name}"></a><th:block th:unless="${i.last}">, </th:block></th:block></dd></th:block>
             </dl>
             <div class="buttons">
-                <form th:replace="~{layout :: favorite('anime', ${anime.id})}"></form>
+                <th:block sec:authorize="hasAnyAuthority('USER', 'ADMIN')"><form th:replace="~{layout :: favorite('anime', ${anime.id})}"></form></th:block>
                 <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/anime/{id}(id=${anime.id})}">Изменить</a>
             </div>
         </div>
     </div>
     <section id="my">
-        <h2>Оценка и мой список</h2>
+        <h2 sec:authorize="hasAnyAuthority('USER', 'ADMIN')">Оценка и мой список</h2>
+        <h2 sec:authorize="!hasAnyAuthority('USER', 'ADMIN')">Оценка</h2>
         <th:block th:if="${problem != null or message != null}"><p th:replace="~{entry :: result}"></p></th:block>
         <p th:if="${rating.votes > 0}">Средняя оценка <b th:text="${#numbers.formatDecimal(rating.average, 1, 'NONE', 1, 'COMMA')}"></b>
             <span class="muted" th:text="'голосов: ' + ${rating.votes}"></span></p>
         <p class="muted" th:unless="${rating.votes > 0}">Оценок пока нет.</p>
+        <p class="muted" sec:authorize="!hasAnyAuthority('USER', 'ADMIN')"><a th:href="@{/login}">Войдите</a>, чтобы оценить тайтл и вести свой список.</p>
+        <th:block sec:authorize="hasAnyAuthority('USER', 'ADMIN')">
         <form th:if="${anime.out}" class="scores" th:action="@{/anime/{id}/rating(id=${anime.id})}" method="post" role="group" aria-label="Ваша оценка">
             <button th:each="i : ${#numbers.sequence(1, 10)}" name="score" th:value="${i}" th:text="${i}" th:aria-pressed="${i == score}"></button>
             <button th:if="${score}" class="link" name="score" value="">Снять оценку</button>
@@ -47,6 +50,7 @@
                 <div th:replace="~{entry :: note(${entry}, null)}"></div>
             </th:block>
         </div>
+        </th:block>
     </section>
     <section th:unless="${authors.isEmpty()}">
         <h2>Авторы</h2>

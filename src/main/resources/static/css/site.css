@@ -183,3 +183,12 @@ input[type=file]::file-selector-button { font: inherit; font-weight: 600; color:
 .life summary { display: inline-flex; list-style: none; }
 .life summary::-webkit-details-marker { display: none; }
 .life details p { padding-top: 6px; }
+
+.view-mode { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: center; padding: 8px max(16px, 4vw); background: var(--ink); color: var(--bg); }
+.view-mode button { border-color: currentColor; }
+.view-mode button:hover { background: var(--bg); color: var(--ink); }
+.view-as { position: relative; }
+.view-as summary { text-decoration: underline; text-underline-offset: 3px; }
+.view-as form { position: absolute; z-index: 1; right: 0; width: max-content; display: grid; gap: 6px; padding: 10px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
+.view-as :focus-visible { outline-color: var(--focus); }
+@media (max-width: 640px) { .view-as form { right: auto; left: 0; } }
