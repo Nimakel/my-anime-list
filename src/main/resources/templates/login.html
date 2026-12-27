@@ -7,6 +7,7 @@
     <h1>Вход</h1>
     <p class="notice" role="status" th:if="${param.registered}">Аккаунт создан. Войдите с новым логином и паролем.</p>
     <p class="notice" role="status" th:if="${param.logout}">Вы вышли из аккаунта.</p>
+    <p class="notice" role="status" th:if="${param.changed}">Права или пароль этого аккаунта изменились. Войдите снова.</p>
     <p class="notice bad" role="alert" th:if="${param.error}">Неверный логин или пароль.</p>
     <form th:action="@{/login}" method="post" class="fields">
         <label for="username">Логин</label>

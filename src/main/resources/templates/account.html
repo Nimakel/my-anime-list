@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Настройки')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <h1>Настройки</h1>
+    <p><a th:href="@{/users/{login}(login=${account.login})}">Вернуться в профиль</a></p>
+    <section>
+        <h2>Фото</h2>
+        <p class="notice" role="status" th:if="${photoMessage}" th:text="${photoMessage}"></p>
+        <p class="notice bad" role="alert" th:if="${photoError}" th:text="${photoError}"></p>
+        <img class="picture" th:if="${account.imageId}" th:src="@{/images/{id}(id=${account.imageId})}" alt="Ваше фото">
+        <form class="fields" th:action="@{/account/photo}" method="post" enctype="multipart/form-data">
+            <label for="photo" th:text="${account.imageId} ? 'Заменить файлом' : 'Файл'"></label>
+            <input id="photo" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-max-mb="10" required aria-describedby="photo-hint">
+            <p class="muted" id="photo-hint">JPEG, PNG, WebP или GIF до 10 МБ. Фото видно всем в списке пользователей и рядом с вашими комментариями.</p>
+            <button class="main">Сохранить фото</button>
+        </form>
+        <form th:if="${account.imageId}" th:action="@{/account/photo/delete}" method="post"><button class="link">Удалить фото</button></form>
+    </section>
+    <section id="password">
+        <h2>Пароль</h2>
+        <p class="notice" role="status" th:if="${passwordMessage}" th:text="${passwordMessage}"></p>
+        <ul class="notice bad" role="alert" th:unless="${#lists.isEmpty(passwordErrors)}">
+            <li th:each="error : ${passwordErrors}" th:text="${error}"></li>
+        </ul>
+        <form class="fields" th:action="@{/account/password}" method="post">
+            <input type="hidden" autocomplete="username" th:value="${account.login}">
+            <label for="oldPassword">Старый пароль</label>
+            <input id="oldPassword" name="oldPassword" type="password" autocomplete="current-password" required>
+            <label for="newPassword">Новый пароль</label>
+            <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="40" aria-describedby="password-hint">
+            <p id="password-hint" class="muted">От 8 до 40 символов</p>
+            <label for="repeatPassword">Подтвердить новый пароль</label>
+            <input id="repeatPassword" name="repeatPassword" type="password" autocomplete="new-password" required>
+            <button class="main">Сменить пароль</button>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script th:src="@{/js/image.js}"></script>
+</body>
+</html>

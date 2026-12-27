@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Импорт списка')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="article">
+    <h1>Импорт списка</h1>
+    <p><a th:href="@{/users/{login}(login=${#authentication.name})}">Вернуться в мой список</a></p>
+    <p>Загрузите файл со списком аниме из Shikimori (JSON или XML) или MyAnimeList (XML). Перенесутся статус, просмотренные серии, оценка и заметка. Заметки увидите только вы.</p>
+    <p class="notice bad" role="alert" th:if="${fileError}" th:text="${fileError}"></p>
+    <form class="fields" id="import" th:action="@{/account/import}" method="post" enctype="multipart/form-data">
+        <label for="file">Файл со списком</label>
+        <input id="file" name="file" type="file" accept=".json,.xml,.gz" data-max-mb="20" required>
+        <label class="check"><input type="checkbox" name="update" value="true"> <span>Обновить тайтлы, которые уже есть в моём списке</span></label>
+        <button class="main">Импортировать</button>
+        <p role="status" class="muted" id="progress"></p>
+    </form>
+    <section id="report" th:if="${report}">
+        <h2>Результат</h2>
+        <dl>
+            <dt>Записей в файле</dt><dd th:text="${report.total}"></dd>
+            <dt>Добавлено</dt><dd th:text="${report.added}"></dd>
+            <th:block th:if="${report.updated > 0}"><dt>Обновлено</dt><dd th:text="${report.updated}"></dd></th:block>
+            <th:block th:unless="${report.kept.isEmpty()}"><dt>Уже были в списке</dt><dd th:text="${report.kept.size()}"></dd></th:block>
+            <dt>Нет на сайте</dt><dd th:text="${report.missing.size()}"></dd>
+            <dt>Не распознано</dt><dd th:text="${report.broken.size()}"></dd>
+        </dl>
+        <th:block th:replace="~{import :: lines('Не распознано', ${report.broken}, true)}"></th:block>
+        <th:block th:replace="~{import :: lines('Добавлено с изменениями', ${report.changed}, true)}"></th:block>
+        <th:block th:replace="~{import :: lines('Нет на сайте', ${report.missing}, true)}"></th:block>
+        <th:block th:replace="~{import :: lines('Уже были в списке, не изменились', ${report.kept}, false)}"></th:block>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script th:src="@{/js/image.js}"></script>
+<script th:src="@{/js/import.js}"></script>
+<th:block th:remove="all">
+<details th:fragment="lines(title, lines, opened)" class="report" th:unless="${lines.isEmpty()}" th:open="${opened}">
+    <summary><b th:text="${title} + ': ' + ${lines.size()}"></b></summary>
+    <ul>
+        <li th:each="line : ${lines}">
+            <a th:if="${line.animeId}" th:href="@{/anime/{id}(id=${line.animeId})}" th:text="${line.title}"></a>
+            <a th:if="${line.animeId == null and line.malId != null}" th:href="@{https://myanimelist.net/anime/{id}(id=${line.malId})}" target="_blank" rel="noopener noreferrer" th:text="${line.title}"></a>
+            <span th:if="${line.animeId == null and line.malId == null}" th:text="${line.title}"></span>
+            <span class="muted" th:text="${line.note}"></span>
+        </li>
+    </ul>
+</details>
+</th:block>
+</body>
+</html>

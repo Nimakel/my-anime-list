@@ -7,9 +7,9 @@ public interface ImageService {
     int MAX_BYTES = 10 * 1024 * 1024;
     int MAX_SOURCE_LENGTH = 500;
 
-    /** What can have a picture. The names are parts of page addresses. */
+    /** What can have a picture. Except for users, the names are parts of page addresses. */
     enum Subject {
-        ANIME, PEOPLE, HEROES, STUDIOS, NEWS
+        ANIME, PEOPLE, HEROES, STUDIOS, NEWS, USERS
     }
 
     Image get(Long id);

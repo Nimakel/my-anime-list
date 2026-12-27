@@ -25,6 +25,7 @@
             <a th:href="@{/news}" th:attr="aria-current=${#strings.startsWith(currentPath, '/news') ? 'page' : null}">Новости</a>
             <a th:href="@{/people}" th:attr="aria-current=${#strings.startsWith(currentPath, '/people') ? 'page' : null}">Люди</a>
             <a th:href="@{/heroes}" th:attr="aria-current=${#strings.startsWith(currentPath, '/heroes') ? 'page' : null}">Персонажи</a>
+            <a sec:authorize="hasAnyAuthority('USER', 'ADMIN')" th:href="@{/users}" th:attr="aria-current=${#strings.startsWith(currentPath, '/users') ? 'page' : null}">Пользователи</a>
             <details class="menu" sec:authorize="hasAuthority('ADMIN')">
                 <summary>Управление</summary>
                 <div>
@@ -78,6 +79,7 @@
 <span th:fragment="avatar(item, logo)" class="avatar" aria-hidden="true" th:classappend="'tint' + ${item.id % 4} + ${logo ? ' logo' : ''} + ${item.imageId != null ? ' filled' : ''}"><img th:if="${item.imageId}" th:src="@{/images/{id}(id=${item.imageId})}" loading="lazy" alt=""><th:block th:unless="${item.imageId}" th:text="${item.initials}"></th:block></span>
 <!--/* A name with its picture, wherever a page refers to someone or something. */-->
 <a th:fragment="person(item)" class="mention" th:href="@{/people/{id}(id=${item.id})}"><span th:replace="~{layout :: avatar(${item}, false)}"></span><b th:text="${item.name}"></b></a>
+<a th:fragment="user(item)" class="mention" th:href="@{/users/{login}(login=${item.login})}"><span th:replace="~{layout :: avatar(${item}, false)}"></span><b th:text="${item.login}"></b></a>
 <a th:fragment="heroName(item)" class="mention" th:href="@{/heroes/{id}(id=${item.id})}"><span th:replace="~{layout :: avatar(${item}, false)}"></span><b th:text="${item.name}"></b></a>
 <a th:fragment="studio(item)" class="mention" th:href="@{/(studio=${item.id})}"><span th:replace="~{layout :: avatar(${item}, true)}"></span><b th:text="${item.name}"></b></a>
 <a th:fragment="titleName(anime)" class="mention" th:href="@{/anime/{id}(id=${anime.id})}"><div th:replace="~{layout :: cover(${anime})}"></div><b th:text="${anime.title}"></b></a>
