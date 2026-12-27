@@ -5,7 +5,7 @@
 <header th:replace="~{layout :: header}"></header>
 <main>
     <h1 th:text="${id == null} ? 'Новый тайтл' : 'Изменить тайтл'"></h1>
-    <form th:action="${id == null} ? @{/admin/anime/new} : @{/admin/anime/{id}(id=${id})}" th:object="${form}" method="post" class="fields">
+    <form th:action="${id == null} ? @{/admin/anime/new} : @{/admin/anime/{id}(id=${id})}" th:object="${form}" method="post" class="fields" th:enctype="${id == null ? 'multipart/form-data' : null}">
         <ul class="notice bad" role="alert" th:if="${#fields.hasAnyErrors()}">
             <li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li>
         </ul>
@@ -80,6 +80,7 @@
                 <p class="muted" role="status"></p>
             </div>
         </th:block>
+        <th:block th:if="${id == null}"><th:block th:replace="~{image :: add}"></th:block><th:block th:replace="~{hiding :: add}"></th:block></th:block>
         <button class="main">Сохранить</button>
     </form>
     <p><a th:href="${id == null} ? @{/} : @{/anime/{id}(id=${id})}">Отменить</a></p>

@@ -18,8 +18,8 @@ public class PeopleEditController extends NameEditController<Author, PersonForm>
     private final AnimeService animeService;
 
     public PeopleEditController(AuthorService authorService, ImageService imageService,
-                             AnimeService animeService) {
-        super(authorService, imageService, new Section("/admin/people", "/people/", "Новый человек",
+                                PictureDrafts drafts, AnimeService animeService) {
+        super(authorService, imageService, drafts, new Section("/admin/people", "/people/", "Новый человек",
                 "Изменить страницу человека", "Имя", "Это другой человек", "people"));
         this.animeService = animeService;
     }

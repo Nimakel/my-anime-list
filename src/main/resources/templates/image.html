@@ -20,6 +20,21 @@
         <form th:action="@{/admin/{path}/{id}/image/delete(path=${path},id=${illustrated.id})}" method="post"><button>Да, удалить</button></form>
     </details>
 </section>
+<!--/* The same fields inside the form of a new record. */-->
+<th:block th:fragment="add">
+    <h2>Изображение</h2>
+    <th:block th:if="${draftPicture}">
+        <img class="picture" th:src="${draftPicture}" alt="Выбранное изображение">
+        <p class="muted">Изображение уже загружено и сохранится вместе с записью.</p>
+        <input type="hidden" name="draft" th:value="${extras.draft}">
+    </th:block>
+    <label for="file" th:text="${draftPicture} ? 'Заменить файлом' : 'Файл'"></label>
+    <input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-max-mb="10" aria-describedby="file-hint">
+    <p class="muted" id="file-hint">Необязательно. JPEG, PNG, WebP или GIF до 10 МБ. Большое изображение сайт уменьшит сам.</p>
+    <label for="source">Источник изображения</label>
+    <input id="source" name="source" maxlength="500" th:value="${extras.source}" aria-describedby="source-hint">
+    <p class="muted" id="source-hint">Автор, лицензия или ссылка. Показывается под изображением.</p>
+</th:block>
 <!--/* An address at the end of the source becomes a link. */-->
 <p th:fragment="source" class="muted source" th:if="${imageSource}" th:with="at=${#strings.indexOf(imageSource, 'http')},address=${at >= 0 ? #strings.substring(imageSource, at) : ''},link=${address.matches('https?://\S+')}">Источник:
     <th:block th:text="${link ? #strings.substring(imageSource, 0, at) : imageSource}"></th:block><a th:if="${link}" th:href="${address}" rel="noopener nofollow" th:text="${address}"></a></p>

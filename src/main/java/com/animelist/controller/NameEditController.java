@@ -1,9 +1,13 @@
 package com.animelist.controller;
 
 import com.animelist.dto.request.NameForm;
+import com.animelist.dto.request.RecordExtras;
 import com.animelist.model.NamedEntity;
+import com.animelist.service.ImageService.Picture;
+import com.animelist.service.ImageService.Subject;
 import com.animelist.service.ImageService;
 import com.animelist.service.NamedEntityService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -14,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
 import lombok.AllArgsConstructor;
 
@@ -25,12 +30,16 @@ public abstract class NameEditController<T extends NamedEntity, F extends NameFo
     private static final int SUGGESTIONS = 8;
     private final NamedEntityService<T, F> service;
     private final ImageService imageService;
+    private final PictureDrafts drafts;
     private final Section section;
 
     /** Texts and addresses that differ between the kinds of records. */
     public record Section(String path, String publicPath, String creating,
                           String editing, String nameLabel, String different,
                           String kind) {
+        Subject subject() {
+            return Subject.valueOf(kind.toUpperCase(Locale.ROOT));
+        }
     }
 
     public record Suggestion(Long id, String name, List<String> aliases) {
@@ -59,8 +68,22 @@ public abstract class NameEditController<T extends NamedEntity, F extends NameFo
 
     @PostMapping("/new")
     public String create(@Valid @ModelAttribute("form") F form, BindingResult errors,
+                         @ModelAttribute("extras") RecordExtras extras, HttpSession session,
                          Model model) {
-        return save(null, form, errors, model);
+        Picture picture = drafts.read(extras, errors, session);
+        if (!isReady(null, form, errors, model)) {
+            drafts.keep(picture, extras, session, model);
+            return form(null, form, model);
+        }
+        Long id = service.save(null, form).getId();
+        if (picture != null) {
+            imageService.save(section.subject(), id, picture);
+        }
+        if (extras.isHidden()) {
+            service.setHidden(id, true);
+        }
+        drafts.forget(extras, session);
+        return "redirect:" + section.publicPath() + id;
     }
 
     @GetMapping("/{id}")
@@ -71,7 +94,11 @@ public abstract class NameEditController<T extends NamedEntity, F extends NameFo
     @PostMapping("/{id}")
     public String edit(@PathVariable Long id, @Valid @ModelAttribute("form") F form,
                        BindingResult errors, Model model) {
-        return save(id, form, errors, model);
+        if (!isReady(id, form, errors, model)) {
+            return form(id, form, model);
+        }
+        service.save(id, form);
+        return "redirect:" + section.publicPath() + id;
     }
 
     @PostMapping("/{id}/merge")
@@ -98,23 +125,24 @@ public abstract class NameEditController<T extends NamedEntity, F extends NameFo
         return "redirect:" + HiddenController.PATH;
     }
 
-    private String save(Long id, F form, BindingResult errors, Model model) {
+    /** Looks for mistakes, then warns about similar records once. */
+    private boolean isReady(Long id, F form, BindingResult errors, Model model) {
         if (!errors.hasErrors() && service.isNameTaken(id, form.getName())) {
             errors.rejectValue("name", "taken", "Такая запись уже есть, "
                     + "возможно, среди скрытых. Если это тёзка, "
                     + "добавьте уточнение в скобках, например «(композитор)».");
         }
         if (errors.hasErrors()) {
-            return form(id, form, model);
+            return false;
         }
         if (!form.isDifferent()) {
             List<T> similar = service.findSimilar(id, form);
             if (!similar.isEmpty()) {
                 model.addAttribute("similar", similar);
-                return form(id, form, model);
+                return false;
             }
         }
-        return "redirect:" + section.publicPath() + service.save(id, form).getId();
+        return true;
     }
 
     private String form(Long id, F form, Model model) {
@@ -124,6 +152,8 @@ public abstract class NameEditController<T extends NamedEntity, F extends NameFo
             T entity = service.get(id);
             model.addAttribute("illustrated", entity);
             model.addAttribute("imageSource", imageService.getSource(entity));
+        } else if (!model.containsAttribute("extras")) {
+            model.addAttribute("extras", new RecordExtras());
         }
         addWorks(form, model);
         return "name-form";

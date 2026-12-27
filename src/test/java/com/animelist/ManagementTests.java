@@ -31,16 +31,21 @@ import com.animelist.service.AuthorService;
 import com.animelist.service.CatalogueService;
 import com.animelist.service.CommentService;
 import com.animelist.service.FavoriteService;
+import com.animelist.service.HeroService;
 import com.animelist.service.ImageService;
 import com.animelist.service.ImageService.Subject;
 import com.animelist.service.PersonalListService;
 import com.animelist.service.ReviewService;
+import com.animelist.service.StudioService;
 import jakarta.persistence.EntityManager;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Base64;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,6 +53,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -72,6 +78,10 @@ class ManagementTests {
     private AnimeService animeService;
     @Autowired
     private AuthorService authorService;
+    @Autowired
+    private HeroService heroService;
+    @Autowired
+    private StudioService studioService;
     @Autowired
     private ImageService imageService;
     @Autowired
@@ -153,6 +163,57 @@ class ManagementTests {
                 .andExpect(flash().attributeExists("imageError"));
         mvc.perform(post(url + "/delete").with(csrf()).with(ADMIN));
         assertThat(animeService.get(id).getImageId()).isNull();
+    }
+
+    @Test
+    void newRecordsAreSavedWithAPictureAtOnce() throws Exception {
+        MockMultipartFile file = new MockMultipartFile("file", "a.png", "image/png",
+                picture(20, 10, BufferedImage.TYPE_INT_RGB, "png"));
+        mvc.perform(get("/admin/anime/new").with(ADMIN))
+                .andExpect(content().string(containsString("multipart/form-data")))
+                .andExpect(content().string(containsString("name=\"file\"")));
+        mvc.perform(multipart("/admin/anime/new").file(file).with(csrf()).with(ADMIN)
+                .param("title", "Тайтл с картинкой").param("source", "Автор")
+                .param("hidden", "true")).andExpect(status().is3xxRedirection());
+        flushAndClear();
+        Anime title = animeService.search("Тайтл с картинкой").getFirst();
+        assertThat(imageService.getSource(title)).isEqualTo("Автор");
+        assertThat(title.isHidden()).isTrue();
+
+        for (String kind : List.of("people", "heroes", "studios")) {
+            mvc.perform(multipart("/admin/" + kind + "/new").file(file).with(csrf()).with(ADMIN)
+                    .param("name", "Новичок Скартинкой")).andExpect(status().is3xxRedirection());
+        }
+        flushAndClear();
+        assertThat(authorService.search("Новичок Скартинкой").getFirst().getImageId()).isNotNull();
+        assertThat(heroService.search("Новичок Скартинкой").getFirst().getImageId()).isNotNull();
+        assertThat(studioService.search("Новичок Скартинкой").getFirst().getImageId()).isNotNull();
+    }
+
+    @Test
+    void pictureOfANewRecordSurvivesAMistakeInTheForm() throws Exception {
+        String url = "/admin/people/new";
+        mvc.perform(multipart(url).file(new MockMultipartFile("file", "a.png", "image/png",
+                        "не картинка".getBytes())).with(csrf()).with(ADMIN)
+                        .param("name", "Забывчивый Человек"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("role=\"alert\"")));
+        assertThat(authorService.isNameTaken(null, "Забывчивый Человек")).isFalse();
+
+        MockHttpSession session = new MockHttpSession();
+        String page = mvc.perform(multipart(url).file(new MockMultipartFile("file", "a.png",
+                        "image/png", picture(20, 10, BufferedImage.TYPE_INT_RGB, "png")))
+                        .session(session).with(csrf()).with(ADMIN).param("name", ""))
+                .andExpect(content().string(containsString("Изображение уже загружено")))
+                .andReturn().getResponse().getContentAsString();
+        Matcher draft = Pattern.compile("name=\"draft\" value=\"([^\"]+)\"").matcher(page);
+        assertThat(draft.find()).isTrue();
+        mvc.perform(multipart(url).file(new MockMultipartFile("file", new byte[0]))
+                        .session(session).with(csrf()).with(ADMIN)
+                        .param("name", "Забывчивый Человек").param("draft", draft.group(1)))
+                .andExpect(status().is3xxRedirection());
+        flushAndClear();
+        assertThat(authorService.search("Забывчивый Человек").getFirst().getImageId()).isNotNull();
     }
 
     @Test

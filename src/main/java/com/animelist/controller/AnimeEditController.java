@@ -1,6 +1,7 @@
 package com.animelist.controller;
 
 import com.animelist.dto.request.AnimeForm;
+import com.animelist.dto.request.RecordExtras;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
 import com.animelist.model.AnimeHero;
@@ -11,7 +12,10 @@ import com.animelist.repository.SeriesRepository;
 import com.animelist.repository.StudioRepository;
 import com.animelist.service.AnimeService;
 import com.animelist.service.CatalogueService;
+import com.animelist.service.ImageService.Picture;
+import com.animelist.service.ImageService.Subject;
 import com.animelist.service.ImageService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
@@ -41,6 +45,7 @@ public class AnimeEditController {
     private final CatalogueService catalogueService;
     private final AnimeService animeService;
     private final ImageService imageService;
+    private final PictureDrafts drafts;
     private final SeriesRepository seriesRepository;
     private final AuthorRepository authorRepository;
     private final HeroRepository heroRepository;
@@ -82,8 +87,22 @@ public class AnimeEditController {
 
     @PostMapping("/new")
     public String create(@Valid @ModelAttribute("form") AnimeForm form, BindingResult errors,
+                         @ModelAttribute("extras") RecordExtras extras, HttpSession session,
                          Model model) {
-        return save(null, form, errors, model);
+        Picture picture = drafts.read(extras, errors, session);
+        if (errors.hasErrors()) {
+            drafts.keep(picture, extras, session, model);
+            return form(null, form, model);
+        }
+        Long id = catalogueService.save(null, form).getId();
+        if (picture != null) {
+            imageService.save(Subject.ANIME, id, picture);
+        }
+        if (extras.isHidden()) {
+            animeService.setHidden(id, true);
+        }
+        drafts.forget(extras, session);
+        return "redirect:/anime/" + id;
     }
 
     @GetMapping("/{id}")
@@ -94,7 +113,11 @@ public class AnimeEditController {
     @PostMapping("/{id}")
     public String edit(@PathVariable Long id, @Valid @ModelAttribute("form") AnimeForm form,
                        BindingResult errors, Model model) {
-        return save(id, form, errors, model);
+        if (errors.hasErrors()) {
+            return form(id, form, model);
+        }
+        catalogueService.save(id, form);
+        return "redirect:/anime/" + id;
     }
 
     @PostMapping("/{id}/hidden")
@@ -110,13 +133,6 @@ public class AnimeEditController {
         return "redirect:" + HiddenController.PATH;
     }
 
-    private String save(Long id, AnimeForm form, BindingResult errors, Model model) {
-        if (errors.hasErrors()) {
-            return form(id, form, model);
-        }
-        return "redirect:/anime/" + catalogueService.save(id, form).getId();
-    }
-
     private String form(Long id, AnimeForm form, Model model) {
         model.addAttribute("id", id);
         model.addAttribute("form", form);
@@ -125,6 +141,8 @@ public class AnimeEditController {
             model.addAttribute("illustrated", anime);
             model.addAttribute("imageSource", imageService.getSource(anime));
             model.addAttribute("userContent", animeService.countUserContent(id));
+        } else if (!model.containsAttribute("extras")) {
+            model.addAttribute("extras", new RecordExtras());
         }
         model.addAttribute("kinds", Anime.Kind.values());
         model.addAttribute("statuses", Anime.ReleaseStatus.values());
