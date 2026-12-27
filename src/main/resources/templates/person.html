@@ -38,7 +38,12 @@
     </ul>
     <section id="news" th:if="${newsVisible or #authorization.expression('hasAuthority(''ADMIN'')')}">
         <h2>Новости</h2>
-        <p class="muted">Новостей пока нет.</p>
+        <p class="muted" th:if="${news.totalElements == 0}">Новостей пока нет.</p>
+        <ul class="news">
+            <li th:each="item : ${news.content}"><article th:replace="~{layout :: news(${item})}"></article></li>
+        </ul>
+        <p th:if="${news.hasNext()}"><a th:href="@{/news(person=${person.id})}" th:text="'Все новости: ' + ${news.totalElements}"></a></p>
+        <p sec:authorize="hasAuthority('ADMIN')"><a th:href="@{/admin/news/new(person=${person.id})}">Добавить новость об этом человеке</a></p>
         <form sec:authorize="hasAuthority('ADMIN')" class="notice" th:action="@{/admin/settings/people-news}" method="post">
             <p th:text="${newsVisible} ? 'Этот раздел видят все, на страницах всех людей.' : 'Этот раздел видят только администраторы.'"></p>
             <input type="hidden" name="person" th:value="${person.id}">

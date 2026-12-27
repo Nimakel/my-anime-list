@@ -274,13 +274,13 @@ class PeopleTests {
     void newsSectionIsHiddenUntilAdminShowsIt() throws Exception {
         String id = person("Человек Новостей").getId().toString();
         mvc.perform(get("/people/" + id).with(USER))
-                .andExpect(content().string(not(containsString("Новости"))));
+                .andExpect(content().string(not(containsString("id=\"news\""))));
         mvc.perform(get("/people/" + id).with(ADMIN))
-                .andExpect(content().string(containsString("Новости")));
+                .andExpect(content().string(containsString("id=\"news\"")));
         mvc.perform(post("/admin/settings/people-news").with(csrf()).with(ADMIN)
                 .param("visible", "true").param("person", id));
         mvc.perform(get("/people/" + id).with(USER))
-                .andExpect(content().string(containsString("Новости")));
+                .andExpect(content().string(containsString("id=\"news\"")));
     }
 
     private Author person(String name) {

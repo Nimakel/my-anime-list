@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head(${id == null ? 'Новая новость' : 'Изменить новость'})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <h1 th:text="${id == null} ? 'Новая новость' : 'Изменить новость'"></h1>
+    <form th:action="${id == null} ? @{/admin/news/new} : @{/admin/news/{id}(id=${id})}" th:object="${form}" method="post" class="fields">
+        <ul class="notice bad" role="alert" th:if="${#fields.hasAnyErrors()}">
+            <li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li>
+        </ul>
+        <label for="title">Заголовок</label>
+        <input id="title" th:field="*{title}" required maxlength="255">
+        <label for="text">Текст</label>
+        <textarea id="text" th:field="*{text}" required maxlength="20000" rows="12"></textarea>
+        <div class="picker" data-name="people" th:data-url="@{/admin/people}">
+            <label for="people">Связано с людьми</label>
+            <ul class="chips">
+                <li th:each="item : ${form.people}" th:if="${people.containsKey(item)}">
+                    <span th:text="${people.get(item)}"></span>
+                    <input type="hidden" name="people" th:value="${item}">
+                    <button type="button" data-remove th:aria-label="'Убрать: ' + ${people.get(item)}">×</button>
+                </li>
+            </ul>
+            <input id="people" type="search" autocomplete="off" placeholder="Начните вводить">
+            <ul class="found"></ul>
+            <p class="muted" role="status"></p>
+        </div>
+        <div class="picker" data-name="studios" th:data-url="@{/admin/studios}">
+            <label for="studios">Связано со студиями</label>
+            <ul class="chips">
+                <li th:each="item : ${form.studios}" th:if="${studios.containsKey(item)}">
+                    <span th:text="${studios.get(item)}"></span>
+                    <input type="hidden" name="studios" th:value="${item}">
+                    <button type="button" data-remove th:aria-label="'Убрать: ' + ${studios.get(item)}">×</button>
+                </li>
+            </ul>
+            <input id="studios" type="search" autocomplete="off" placeholder="Начните вводить">
+            <ul class="found"></ul>
+            <p class="muted" role="status"></p>
+        </div>
+        <label class="check"><input type="checkbox" th:field="*{published}"> <span>Опубликовать</span></label>
+        <p class="muted">Без этой отметки новость останется черновиком.</p>
+        <button class="main">Сохранить</button>
+    </form>
+    <p><a th:href="${id == null} ? @{/news} : @{/news/{id}(id=${id})}">Отменить</a></p>
+    <p class="muted" th:if="${id == null}">Изображение можно добавить после сохранения, на странице правки.</p>
+    <th:block th:if="${id != null}">
+        <section th:replace="~{image :: edit('news')}"></section>
+        <section>
+            <h2>Удалить новость</h2>
+            <details>
+                <summary>Удалить новость</summary>
+                <form th:action="@{/admin/news/{id}/delete(id=${id})}" method="post"><button>Да, удалить навсегда</button></form>
+            </details>
+        </section>
+    </th:block>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script th:src="@{/js/picker.js}"></script>
+<script th:src="@{/js/image.js}"></script>
+</body>
+</html>

@@ -11,6 +11,7 @@ import com.animelist.service.AuthorService;
 import com.animelist.service.CommentService;
 import com.animelist.service.FavoriteService;
 import com.animelist.service.ImageService;
+import com.animelist.service.NewsService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -27,11 +28,13 @@ import lombok.RequiredArgsConstructor;
 @Controller
 @RequestMapping("/people")
 public class PeopleController {
+    private static final int NEWS_ON_PAGE = 5;
     private final AuthorService authorService;
     private final AnimeService animeService;
     private final CommentService commentService;
     private final FavoriteService favoriteService;
     private final ImageService imageService;
+    private final NewsService newsService;
     private final SiteSettingsRepository settingsRepository;
 
     @GetMapping
@@ -51,6 +54,7 @@ public class PeopleController {
     public String person(@PathVariable Long id, Authentication user, Model model) {
         model.addAttribute("newsVisible",
                 settingsRepository.findById(SiteSettings.ID).orElseThrow().isPeopleNewsVisible());
+        model.addAttribute("news", newsService.find(false, id, null, 1, NEWS_ON_PAGE));
         model.addAttribute("favorite", favoriteService.isFavoritePerson(user.getName(), id));
         model.addAttribute("comments", commentService.findAllByPersonId(id, Access.isAdmin(user)));
         Author person = authorService.get(id);
