@@ -53,7 +53,7 @@
 
 У каждого человека одна страница со всеми работами, у каждой студии одна запись. В форме тайтла их выбирают из списка, а новых создают отдельно. Поиск понимает разные написания имени, а перед созданием сайт показывает похожие записи. Если дубль всё же появился, откройте его, нажмите «Изменить» и объедините с основной записью.
 
-Данные стартового каталога (`V4__starting_catalogue.sql`) взяты из [anime-offline-database](https://github.com/manami-project/anime-offline-database) и распространяются по лицензии [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Авторы и часть русских названий взяты из [Wikidata](https://www.wikidata.org/) (CC0). Описания написаны для этого сайта.
+Данные каталога (`V4__starting_catalogue.sql` и `V18__more_titles.sql`) взяты из [anime-offline-database](https://github.com/manami-project/anime-offline-database) и распространяются по лицензии [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Авторы и часть русских названий взяты из [Wikidata](https://www.wikidata.org/) (CC0). Описания написаны для этого сайта.
 
 Фотографии людей и логотипы студий (`src/main/resources/people` и `studios`) взяты с [Wikimedia Commons](https://commons.wikimedia.org/) и уменьшены. Автор, лицензия и ссылка каждого файла записаны в `list.tsv` рядом с ним и показаны на сайте под изображением. Миграция `V15` добавляет их только тем, у кого изображения ещё нет.
 
@@ -68,4 +68,4 @@
 Нужны Java 21 и PostgreSQL с базами `animelist` и `animelist_test`. Скопируйте `.env.example` в `.env`, впишите пароль от PostgreSQL и запустите `./mvnw spring-boot:run`.
 
 - `./mvnw verify` запускает тесты на базе `animelist_test`. GitHub Actions делает то же самое для каждого pull request.
-- Чтобы изменить таблицы, добавьте новый файл в `src/main/resources/db/migration` (`V18__...sql`). Уже применённые файлы не меняйте.
+- Чтобы изменить таблицы, добавьте новый файл в `src/main/resources/db/migration` (`V19__...sql`). Уже применённые файлы не меняйте.

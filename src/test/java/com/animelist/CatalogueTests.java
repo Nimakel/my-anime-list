@@ -53,7 +53,19 @@ class CatalogueTests {
     @Test
     void startingCatalogueIsLoaded() {
         assertThat(catalogueService.find(new CatalogueFilter(), 1).getTotalElements())
-                .isBetween(200L, 500L);
+                .isBetween(1000L, 1500L);
+    }
+
+    @Test
+    void newTitlesJoinTheSeriesInOrder() {
+        Anime film = animeService.search("Наруто: Последний фильм").getFirst();
+
+        List<String> series = animeService.findAllBySeriesId(film.getSeries().getId()).stream()
+                .map(Anime::getTitle).toList();
+        assertThat(series).containsSubsequence("Наруто", "Наруто: Ураганные хроники",
+                "Наруто: Последний фильм").doesNotHaveDuplicates();
+        assertThat(film.getStudios()).isNotEmpty();
+        assertThat(film.getAuthors()).isNotEmpty();
     }
 
     @Test
