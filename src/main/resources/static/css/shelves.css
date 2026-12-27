@@ -1,0 +1,76 @@
+/* «Полки»: big covers in rows, everything else on rounded cards. */
+:root { --font: "Onest"; --heading-font: "Onest"; --cover-radius: 18px; }
+h1 { font-size: clamp(32px, 5vw, 58px); line-height: 1.05; letter-spacing: -.02em; }
+h2 { font-size: 26px; font-weight: 700; }
+button, .button, input, select, .average { border-radius: 99px; }
+input:not([type=checkbox], [type=radio], [type=file]), select { padding-inline: 18px; }
+textarea, input[type=file] { border-radius: 18px; }
+input[type=file]::file-selector-button { border-radius: 99px; }
+.link { border-radius: 4px; }
+.looks button { border-radius: 18px; }
+.swatches button { border-radius: 10px; }
+.average { padding-inline: 16px; font-size: 22px; }
+.notice, .chips li, .menu > div, .panel, .picture, .news img { border-radius: 18px; }
+.chips li { background: var(--bg); }
+.top nav [aria-current] { background: var(--surface); border-radius: 99px; }
+
+/* Cards */
+main.wide > section, .cells > section, .entries > li, .news > li, main > .fields { padding: 24px; background: var(--surface); border: 0; border-radius: 24px; }
+main > .fields input, main > .fields select, main > .fields textarea { background: var(--bg); }
+main.wide > section { margin-top: 20px; }
+.entries, .news { display: grid; gap: 14px; }
+.news { max-width: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+section .news > li { background: var(--bg); }
+.entries .cover, .watching .cover { border-radius: 12px; }
+.top-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.cards { grid-template-columns: repeat(auto-fill, minmax(min(170px, 42vw), 1fr)); }
+.tabs { gap: 8px; }
+.tabs a { padding: 0 16px; border: 2px solid var(--line); border-radius: 99px; text-decoration: none; font-weight: 500; }
+.tabs [aria-current] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Catalogue */
+.catalogue { display: grid; }
+.catalogue > div { display: contents; }
+.catalogue .heading { order: -1; }
+.catalogue-page .shelf { margin: 0 0 40px; padding: 0; background: none; border-radius: 0; }
+.watching { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+.watching li { position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 18px; align-items: center; max-width: 460px; padding: 14px; background: var(--surface); border-radius: 24px; }
+.watching h3 { color: inherit; font-size: 18px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.watching a { text-decoration: none; }
+.watching a::after { content: ""; position: absolute; inset: 0; border-radius: 24px; }
+.watching a:focus-visible { outline: 0; }
+.watching a:focus-visible::after { outline: 3px solid var(--accent); }
+progress { appearance: none; display: block; width: 100%; height: 10px; margin-top: 10px; border: 0; border-radius: 99px; background: var(--line); overflow: hidden; }
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 99px; }
+progress::-moz-progress-bar { background: var(--accent); border-radius: 99px; }
+.row { list-style: none; margin: 0 -6px; padding: 6px 6px 14px; display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 6px; }
+.row li { position: relative; flex: 0 0 170px; scroll-snap-align: start; }
+.row .place { position: absolute; top: 10px; left: 10px; min-width: 40px; padding: 8px; border-radius: 99px; background: var(--ink); color: var(--bg); line-height: 1.5; text-align: center; }
+
+/* Title page */
+.banner { height: 320px; border-radius: 32px; overflow: hidden; }
+.banner .cover { aspect-ratio: auto; height: 100%; border-radius: 0; }
+.sheet { position: relative; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; align-items: center; margin: -120px 24px 24px; padding: 32px; background: var(--surface); border-radius: 32px; }
+.sheet h1 { margin-bottom: 8px; }
+.sheet > div:last-child { display: grid; gap: 18px; }
+.sheet .description { margin-block: 14px 0; }
+.sheet p { margin-bottom: 0; }
+.cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.cells > section { margin: 0; }
+.facts:has(+ .authors) { grid-column: 2; grid-row: span 2; }
+.cells > .seasons, .cells > #reviews, .cells > #comments, .cells > #heroes { grid-column: 1 / -1; }
+.cells dl { margin: 0; }
+.cells select, .cells textarea, .cells input[type=number] { background: var(--bg); }
+
+@media (max-width: 760px) {
+    .banner { height: 220px; }
+    .sheet { grid-template-columns: minmax(0, 1fr); margin: -60px 0 20px; padding: 20px; }
+    .sheet .poster .cover { display: none; }
+    .cells { grid-template-columns: minmax(0, 1fr); }
+    .facts:has(+ .authors) { grid-column: 1; grid-row: auto; }
+    main.wide > section, .cells > section, .entries > li, .news > li, main > .fields { padding: 18px; }
+    .row li { flex-basis: 140px; }
+    .cells .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cells .entry .inline:first-child { flex-wrap: wrap; }
+}

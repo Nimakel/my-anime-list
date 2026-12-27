@@ -1,5 +1,6 @@
 package com.animelist.repository;
 
+import com.animelist.dto.response.AverageScore;
 import com.animelist.dto.response.RatingSummary;
 import com.animelist.dto.response.TopEntry;
 import com.animelist.model.Rating;
@@ -26,6 +27,10 @@ public interface RatingRepository extends JpaRepository<Rating, Long> {
     @Query("SELECT new com.animelist.dto.response.RatingSummary(AVG(r.score), COUNT(r)) "
             + "FROM Rating r WHERE r.anime.id = :animeId")
     RatingSummary getSummary(Long animeId);
+
+    @Query("SELECT new com.animelist.dto.response.AverageScore(r.anime.id, AVG(r.score)) "
+            + "FROM Rating r WHERE r.anime.id IN :animeIds GROUP BY r.anime.id")
+    List<AverageScore> findAverages(Collection<Long> animeIds);
 
     /**
      * Every title gets extraVotes imaginary votes equal to the average of the whole site,

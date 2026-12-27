@@ -1,6 +1,7 @@
 package com.animelist.service.impl;
 
 import com.animelist.dto.request.ListFilter;
+import com.animelist.dto.response.AverageScore;
 import com.animelist.dto.response.ListEntry;
 import com.animelist.dto.response.Profile;
 import com.animelist.dto.response.RatingSummary;
@@ -20,6 +21,7 @@ import com.animelist.service.PersonalListService;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -87,7 +89,30 @@ public class PersonalListServiceImpl implements PersonalListService {
     @Override
     @Transactional(readOnly = true)
     public List<TopEntry> getTop() {
-        return ratingRepository.findTop(TOP_EXTRA_VOTES, Limit.of(TOP_SIZE));
+        return getTop(TOP_SIZE);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TopEntry> getTop(int size) {
+        return ratingRepository.findTop(TOP_EXTRA_VOTES, Limit.of(size));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, Double> getAverages(Collection<Long> animeIds) {
+        return ratingRepository.findAverages(animeIds).stream()
+                .collect(Collectors.toMap(AverageScore::animeId, AverageScore::average));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ListEntry> getWatching(String login, int limit) {
+        return userRepository.findByLoginIgnoreCase(login).stream()
+                .flatMap(user -> orderRepository.findAllByUserId(user.getId()).stream())
+                .filter(order -> order.getStatus() == ListStatus.WATCHING)
+                .map(order -> entry(order, null, true))
+                .sorted(order(ListFilter.Sorting.RECENT)).limit(limit).toList();
     }
 
     @Override

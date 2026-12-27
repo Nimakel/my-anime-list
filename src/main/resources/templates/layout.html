@@ -4,8 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' · Вики аниме'">Вики аниме</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600&display=swap">
+    <link rel="stylesheet" th:unless="${appearance.shelves()}" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Sofia+Sans:wght@400;500;700&display=swap">
+    <link rel="stylesheet" th:if="${appearance.shelves()}" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap">
+    <link rel="stylesheet" id="colours" th:href="@{${appearance.colours()}}">
     <link rel="stylesheet" th:href="@{/css/site.css}">
+    <link rel="stylesheet" th:href="@{/css/{look}.css(look=${appearance.look().styleSheet})}">
+    <script defer th:src="@{/js/appearance.js}"></script>
 </head>
 <body>
 <header th:fragment="header">
@@ -16,49 +20,53 @@
     <div class="top">
         <a class="brand" th:href="@{/}">Вики аниме</a>
         <nav sec:authorize="isAuthenticated()" aria-label="Сайт">
-            <a th:href="@{/}">Каталог</a>
-            <a th:href="@{/top}">Топ 100</a>
-            <a th:href="@{/news}">Новости</a>
-            <a th:href="@{/people}">Люди</a>
-            <a th:href="@{/heroes}">Персонажи</a>
-            <th:block sec:authorize="hasAuthority('ADMIN')">
-                <a th:href="@{/admin/studios}">Студии</a>
-                <a th:href="@{/admin/invitations}">Приглашения</a>
-                <a th:href="@{/admin/moderation}">Модерация</a>
-                <details class="view-as">
-                    <summary>Посмотреть как</summary>
+            <a th:href="@{/}" th:attr="aria-current=${currentPath == '/' or #strings.startsWith(currentPath, '/anime/') ? 'page' : null}">Каталог</a>
+            <a th:href="@{/top}" th:attr="aria-current=${#strings.startsWith(currentPath, '/top') ? 'page' : null}">Топ 100</a>
+            <a th:href="@{/news}" th:attr="aria-current=${#strings.startsWith(currentPath, '/news') ? 'page' : null}">Новости</a>
+            <a th:href="@{/people}" th:attr="aria-current=${#strings.startsWith(currentPath, '/people') ? 'page' : null}">Люди</a>
+            <a th:href="@{/heroes}" th:attr="aria-current=${#strings.startsWith(currentPath, '/heroes') ? 'page' : null}">Персонажи</a>
+            <details class="menu" sec:authorize="hasAuthority('ADMIN')">
+                <summary>Управление</summary>
+                <div>
+                    <a th:href="@{/admin/studios}">Студии</a>
+                    <a th:href="@{/admin/invitations}">Приглашения</a>
+                    <a th:href="@{/admin/moderation}">Модерация</a>
                     <form th:action="@{/view-as}" method="post">
+                        <p class="muted">Посмотреть как</p>
                         <button name="mode" value="USER">Обычный пользователь</button>
                         <button name="mode" value="GUEST">Гость</button>
                     </form>
-                </details>
-            </th:block>
+                </div>
+            </details>
+        </nav>
+        <div class="account" sec:authorize="isAuthenticated()">
             <th:block sec:authorize="hasAnyAuthority('USER', 'ADMIN')">
+                <a class="button palette" th:href="@{/appearance}" data-appearance><i aria-hidden="true"></i>Внешний вид</a>
                 <a th:href="@{/users/{login}(login=${#authentication.name})}" title="Мой список и избранное" th:text="${#authentication.name}"></a>
                 <form th:action="@{/logout}" method="post"><button class="link">Выйти</button></form>
             </th:block>
             <a sec:authorize="!hasAnyAuthority('USER', 'ADMIN')" th:href="@{/login}">Войти</a>
-        </nav>
+        </div>
     </div>
 </header>
 <footer th:fragment="footer">
     Данные каталога: <a href="https://github.com/manami-project/anime-offline-database">anime-offline-database</a>
     (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>) и
     <a href="https://www.wikidata.org/">Wikidata</a> (CC0), с правками.
+    Палитры: Санзо Вада, «Словарь сочетаний цветов»
+    (<a href="https://github.com/mattdesl/dictionary-of-colour-combinations">набор данных</a>, MIT).
 </footer>
 <form th:fragment="favorite(path, id)" th:action="@{/{path}/{id}/favorite(path=${path},id=${id})}" method="post">
     <button name="favorite" th:value="${!favorite}" th:text="${favorite} ? '★ Убрать из избранного' : '☆ В избранное'"></button>
 </form>
-<!--/* The picture, or a colour with the title when there is none. Seasons of one series share a colour. */-->
+<!--/* The picture, or a drawing from site.css when there is none. Seasons of one series share a drawing. */-->
 <div th:fragment="cover(anime)" class="cover" aria-hidden="true"
      th:classappend="${'c' + (anime.series != null ? anime.series.id * 5 + 3 : anime.id) % 8}">
     <img th:if="${anime.imageId}" th:src="@{/images/{id}(id=${anime.imageId})}" loading="lazy" alt="">
-    <span th:unless="${anime.imageId}" th:text="${#strings.abbreviate(anime.title, 70)}"></span>
 </div>
 <a th:fragment="hero(hero, note)" class="card" th:href="@{/heroes/{id}(id=${hero.id})}">
     <div class="cover" aria-hidden="true" th:classappend="${'c' + hero.id % 8}">
         <img th:if="${hero.imageId}" th:src="@{/images/{id}(id=${hero.imageId})}" loading="lazy" alt="">
-        <span th:unless="${hero.imageId}" th:text="${#strings.abbreviate(hero.name, 70)}"></span>
     </div>
     <b th:text="${hero.name}"></b>
     <span class="muted" th:if="${note}" th:text="${note}"></span>
@@ -67,8 +75,9 @@
    th:attr="aria-current=${anime.id == currentId ? 'page' : null}">
     <div th:replace="~{layout :: cover(${anime})}"></div>
     <b th:text="${anime.title}"></b>
-    <span class="muted" th:text="${anime.kind.label} + ${anime.releaseYear != null ? ', ' + anime.releaseYear : ''} + ${anime.kind.name() != 'MOVIE' and anime.totalEpisodes != null ? ', ' + anime.totalEpisodes + ' сер.' : ''}"></span>
+    <span class="muted" th:replace="~{layout :: about(${anime})}"></span>
 </a>
+<span th:fragment="about(anime)" class="muted" th:text="${anime.kind.label} + ${anime.releaseYear != null ? ', ' + anime.releaseYear : ''} + ${anime.kind.name() != 'MOVIE' and anime.totalEpisodes != null ? ', ' + anime.totalEpisodes + ' сер.' : ''}"></span>
 <article th:fragment="news(item)">
     <img th:if="${item.imageId}" th:src="@{/images/{id}(id=${item.imageId})}" loading="lazy" alt="">
     <div>

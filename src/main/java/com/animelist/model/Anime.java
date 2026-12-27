@@ -16,6 +16,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.BatchSize;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -66,6 +67,7 @@ public class Anime implements Illustrated {
     @JoinTable(name = "animes_studios",
             joinColumns = @JoinColumn(name = "anime_id"),
             inverseJoinColumns = @JoinColumn(name = "studio_id"))
+    @BatchSize(size = 50)
     private Set<Studio> studios = new HashSet<>();
     @ElementCollection
     @CollectionTable(name = "anime_external_ids", joinColumns = @JoinColumn(name = "anime_id"))

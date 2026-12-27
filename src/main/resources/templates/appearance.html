@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Внешний вид')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <!--/* appearance.js also shows this part as a panel over other pages. */-->
+    <div id="appearance">
+        <h1>Внешний вид</h1>
+        <p class="muted" sec:authorize="!hasAnyAuthority('USER', 'ADMIN')"><a th:href="@{/login}">Войдите</a>, чтобы выбрать вид и цвета сайта.</p>
+        <form sec:authorize="hasAnyAuthority('USER', 'ADMIN')" th:action="@{/appearance}" method="post">
+            <div class="looks" role="group" aria-label="Вид сайта">
+                <button th:each="look : ${looks}" name="look" th:value="${look}" th:classappend="${look.styleSheet}" th:aria-pressed="${look == appearance.look()}">
+                    <i aria-hidden="true"><u></u><u></u><u></u></i><b th:text="${look.label}"></b> <span th:text="${look.explanation}"></span>
+                </button>
+            </div>
+            <div class="strip" aria-hidden="true"></div>
+            <p><b th:text="'Палитра ' + ${appearance.palette().number()}"></b> <span class="muted" lang="en" th:text="${appearance.palette().names()}"></span></p>
+            <div class="switch" role="group" aria-label="Фон">
+                <button name="dark" value="false" th:aria-pressed="${!appearance.dark()}">Светлый</button>
+                <button name="dark" value="true" th:aria-pressed="${appearance.dark()}">Тёмный</button>
+            </div>
+            <nav class="switch" aria-label="Сколько цветов в палитре">
+                <a class="button" th:each="item : ${sizes}" th:href="@{/appearance(size=${item})}" th:attr="aria-current=${item == size ? 'true' : null}" th:text="${item} + ${item < 5 ? ' цвета' : ' цветов'}"></a>
+            </nav>
+            <div class="swatches" role="group" aria-label="Палитры">
+                <button th:each="item : ${palettes}" name="palette" th:value="${item.number()}" th:title="${item.names()}" th:aria-label="'Палитра ' + ${item.number()}" th:aria-pressed="${item.number() == appearance.palette().number()}"><i th:style="'background:' + ${item.strip()}"></i><span th:text="${item.number()}"></span></button>
+            </div>
+            <div class="buttons">
+                <button type="button" data-random hidden>Случайная палитра</button>
+                <button name="reset" value="true" th:if="${appearance.own()}">Вернуть исходные цвета</button>
+            </div>
+            <input type="hidden" name="size" th:value="${size}">
+        </form>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

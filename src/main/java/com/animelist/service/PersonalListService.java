@@ -6,7 +6,9 @@ import com.animelist.dto.response.Profile;
 import com.animelist.dto.response.RatingSummary;
 import com.animelist.dto.response.TopEntry;
 import com.animelist.model.Order;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -29,8 +31,17 @@ public interface PersonalListService {
 
     RatingSummary getRatingSummary(Long animeId);
 
+    /** Average scores by title id, without titles nobody has rated. */
+    Map<Long, Double> getAverages(Collection<Long> animeIds);
+
+    /** What the user is watching now, recently changed first. Empty for guests. */
+    List<ListEntry> getWatching(String login, int limit);
+
     /** The best rated titles, taking the number of votes into account. */
     List<TopEntry> getTop();
+
+    /** Only the first places. */
+    List<TopEntry> getTop(int size);
 
     /** Starts with 1. Empty when the title is not in the top. */
     Optional<Integer> findTopPlace(Long animeId);

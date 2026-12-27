@@ -47,9 +47,15 @@
 
 Данные стартового каталога (`V4__starting_catalogue.sql`) взяты из [anime-offline-database](https://github.com/manami-project/anime-offline-database) и распространяются по лицензии [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Авторы и часть русских названий взяты из [Wikidata](https://www.wikidata.org/) (CC0). Описания написаны для этого сайта.
 
+## Внешний вид
+
+Каждый выбирает вид сайта («Справочник» или «Полки»), палитру и светлый или тёмный фон кнопкой «Внешний вид» в шапке. Выбор хранится в аккаунте.
+
+348 палитр взяты из книги Санзо Вады «Словарь сочетаний цветов» через набор данных [dictionary-of-colour-combinations](https://github.com/mattdesl/dictionary-of-colour-combinations) (MIT, лицензия в `palettes-LICENSE.md`). Остальные цвета сайт вычисляет из палитры в `PaletteTheme`, а тест проверяет, что текст читается на каждой.
+
 ## Разработка без Docker
 
 Нужны Java 21 и PostgreSQL с базами `animelist` и `animelist_test`. Скопируйте `.env.example` в `.env`, впишите пароль от PostgreSQL и запустите `./mvnw spring-boot:run`.
 
 - `./mvnw verify` запускает тесты на базе `animelist_test`. GitHub Actions делает то же самое для каждого pull request.
-- Чтобы изменить таблицы, добавьте новый файл в `src/main/resources/db/migration` (`V14__...sql`). Уже применённые файлы не меняйте.
+- Чтобы изменить таблицы, добавьте новый файл в `src/main/resources/db/migration` (`V15__...sql`). Уже применённые файлы не меняйте.

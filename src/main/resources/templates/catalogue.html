@@ -3,46 +3,92 @@
 <head th:replace="~{layout :: head('Каталог')}"></head>
 <body>
 <header th:replace="~{layout :: header}"></header>
-<main class="wide">
-    <div class="heading">
-        <h1>Каталог</h1>
-        <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/anime/new}">Добавить тайтл</a>
-    </div>
-    <div class="studio" th:if="${chosenStudio}">
-        <img th:if="${chosenStudio.imageId}" th:src="@{/images/{id}(id=${chosenStudio.imageId})}" alt="">
+<main class="wide catalogue-page">
+    <th:block th:if="${appearance.shelves() and top != null}">
+        <section class="shelf" th:unless="${watching.isEmpty()}">
+            <h2>Смотрю сейчас</h2>
+            <ul class="watching">
+                <li th:each="entry : ${watching}" th:with="anime=${entry.anime}">
+                    <div th:replace="~{layout :: cover(${anime})}"></div>
+                    <div>
+                        <h3><a th:href="@{/anime/{id}(id=${anime.id})}" th:text="${anime.title}"></a></h3>
+                        <span class="muted" th:text="'Серии: ' + ${entry.episodesWatched} + ${anime.releasedEpisodes > 0 ? ' из ' + anime.releasedEpisodes : ''}"></span>
+                        <progress th:if="${anime.releasedEpisodes > 0}" aria-hidden="true" th:value="${entry.episodesWatched}" th:max="${anime.releasedEpisodes}"></progress>
+                    </div>
+                </li>
+            </ul>
+        </section>
+        <section class="shelf" th:unless="${top.isEmpty()}">
+            <h2><a th:href="@{/top}">Топ 100</a></h2>
+            <ol class="row" tabindex="0" aria-label="Топ 100, можно прокрутить вбок">
+                <li th:each="entry, place : ${top}"><a th:replace="~{layout :: card(${entry.anime}, null)}"></a><span class="place" th:text="${place.count}"></span></li>
+            </ol>
+        </section>
+    </th:block>
+    <div class="catalogue">
+        <div class="side">
+            <form class="search" method="get" th:action="@{/}" role="search">
+                <input type="search" name="q" th:value="${filter.q}" placeholder="Название на русском или в оригинале" aria-label="Название">
+                <select name="kind" aria-label="Тип">
+                    <option value="">Все типы</option>
+                    <option th:each="kind : ${kinds}" th:value="${kind}" th:text="${kind.label}" th:selected="${kind == filter.kind}"></option>
+                </select>
+                <select name="studio" aria-label="Студия">
+                    <option value="">Все студии</option>
+                    <option th:each="studio : ${studios}" th:value="${studio.id}" th:text="${studio.name}" th:selected="${studio.id == filter.studio}"></option>
+                </select>
+                <select name="sort" aria-label="Порядок">
+                    <option value="NEW">Сначала новые</option>
+                    <option value="TITLE" th:selected="${filter.sort != null and filter.sort.name() == 'TITLE'}">По названию</option>
+                </select>
+                <button class="main">Найти</button>
+            </form>
+            <section class="best" th:if="${!appearance.shelves() and !top.isEmpty()}">
+                <h2>Лучшие</h2>
+                <ol>
+                    <li th:each="entry : ${top}"><a th:href="@{/anime/{id}(id=${entry.anime.id})}" th:text="${entry.anime.title}"></a></li>
+                </ol>
+                <p><a th:href="@{/top}">Весь топ 100</a></p>
+            </section>
+        </div>
         <div>
-            <h2 th:text="${chosenStudio.name}"></h2>
-            <p th:replace="~{image :: source}"></p>
-            <a th:if="${studioHasNews}" th:href="@{/news(studio=${chosenStudio.id})}">Новости студии</a>
-            <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/studios/{id}(id=${chosenStudio.id})}">Изменить студию</a>
+            <div class="heading">
+                <h1>Каталог</h1>
+                <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/anime/new}">Добавить тайтл</a>
+            </div>
+            <div class="studio" th:if="${chosenStudio}">
+                <img th:if="${chosenStudio.imageId}" th:src="@{/images/{id}(id=${chosenStudio.imageId})}" alt="">
+                <div>
+                    <h2 th:text="${chosenStudio.name}"></h2>
+                    <p th:replace="~{image :: source}"></p>
+                    <a th:if="${studioHasNews}" th:href="@{/news(studio=${chosenStudio.id})}">Новости студии</a>
+                    <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/studios/{id}(id=${chosenStudio.id})}">Изменить студию</a>
+                </div>
+            </div>
+            <p class="muted" role="status" th:text="'Найдено: ' + ${result.totalElements}"></p>
+            <p th:if="${result.totalElements == 0}">Ничего не нашлось. Попробуйте другое написание или <a th:href="@{/}">откройте весь каталог</a>.</p>
+            <ul class="rows" th:unless="${appearance.shelves()}">
+                <li th:each="anime : ${result.content}">
+                    <div th:replace="~{layout :: cover(${anime})}"></div>
+                    <div>
+                        <h2><a th:href="@{/anime/{id}(id=${anime.id})}" th:text="${anime.title}"></a></h2>
+                        <span class="muted" th:replace="~{layout :: about(${anime})}"></span>
+                        <p th:if="${anime.description}" th:text="${anime.description}"></p>
+                    </div>
+                    <span class="muted made-by"><th:block th:each="studio, i : ${anime.studios}"><th:block th:text="${studio.name}"></th:block><th:block th:unless="${i.last}">, </th:block></th:block></span>
+                    <span class="average" th:if="${averages.containsKey(anime.id)}" th:text="${#numbers.formatDecimal(averages.get(anime.id), 1, 'NONE', 1, 'COMMA')}" title="Средняя оценка"></span>
+                </li>
+            </ul>
+            <ul class="cards" th:if="${appearance.shelves()}">
+                <li th:each="anime : ${result.content}"><a th:replace="~{layout :: card(${anime}, null)}"></a></li>
+            </ul>
+            <nav class="pages" aria-label="Страницы" th:if="${result.totalPages > 1}" th:with="current=${result.number + 1}">
+                <a class="button" rel="prev" th:if="${result.hasPrevious()}" th:href="@{/(q=${filter.q},kind=${filter.kind},studio=${filter.studio},sort=${filter.sort},page=${current - 1})}">Назад</a>
+                <span th:text="|Страница ${current} из ${result.totalPages}|"></span>
+                <a class="button" rel="next" th:if="${result.hasNext()}" th:href="@{/(q=${filter.q},kind=${filter.kind},studio=${filter.studio},sort=${filter.sort},page=${current + 1})}">Дальше</a>
+            </nav>
         </div>
     </div>
-    <form class="search" method="get" th:action="@{/}" role="search">
-        <input type="search" name="q" th:value="${filter.q}" placeholder="Название на русском или в оригинале" aria-label="Название">
-        <select name="kind" aria-label="Тип">
-            <option value="">Все типы</option>
-            <option th:each="kind : ${kinds}" th:value="${kind}" th:text="${kind.label}" th:selected="${kind == filter.kind}"></option>
-        </select>
-        <select name="studio" aria-label="Студия">
-            <option value="">Все студии</option>
-            <option th:each="studio : ${studios}" th:value="${studio.id}" th:text="${studio.name}" th:selected="${studio.id == filter.studio}"></option>
-        </select>
-        <select name="sort" aria-label="Порядок">
-            <option value="NEW">Сначала новые</option>
-            <option value="TITLE" th:selected="${filter.sort != null and filter.sort.name() == 'TITLE'}">По названию</option>
-        </select>
-        <button class="main">Найти</button>
-    </form>
-    <p class="muted" role="status" th:text="'Найдено: ' + ${result.totalElements}"></p>
-    <p th:if="${result.totalElements == 0}">Ничего не нашлось. Попробуйте другое написание или <a th:href="@{/}">откройте весь каталог</a>.</p>
-    <ul class="cards">
-        <li th:each="anime : ${result.content}"><a th:replace="~{layout :: card(${anime}, null)}"></a></li>
-    </ul>
-    <nav class="pages" aria-label="Страницы" th:if="${result.totalPages > 1}" th:with="current=${result.number + 1}">
-        <a class="button" rel="prev" th:if="${result.hasPrevious()}" th:href="@{/(q=${filter.q},kind=${filter.kind},studio=${filter.studio},sort=${filter.sort},page=${current - 1})}">Назад</a>
-        <span th:text="|Страница ${current} из ${result.totalPages}|"></span>
-        <a class="button" rel="next" th:if="${result.hasNext()}" th:href="@{/(q=${filter.q},kind=${filter.kind},studio=${filter.studio},sort=${filter.sort},page=${current + 1})}">Дальше</a>
-    </nav>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 </body>
