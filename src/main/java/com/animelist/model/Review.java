@@ -14,6 +14,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import java.time.Instant;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 @Entity
@@ -34,13 +35,21 @@ public class Review {
     private ReviewType type;
     private String title;
     private String text;
+    private boolean spoiler;
     private boolean hidden;
     @CreationTimestamp
     private Instant createdAt;
     @UpdateTimestamp
     private Instant updatedAt;
 
+    @Getter
+    @RequiredArgsConstructor
     public enum ReviewType {
-        POSITIVE, NEUTRAL, NEGATIVE
+        POSITIVE("Положительная", "Положительные"),
+        NEUTRAL("Нейтральная", "Нейтральные"),
+        NEGATIVE("Негативная", "Негативные");
+
+        private final String label;
+        private final String plural;
     }
 }

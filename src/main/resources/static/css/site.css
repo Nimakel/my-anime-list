@@ -145,3 +145,19 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 .favorites a { display: block; padding-block: 8px; overflow-wrap: anywhere; }
 #favorites { margin-block: 32px 40px; }
 h3 { font-size: 16px; margin: 0; color: var(--muted); font-weight: 500; }
+
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 24px; }
+legend { font-weight: 600; padding: 0; }
+.fields fieldset label { margin: 0; font-weight: 500; }
+.review-form { max-width: 640px; margin-bottom: 16px; }
+.review-form > details { margin-bottom: 16px; }
+.reviews h3 { font-size: 19px; font-weight: 600; color: inherit; margin-bottom: 4px; overflow-wrap: anywhere; }
+.type { font-weight: 600; }
+.positive { color: light-dark(#1d6b3d, #7fd6a1); }
+.negative { color: var(--bad); }
+.long > summary { list-style: none; }
+.long > summary::-webkit-details-marker { display: none; }
+.long u { white-space: nowrap; }
+.long u::after { content: "Читать целиком"; }
+.long[open] u::after { content: "Свернуть"; }
+.long[open] > summary .text { display: none; }

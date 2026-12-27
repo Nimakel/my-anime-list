@@ -58,6 +58,8 @@
             <li th:each="season : ${seasons}"><a th:replace="~{layout :: card(${season}, ${anime.id})}"></a></li>
         </ol>
     </section>
+    <section th:replace="~{reviews :: reviews(${anime})}"></section>
+    <section th:replace="~{comments :: comments('anime', ${anime.id})}"></section>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 <script th:src="@{/js/personal-list.js}"></script>
