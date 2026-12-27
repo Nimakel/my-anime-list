@@ -2,7 +2,6 @@ package com.animelist.dto.request;
 
 import com.animelist.dto.AnimeAuthorDto;
 import com.animelist.model.Anime;
-import java.time.LocalDate;
 import java.util.List;
 import lombok.Data;
 
@@ -17,7 +16,9 @@ public class AnimeRequestDto {
     private Integer totalEpisodes;
     private int releasedEpisodes;
     private Integer episodeMinutes;
-    private LocalDate releasedOn;
+    private Anime.Kind kind;
+    private Integer releaseYear;
+    private Anime.ReleaseSeason releaseSeason;
     private List<AnimeAuthorDto> authors;
     private List<Long> studioIds;
 }

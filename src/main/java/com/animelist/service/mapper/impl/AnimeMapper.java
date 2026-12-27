@@ -37,7 +37,9 @@ public class AnimeMapper implements MapperToModel<AnimeRequestDto, Anime>,
         responseDto.setTotalEpisodes(anime.getTotalEpisodes());
         responseDto.setReleasedEpisodes(anime.getReleasedEpisodes());
         responseDto.setEpisodeMinutes(anime.getEpisodeMinutes());
-        responseDto.setReleasedOn(anime.getReleasedOn());
+        responseDto.setKind(anime.getKind());
+        responseDto.setReleaseYear(anime.getReleaseYear());
+        responseDto.setReleaseSeason(anime.getReleaseSeason());
         if (anime.getSeries() != null) {
             responseDto.setSeriesId(anime.getSeries().getId());
         }
@@ -59,7 +61,9 @@ public class AnimeMapper implements MapperToModel<AnimeRequestDto, Anime>,
         anime.setTotalEpisodes(animeRequestDto.getTotalEpisodes());
         anime.setReleasedEpisodes(animeRequestDto.getReleasedEpisodes());
         anime.setEpisodeMinutes(animeRequestDto.getEpisodeMinutes());
-        anime.setReleasedOn(animeRequestDto.getReleasedOn());
+        anime.setKind(animeRequestDto.getKind());
+        anime.setReleaseYear(animeRequestDto.getReleaseYear());
+        anime.setReleaseSeason(animeRequestDto.getReleaseSeason());
         if (animeRequestDto.getSeriesId() != null) {
             anime.setSeries(seriesService.get(animeRequestDto.getSeriesId()));
         }

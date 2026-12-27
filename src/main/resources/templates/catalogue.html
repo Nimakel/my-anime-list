@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Каталог')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wide">
+    <div class="heading">
+        <h1>Каталог</h1>
+        <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/anime/new}">Добавить тайтл</a>
+    </div>
+    <form class="search" method="get" th:action="@{/}" role="search">
+        <input type="search" name="q" th:value="${filter.q}" placeholder="Название на русском или в оригинале" aria-label="Название">
+        <select name="kind" aria-label="Тип">
+            <option value="">Все типы</option>
+            <option th:each="kind : ${kinds}" th:value="${kind}" th:text="${kind.label}" th:selected="${kind == filter.kind}"></option>
+        </select>
+        <select name="sort" aria-label="Порядок">
+            <option value="NEW">Сначала новые</option>
+            <option value="TITLE" th:selected="${filter.sort != null and filter.sort.name() == 'TITLE'}">По названию</option>
+        </select>
+        <input type="hidden" name="studio" th:if="${filter.studio}" th:value="${filter.studio}">
+        <input type="hidden" name="author" th:if="${filter.author}" th:value="${filter.author}">
+        <button class="main">Найти</button>
+    </form>
+    <p th:if="${studio != null or author != null}">
+        <span th:if="${studio != null}">Студия: <b th:text="${studio.orElse('не найдена')}"></b>.</span>
+        <span th:if="${author != null}">Автор: <b th:text="${author.orElse('не найден')}"></b>.</span>
+        <a th:href="@{/}">Показать весь каталог</a>
+    </p>
+    <p class="muted" role="status" th:text="'Найдено: ' + ${result.totalElements}"></p>
+    <p th:if="${result.totalElements == 0}">Ничего не нашлось. Попробуйте другое написание или <a th:href="@{/}">откройте весь каталог</a>.</p>
+    <ul class="cards">
+        <li th:each="anime : ${result.content}"><a th:replace="~{layout :: card(${anime}, null)}"></a></li>
+    </ul>
+    <nav class="pages" aria-label="Страницы" th:if="${result.totalPages > 1}" th:with="current=${result.number + 1}">
+        <a class="button" rel="prev" th:if="${result.hasPrevious()}" th:href="@{/(q=${filter.q},kind=${filter.kind},studio=${filter.studio},author=${filter.author},sort=${filter.sort},page=${current - 1})}">Назад</a>
+        <span th:text="|Страница ${current} из ${result.totalPages}|"></span>
+        <a class="button" rel="next" th:if="${result.hasNext()}" th:href="@{/(q=${filter.q},kind=${filter.kind},studio=${filter.studio},author=${filter.author},sort=${filter.sort},page=${current + 1})}">Дальше</a>
+    </nav>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
