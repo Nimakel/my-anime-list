@@ -8,6 +8,7 @@ import com.animelist.lib.Access;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
 import com.animelist.model.AnimeHero;
+import com.animelist.model.Genre;
 import com.animelist.model.Order;
 import com.animelist.model.Review;
 import com.animelist.model.Studio;
@@ -39,8 +40,6 @@ import lombok.RequiredArgsConstructor;
 @Controller
 public class CatalogueController {
     private static final int SHORT_TOP_SIZE = 5;
-    private static final int SHELF_SIZE = 12;
-    private static final int WATCHING_SIZE = 3;
 
     private final AppearanceService appearanceService;
     private final CatalogueService catalogueService;
@@ -53,7 +52,7 @@ public class CatalogueController {
     private final CommentService commentService;
     private final StudioService studioService;
 
-    @GetMapping("/")
+    @GetMapping("/catalogue")
     public String catalogue(@ModelAttribute("filter") CatalogueFilter filter,
                             @RequestParam(defaultValue = "1") int page, Authentication principal,
                             Model model) {
@@ -64,19 +63,13 @@ public class CatalogueController {
         }
         Page<Anime> result = catalogueService.find(filter, page);
         model.addAttribute("result", result);
-        if (appearanceService.get(principal.getName()).shelves()) {
-            // Shelves are for looking around, so a search goes without them.
-            if (page <= 1 && filter.isEmpty()) {
-                model.addAttribute("watching",
-                        listService.getWatching(principal.getName(), WATCHING_SIZE));
-                model.addAttribute("top", listService.getTop(SHELF_SIZE));
-            }
-        } else {
+        if (!appearanceService.get(principal.getName()).shelves()) {
             model.addAttribute("averages", listService.getAverages(
                     result.map(Anime::getId).getContent()));
             model.addAttribute("top", listService.getTop(SHORT_TOP_SIZE));
         }
         model.addAttribute("kinds", Anime.Kind.values());
+        model.addAttribute("genres", Genre.ALL);
         model.addAttribute("studios", studioService.findVisible());
         if (chosen != null) {
             model.addAttribute("chosenStudio", chosen);

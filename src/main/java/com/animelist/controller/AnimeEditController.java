@@ -5,6 +5,7 @@ import com.animelist.dto.request.RecordExtras;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
 import com.animelist.model.AnimeHero;
+import com.animelist.model.Genre;
 import com.animelist.model.NamedEntity;
 import com.animelist.repository.AuthorRepository;
 import com.animelist.repository.HeroRepository;
@@ -145,6 +146,7 @@ public class AnimeEditController {
             model.addAttribute("extras", new RecordExtras());
         }
         model.addAttribute("kinds", Anime.Kind.values());
+        model.addAttribute("genres", Genre.ALL);
         model.addAttribute("statuses", Anime.ReleaseStatus.values());
         model.addAttribute("releaseSeasons", Anime.ReleaseSeason.values());
         model.addAttribute("jobs", AnimeAuthor.Job.values());

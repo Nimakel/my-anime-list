@@ -19,6 +19,7 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.BatchSize;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import lombok.Getter;
@@ -61,6 +62,12 @@ public class Anime implements Illustrated {
     @Enumerated(EnumType.STRING)
     private ReleaseSeason releaseSeason;
     @ElementCollection
+    @CollectionTable(name = "animes_genres", joinColumns = @JoinColumn(name = "anime_id"))
+    @Column(name = "genre")
+    @Enumerated(EnumType.STRING)
+    @BatchSize(size = 50)
+    private Set<Genre> genres = new HashSet<>();
+    @ElementCollection
     @CollectionTable(name = "animes_authors", joinColumns = @JoinColumn(name = "anime_id"))
     private Set<AnimeAuthor> authors = new HashSet<>();
     @ElementCollection
@@ -83,6 +90,10 @@ public class Anime implements Illustrated {
         // A finished title whose episode count nobody has filled in yet.
         boolean unknown = releasedEpisodes == 0 && status == ReleaseStatus.FINISHED;
         return unknown ? MAX_EPISODES : releasedEpisodes;
+    }
+
+    public List<Genre> getSortedGenres() {
+        return genres.stream().sorted(Genre.BY_LABEL).toList();
     }
 
     public boolean isFinished() {

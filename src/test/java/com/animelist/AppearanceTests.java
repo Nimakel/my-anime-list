@@ -142,7 +142,7 @@ class AppearanceTests {
         listService.rate("painter", id, 7);
         entityManager.flush();
 
-        mvc.perform(get("/").param("q", "перекрашиваемый").with(PAINTER))
+        mvc.perform(get("/catalogue").param("q", "перекрашиваемый").with(PAINTER))
                 .andExpect(content().string(containsString("Описание для списка")))
                 .andExpect(content().string(containsString(">7,0</span>")))
                 .andExpect(content().string(not(containsString("Смотрю сейчас"))));
@@ -150,7 +150,7 @@ class AppearanceTests {
         mvc.perform(get("/").with(PAINTER))
                 .andExpect(content().string(containsString("Смотрю сейчас")))
                 .andExpect(content().string(containsString("Серии: 5 из 12")));
-        mvc.perform(get("/").param("q", "перекрашиваемый").with(PAINTER))
+        mvc.perform(get("/catalogue").param("q", "перекрашиваемый").with(PAINTER))
                 .andExpect(content().string(containsString("Перекрашиваемый")))
                 .andExpect(content().string(not(containsString("Смотрю сейчас"))));
         for (String look : new String[] {"SHELVES", "GUIDE"}) {

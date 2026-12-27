@@ -11,7 +11,7 @@ import java.time.format.DateTimeFormatter;
  */
 @ControllerAdvice(assignableTypes = {CatalogueController.class, PeopleController.class,
         HeroController.class, PersonalListController.class, ModerationController.class,
-        NewsController.class})
+        NewsController.class, HomeController.class})
 public class SharedModel {
     @ModelAttribute("dates")
     public DateTimeFormatter dates() {

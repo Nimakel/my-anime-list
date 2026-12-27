@@ -31,6 +31,7 @@
         <th:block th:if="${anime.releaseYear}"><dt>Премьера</dt><dd th:text="${anime.releaseSeason != null ? anime.releaseSeason.label + ' ' : ''} + ${anime.releaseYear}"></dd></th:block>
         <th:block th:if="${anime.kind.name() != 'MOVIE' and (anime.totalEpisodes != null or anime.releasedEpisodes > 0)}"><dt>Серии</dt><dd th:text="${anime.totalEpisodes == null ? 'вышло ' + anime.releasedEpisodes : (anime.releasedEpisodes == anime.totalEpisodes ? anime.totalEpisodes : 'вышло ' + anime.releasedEpisodes + ' из ' + anime.totalEpisodes)}"></dd></th:block>
         <th:block th:if="${anime.episodeMinutes}"><dt th:text="${anime.kind.name() == 'MOVIE'} ? 'Длительность' : 'Серия длится'"></dt><dd th:text="${anime.episodeMinutes} + ' мин.'"></dd></th:block>
+        <th:block th:unless="${anime.genres.isEmpty()}"><dt>Жанры</dt><dd><ul class="genre-list"><li th:each="genre : ${anime.sortedGenres}"><a th:href="@{/catalogue(genre=${genre})}" th:text="${genre.label}"></a></li></ul></dd></th:block>
         <th:block th:unless="${studios.isEmpty()}"><dt th:text="${studios.size() > 1} ? 'Студии' : 'Студия'"></dt>
         <dd><ul class="mentions"><li th:each="studio : ${studios}"><a th:replace="~{layout :: studio(${studio})}"></a></li></ul></dd></th:block>
     </dl>

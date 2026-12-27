@@ -3,6 +3,7 @@ package com.animelist.dto.request;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
 import com.animelist.model.AnimeHero;
+import com.animelist.model.Genre;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -11,8 +12,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import lombok.Data;
 
 /**
@@ -29,6 +32,7 @@ public class AnimeForm {
     private String description;
     @NotNull(message = "Выберите тип.")
     private Anime.Kind kind = Anime.Kind.TV;
+    private Set<Genre> genres = EnumSet.noneOf(Genre.class);
     @NotNull(message = "Выберите статус выхода.")
     private Anime.ReleaseStatus status = Anime.ReleaseStatus.FINISHED;
     @Min(value = 1, message = "Всего серий: число от 1.")

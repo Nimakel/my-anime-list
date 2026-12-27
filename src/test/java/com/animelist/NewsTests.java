@@ -83,7 +83,7 @@ class NewsTests {
             mvc.perform(get(url).with(USER))
                     .andExpect(content().string(containsString("/news/" + id)));
         }
-        mvc.perform(get("/?studio=" + studio.getId()).with(USER))
+        mvc.perform(get("/catalogue?studio=" + studio.getId()).with(USER))
                 .andExpect(content().string(containsString("Новости студии")));
         mvc.perform(get("/news?person=" + person("Другой").getId()).with(USER))
                 .andExpect(content().string(containsString("Новостей пока нет")));
