@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head(${editable ? 'Мой список' : profile.login})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wide">
+    <div class="heading">
+        <h1 th:text="${editable} ? 'Мой список' : ${profile.login}"></h1>
+        <a class="button" th:if="${editable}" th:href="@{/users/{login}(login=${profile.login},guest=true)}">Посмотреть как гость</a>
+        <a class="button" th:if="${owner and !editable}" th:href="@{/users/{login}(login=${profile.login})}">Вернуться к правке</a>
+    </div>
+    <p class="notice" th:if="${owner and !editable}">Так ваш список видят другие: заметки показаны только те, которые вы открыли гостям.</p>
+    <p class="muted"><span th:text="'Тайтлов: ' + ${profile.total}"></span>,
+        <span th:text="'просмотрено серий: ' + ${profile.episodesWatched}"></span><th:block th:if="${profile.averageScore}">,
+        <span th:text="'средняя оценка: ' + ${#numbers.formatDecimal(profile.averageScore, 1, 'NONE', 1, 'COMMA')}"></span></th:block></p>
+    <th:block th:if="${(problem != null or message != null) and !profile.contains(changedId)}"><p th:replace="~{entry :: result}"></p></th:block>
+    <nav class="tabs" aria-label="Статус">
+        <a th:href="@{/users/{l}(l=${profile.login},sort=${filter.sort},q=${filter.q},guest=${owner and !editable})}" th:attr="aria-current=${filter.status == null ? 'page' : null}" th:text="'Все ' + ${profile.total}"></a>
+        <a th:each="item : ${statuses}" th:href="@{/users/{l}(l=${profile.login},status=${item},sort=${filter.sort},q=${filter.q},guest=${owner and !editable})}"
+           th:attr="aria-current=${item == filter.status ? 'page' : null}" th:text="${item.label} + ' ' + ${profile.counts.getOrDefault(item, 0L)}"></a>
+    </nav>
+    <form class="search" method="get" th:action="@{/users/{l}(l=${profile.login})}" role="search" th:if="${profile.total > 0}">
+        <input type="hidden" name="status" th:if="${filter.status}" th:value="${filter.status}">
+        <input type="hidden" name="guest" value="true" th:if="${owner and !editable}">
+        <input type="search" name="q" th:value="${filter.q}" placeholder="Найти в списке" aria-label="Найти в списке">
+        <select name="sort" aria-label="Порядок"><option th:each="item : ${sortings}" th:value="${item}" th:text="${item.label}" th:selected="${item == filter.sort}"></option></select>
+        <button class="main">Показать</button>
+    </form>
+    <p th:if="${profile.total == 0}"><span th:text="${editable} ? 'Список пока пуст.' : 'Здесь пока ничего нет.'"></span>
+        <a th:if="${editable}" th:href="@{/}">Выберите тайтл в каталоге</a></p>
+    <p th:if="${profile.total > 0 and profile.entries.isEmpty()}">По этим условиям ничего не нашлось.</p>
+    <ul class="entries">
+        <li th:each="entry : ${profile.entries}" th:id="'anime-' + ${entry.anime.id}">
+            <a th:href="@{/anime/{id}(id=${entry.anime.id})}" tabindex="-1" aria-hidden="true"><div th:replace="~{layout :: cover(${entry.anime})}"></div></a>
+            <div>
+                <h2><a th:href="@{/anime/{id}(id=${entry.anime.id})}" th:text="${entry.anime.title}"></a></h2>
+                <th:block th:if="${(problem != null or message != null) and entry.anime.id == changedId}"><p th:replace="~{entry :: result}"></p></th:block>
+                <th:block th:if="${editable}">
+                    <div class="entry">
+                        <form th:replace="~{entry :: status(${entry.anime}, ${entry.status}, ${back})}"></form>
+                        <th:block th:replace="~{entry :: episodes(${entry}, ${back})}"></th:block>
+                        <th:block th:if="${entry.anime.out}"><form th:replace="~{entry :: score(${entry.anime}, ${entry.score}, ${back})}"></form></th:block>
+                    </div>
+                    <div th:replace="~{entry :: note(${entry}, ${back})}"></div>
+                </th:block>
+                <th:block th:unless="${editable}">
+                    <p><span th:text="${entry.status.label}"></span>, <span th:text="'серий: ' + ${entry.episodesWatched} + ${entry.anime.releasedEpisodes > 0 ? ' из ' + entry.anime.releasedEpisodes : ''}"></span><th:block th:if="${entry.score}">, оценка <b th:text="${entry.score}"></b></th:block></p>
+                    <p class="text" th:if="${entry.note}" th:text="${entry.note}"></p>
+                </th:block>
+            </div>
+        </li>
+    </ul>
+    <section th:unless="${profile.otherRatings.isEmpty()}">
+        <h2>Оценки вне списка</h2>
+        <ul class="names">
+            <li th:each="rating : ${profile.otherRatings}"><a th:href="@{/anime/{id}(id=${rating.anime.id})}"><span th:text="${rating.anime.title}"></span> <b th:text="${rating.score}"></b></a></li>
+        </ul>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script th:src="@{/js/personal-list.js}"></script>
+</body>
+</html>

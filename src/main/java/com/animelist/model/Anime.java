@@ -33,6 +33,8 @@ import lombok.Setter;
 @Setter
 @Table(name = "animes")
 public class Anime {
+    private static final int MAX_EPISODES = 9999;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -66,6 +68,22 @@ public class Anime {
     @MapKeyColumn(name = "source")
     @Column(name = "external_id")
     private Map<String, String> externalIds = new HashMap<>();
+
+    /** The most episodes a user can mark as watched. */
+    public int getWatchableEpisodes() {
+        // A finished title whose episode count nobody has filled in yet.
+        boolean unknown = releasedEpisodes == 0 && status == ReleaseStatus.FINISHED;
+        return unknown ? MAX_EPISODES : releasedEpisodes;
+    }
+
+    public boolean isFinished() {
+        return status == ReleaseStatus.FINISHED;
+    }
+
+    /** Whether there is anything to watch and rate already. */
+    public boolean isOut() {
+        return status != ReleaseStatus.ANNOUNCED && getWatchableEpisodes() > 0;
+    }
 
     @Getter
     @RequiredArgsConstructor
