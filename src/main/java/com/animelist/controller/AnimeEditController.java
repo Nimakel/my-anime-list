@@ -3,7 +3,10 @@ package com.animelist.controller;
 import com.animelist.dto.request.AnimeForm;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
+import com.animelist.model.NamedEntity;
+import com.animelist.repository.AuthorRepository;
 import com.animelist.repository.SeriesRepository;
+import com.animelist.repository.StudioRepository;
 import com.animelist.service.CatalogueService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Sort;
@@ -15,6 +18,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -23,6 +29,8 @@ import lombok.RequiredArgsConstructor;
 public class AnimeEditController {
     private final CatalogueService catalogueService;
     private final SeriesRepository seriesRepository;
+    private final AuthorRepository authorRepository;
+    private final StudioRepository studioRepository;
 
     @GetMapping("/new")
     public String createForm(Model model) {
@@ -60,7 +68,16 @@ public class AnimeEditController {
         model.addAttribute("statuses", Anime.ReleaseStatus.values());
         model.addAttribute("releaseSeasons", Anime.ReleaseSeason.values());
         model.addAttribute("jobs", AnimeAuthor.Job.values());
+        // Also names the people and studios when the form comes back with errors.
+        model.addAttribute("people", names(authorRepository.findAllById(
+                form.getAuthors().values().stream().flatMap(List::stream).distinct().toList())));
+        model.addAttribute("studios", names(studioRepository.findAllById(form.getStudios())));
         model.addAttribute("allSeries", seriesRepository.findAll(Sort.by("name")));
         return "anime-form";
+    }
+
+    private Map<Long, String> names(List<? extends NamedEntity> entities) {
+        return entities.stream()
+                .collect(Collectors.toMap(NamedEntity::getId, NamedEntity::getName));
     }
 }

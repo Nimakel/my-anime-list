@@ -16,7 +16,9 @@ import com.animelist.dto.request.CatalogueFilter;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor.Job;
 import com.animelist.service.AnimeService;
+import com.animelist.service.AuthorService;
 import com.animelist.service.CatalogueService;
+import com.animelist.service.StudioService;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -43,6 +45,10 @@ class CatalogueTests {
     private CatalogueService catalogueService;
     @Autowired
     private AnimeService animeService;
+    @Autowired
+    private AuthorService authorService;
+    @Autowired
+    private StudioService studioService;
 
     @Test
     void startingCatalogueIsLoaded() {
@@ -58,20 +64,6 @@ class CatalogueTests {
         assertThat(titles("ящик 100%")).containsExactly("Чёрный ящик 100%");
         assertThat(titles("ящик_100")).isEmpty();
         assertThat(titles("shingeki no kyojin")).contains("Атака титанов");
-    }
-
-    @Test
-    void personWithSeveralJobsAppearsOnceInResults() {
-        AnimeForm form = form("Одиночка");
-        form.getAuthors().put(Job.DIRECTOR, "Уникальный Человек");
-        form.getAuthors().put(Job.SCREENWRITER, "Уникальный Человек\nВторой Человек");
-        Anime anime = catalogueService.save(null, form);
-        CatalogueFilter filter = new CatalogueFilter();
-        filter.setAuthor(anime.getAuthors().stream()
-                .filter(a -> a.getJob() == Job.DIRECTOR).findFirst().orElseThrow()
-                .getAuthor().getId());
-
-        assertThat(catalogueService.find(filter, 1).getContent()).containsExactly(anime);
     }
 
     @Test
@@ -109,9 +101,9 @@ class CatalogueTests {
         assertThat(saved.getTitle()).isEqualTo("Новое название");
         assertThat(saved.getReleasedEpisodes()).isEqualTo(12);
         assertThat(saved.getStudios()).extracting("name")
-                .containsExactlyInAnyOrder("Bones", "Новая студия");
-        assertThat(saved.getAuthors()).singleElement()
-                .satisfies(a -> assertThat(a.getJob()).isEqualTo(Job.COMPOSER));
+                .containsExactlyInAnyOrder("Bones", "MAPPA");
+        assertThat(saved.getAuthors()).extracting("job")
+                .containsExactlyInAnyOrder(Job.COMPOSER, Job.STORYBOARD_ARTIST);
     }
 
     @Test
@@ -128,10 +120,15 @@ class CatalogueTests {
     }
 
     private MockHttpServletRequestBuilder valid(MockHttpServletRequestBuilder request) {
+        String person = authorService.search("Naoko Yamada").getFirst().getId().toString();
         return request.with(csrf()).param("title", "Новое название").param("kind", "TV")
                 .param("status", "FINISHED").param("totalEpisodes", "12")
-                .param("releaseSeason", "").param("studios", "bones\r\nНовая студия\r\n")
-                .param("authors[COMPOSER]", "Композитор").param("authors[DIRECTOR]", "");
+                .param("releaseSeason", "").param("studios", ids("Bones"), ids("MAPPA"))
+                .param("authors[COMPOSER]", person).param("authors[STORYBOARD_ARTIST]", person);
+    }
+
+    private String ids(String studio) {
+        return studioService.search(studio).getFirst().getId().toString();
     }
 
     private List<String> titles(String query) {

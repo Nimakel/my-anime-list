@@ -12,6 +12,8 @@
     <a class="brand" th:href="@{/}">Вики аниме</a>
     <nav sec:authorize="isAuthenticated()" aria-label="Сайт">
         <a th:href="@{/}">Каталог</a>
+        <a th:href="@{/people}">Люди</a>
+        <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/studios}">Студии</a>
         <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/invitations}">Приглашения</a>
         <span class="muted" sec:authentication="name"></span>
         <form th:action="@{/logout}" method="post"><button class="link">Выйти</button></form>

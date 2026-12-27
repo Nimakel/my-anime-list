@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Люди')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wide">
+    <div class="heading">
+        <h1>Люди</h1>
+        <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/people/new}">Добавить человека</a>
+    </div>
+    <form class="search" method="get" th:action="@{/people}" role="search">
+        <input type="search" name="q" th:value="${q}" placeholder="Имя в любом написании" aria-label="Имя">
+        <button class="main">Найти</button>
+    </form>
+    <p class="muted" role="status" th:text="'Найдено: ' + ${people.size()}"></p>
+    <p th:if="${people.isEmpty()}">Никого не нашлось. <a th:href="@{/people}">Показать всех</a></p>
+    <ul class="names">
+        <li th:each="person : ${people}"><a th:href="@{/people/{id}(id=${person.id})}" th:text="${person.name}"></a></li>
+    </ul>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

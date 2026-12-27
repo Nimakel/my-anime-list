@@ -1,14 +1,7 @@
 package com.animelist.service;
 
+import com.animelist.dto.request.PersonForm;
 import com.animelist.model.Author;
-import java.util.Optional;
 
-public interface AuthorService {
-    Author add(Author author);
-
-    Author get(Long id);
-
-    Author update(Long id, Author author);
-
-    void delete(Long id);
+public interface AuthorService extends NamedEntityService<Author, PersonForm> {
 }
