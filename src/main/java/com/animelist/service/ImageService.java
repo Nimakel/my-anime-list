@@ -14,6 +14,9 @@ public interface ImageService {
 
     Image get(Long id);
 
+    /** Whether the picture belongs to a hidden title, person, character or studio. */
+    boolean isOfHidden(Long id);
+
     /** Null when there is no picture or its source is unknown. */
     String getSource(Illustrated owner);
 

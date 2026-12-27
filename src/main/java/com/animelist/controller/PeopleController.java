@@ -49,7 +49,8 @@ public class PeopleController {
         model.addAttribute("mainJobs", mainJobs);
         model.addAttribute("titleCounts", authorService.countTitles());
         model.addAttribute("result", ListPage.of(authorService.search(q).stream()
-                .filter(person -> job == null || mainJobs.get(person.getId()) == job).toList(), page));
+                .filter(person -> !person.isHidden()
+                        && (job == null || mainJobs.get(person.getId()) == job)).toList(), page));
         return "people";
     }
 
@@ -65,6 +66,7 @@ public class PeopleController {
         model.addAttribute("imageSource", imageService.getSource(person));
         model.addAttribute("mainJob", authorService.getMainJobs().get(id));
         model.addAttribute("works", animeService.findAllByAuthorId(id).stream()
+                .filter(anime -> !anime.isHidden())
                 .sorted(Comparator.comparing(Anime::getReleaseYear,
                                 Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparing(Anime::getTitle))

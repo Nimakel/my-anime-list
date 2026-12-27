@@ -19,7 +19,7 @@ public class HeroEditController extends NameEditController<Hero, HeroForm> {
 
     public HeroEditController(HeroService heroService, ImageService imageService,
                            AnimeService animeService) {
-        super(heroService, imageService, new Section("/admin/heroes", "/heroes/", "/heroes",
+        super(heroService, imageService, new Section("/admin/heroes", "/heroes/",
                 "Новый персонаж", "Изменить страницу персонажа", "Имя", "Это другой персонаж", "heroes"));
         this.animeService = animeService;
     }

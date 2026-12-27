@@ -13,7 +13,6 @@ import com.animelist.service.HeroService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import lombok.AllArgsConstructor;
@@ -33,9 +32,12 @@ public class FavoriteServiceImpl implements FavoriteService {
     public Favorites getFavorites(String login) {
         List<Favorite> all = favoriteRepository.findAllByUserLoginOrderByCreatedAtDescIdDesc(login);
         return new Favorites(
-                all.stream().map(Favorite::getAnime).filter(Objects::nonNull).toList(),
-                all.stream().map(Favorite::getPerson).filter(Objects::nonNull).toList(),
-                all.stream().map(Favorite::getHero).filter(Objects::nonNull).toList());
+                all.stream().map(Favorite::getAnime)
+                        .filter(item -> item != null && !item.isHidden()).toList(),
+                all.stream().map(Favorite::getPerson)
+                        .filter(item -> item != null && !item.isHidden()).toList(),
+                all.stream().map(Favorite::getHero)
+                        .filter(item -> item != null && !item.isHidden()).toList());
     }
 
     @Override

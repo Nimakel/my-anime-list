@@ -48,10 +48,12 @@ public class PersonalListServiceImpl implements PersonalListService {
         User user = userRepository.findByLoginIgnoreCase(login).orElseThrow(() ->
                 new NotFoundException("No user with login: " + login));
         List<Rating> ratings =
-                ratingRepository.findAllByUserIdOrderByUpdatedAtDescIdDesc(user.getId());
+                ratingRepository.findAllByUserIdOrderByUpdatedAtDescIdDesc(user.getId()).stream()
+                        .filter(rating -> !rating.getAnime().isHidden()).toList();
         Map<Long, Integer> scores = ratings.stream().collect(
                 Collectors.toMap(rating -> rating.getAnime().getId(), Rating::getScore));
         List<ListEntry> all = orderRepository.findAllByUserId(user.getId()).stream()
+                .filter(order -> !order.getAnime().isHidden())
                 .map(order -> entry(order, scores.get(order.getAnime().getId()),
                         withPrivateNotes)).toList();
         Set<Long> listed = all.stream().map(entry -> entry.anime().getId())
@@ -110,7 +112,8 @@ public class PersonalListServiceImpl implements PersonalListService {
     public List<ListEntry> getWatching(String login, int limit) {
         return userRepository.findByLoginIgnoreCase(login).stream()
                 .flatMap(user -> orderRepository.findAllByUserId(user.getId()).stream())
-                .filter(order -> order.getStatus() == ListStatus.WATCHING)
+                .filter(order -> order.getStatus() == ListStatus.WATCHING
+                        && !order.getAnime().isHidden())
                 .map(order -> entry(order, null, true))
                 .sorted(order(ListFilter.Sorting.RECENT)).limit(limit).toList();
     }

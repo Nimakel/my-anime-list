@@ -45,7 +45,8 @@ public class HeroController {
         model.addAttribute("allTitles", animeService.findAllWithHeroes());
         model.addAttribute("notes", notes);
         model.addAttribute("result", ListPage.of(heroService.search(q).stream()
-                .filter(hero -> anime == null || notes.containsKey(hero.getId())).toList(), page));
+                .filter(hero -> !hero.isHidden()
+                        && (anime == null || notes.containsKey(hero.getId()))).toList(), page));
         return "heroes";
     }
 
@@ -57,6 +58,7 @@ public class HeroController {
         model.addAttribute("favorite", favoriteService.isFavoriteHero(user.getName(), id));
         model.addAttribute("comments", commentService.findAllByHeroId(id, Access.isAdmin(user)));
         model.addAttribute("appearances", animeService.findAllByHeroId(id).stream()
+                .filter(anime -> !anime.isHidden())
                 .sorted(Comparator.comparing(Anime::getReleaseYear,
                                 Comparator.nullsLast(Comparator.naturalOrder()))
                         .thenComparing(Anime::getTitle))

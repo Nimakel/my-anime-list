@@ -3,6 +3,7 @@ package com.animelist.repository;
 import com.animelist.model.NamedEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.NoRepositoryBean;
+import java.util.List;
 
 @NoRepositoryBean
 public interface NamedEntityRepository<T extends NamedEntity> extends JpaRepository<T, Long> {
@@ -13,5 +14,9 @@ public interface NamedEntityRepository<T extends NamedEntity> extends JpaReposit
 
     void deleteWorks(Long id);
 
-    boolean hasWorks(Long id);
+    List<T> findAllByHiddenFalseOrderByNameAscIdAsc();
+
+    List<T> findAllByHiddenTrueOrderByNameAscIdAsc();
+
+    boolean existsByIdAndHiddenTrue(Long id);
 }

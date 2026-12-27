@@ -17,7 +17,7 @@ public class StudioEditController extends NameEditController<Studio, NameForm> {
     private final StudioService studioService;
 
     public StudioEditController(StudioService studioService, ImageService imageService) {
-        super(studioService, imageService, new Section("/admin/studios", "/?studio=", "/admin/studios",
+        super(studioService, imageService, new Section("/admin/studios", "/?studio=",
                 "Новая студия", "Изменить студию", "Название", "Это другая студия", "studios"));
         this.studioService = studioService;
     }
@@ -27,7 +27,8 @@ public class StudioEditController extends NameEditController<Studio, NameForm> {
                        @RequestParam(defaultValue = "1") int page, Model model) {
         model.addAttribute("q", q);
         model.addAttribute("titleCounts", studioService.countTitles());
-        model.addAttribute("result", ListPage.of(studioService.search(q), page));
+        model.addAttribute("result", ListPage.of(studioService.search(q).stream()
+                .filter(studio -> !studio.isHidden()).toList(), page));
         return "studios";
     }
 }

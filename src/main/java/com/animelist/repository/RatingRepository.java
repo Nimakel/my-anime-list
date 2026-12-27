@@ -34,13 +34,15 @@ public interface RatingRepository extends JpaRepository<Rating, Long> {
 
     /**
      * Every title gets extraVotes imaginary votes equal to the average of the whole site,
-     * so a single high score doesn't beat many good ones.
+     * so a single high score doesn't beat many good ones. Hidden titles don't count.
      */
     @Query("SELECT new com.animelist.dto.response.TopEntry(a, AVG(r.score), COUNT(r), "
-            + "(SUM(r.score) + :extraVotes * (SELECT AVG(x.score) FROM Rating x)) "
+            + "(SUM(r.score) + :extraVotes * "
+            + "(SELECT AVG(x.score) FROM Rating x WHERE x.anime.hidden = FALSE)) "
             + "/ (COUNT(r) + :extraVotes)) "
-            + "FROM Rating r JOIN r.anime a GROUP BY a "
-            + "ORDER BY (SUM(r.score) + :extraVotes * (SELECT AVG(x.score) FROM Rating x)) "
+            + "FROM Rating r JOIN r.anime a WHERE a.hidden = FALSE GROUP BY a "
+            + "ORDER BY (SUM(r.score) + :extraVotes * "
+            + "(SELECT AVG(x.score) FROM Rating x WHERE x.anime.hidden = FALSE)) "
             + "/ (COUNT(r) + :extraVotes) DESC, COUNT(r) DESC, a.title, a.id")
     List<TopEntry> findTop(double extraVotes, Limit limit);
 }

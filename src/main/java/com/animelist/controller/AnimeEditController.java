@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -96,10 +97,17 @@ public class AnimeEditController {
         return save(id, form, errors, model);
     }
 
+    @PostMapping("/{id}/hidden")
+    public String setHidden(@PathVariable Long id, @RequestParam boolean hidden,
+                            @RequestParam(defaultValue = "false") boolean list) {
+        animeService.setHidden(id, hidden);
+        return "redirect:" + (list ? HiddenController.PATH : "/anime/" + id);
+    }
+
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id) {
         animeService.delete(id);
-        return "redirect:/";
+        return "redirect:" + HiddenController.PATH;
     }
 
     private String save(Long id, AnimeForm form, BindingResult errors, Model model) {
@@ -137,8 +145,8 @@ public class AnimeEditController {
         String about = anime.getKind().getLabel()
                 + (anime.getReleaseYear() == null ? "" : " " + anime.getReleaseYear());
         return new Suggestion(anime.getId(), anime.getTitle(),
-                anime.getTitleOriginal() == null ? List.of(about)
-                        : List.of(about, anime.getTitleOriginal()), null);
+                Stream.of(anime.isHidden() ? "скрыто" : null, about, anime.getTitleOriginal())
+                        .filter(Objects::nonNull).toList(), null);
     }
 
     private Map<Long, String> names(List<? extends NamedEntity> entities) {

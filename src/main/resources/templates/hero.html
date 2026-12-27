@@ -4,6 +4,7 @@
 <body>
 <header th:replace="~{layout :: header}"></header>
 <main class="wide">
+    <th:block th:if="${hero.hidden}"><div th:replace="~{hiding :: notice('heroes', ${hero.id})}"></div></th:block>
     <div th:class="${hero.imageId} ? 'title'">
         <div th:if="${hero.imageId}">
             <img class="picture" th:src="@{/images/{id}(id=${hero.imageId})}" th:alt="${hero.name}">

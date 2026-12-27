@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import java.util.List;
+import java.util.stream.Stream;
 import lombok.AllArgsConstructor;
 
 /**
@@ -27,7 +28,7 @@ public abstract class NameEditController<T extends NamedEntity, F extends NameFo
     private final Section section;
 
     /** Texts and addresses that differ between the kinds of records. */
-    public record Section(String path, String publicPath, String listPath, String creating,
+    public record Section(String path, String publicPath, String creating,
                           String editing, String nameLabel, String different,
                           String kind) {
     }
@@ -44,7 +45,9 @@ public abstract class NameEditController<T extends NamedEntity, F extends NameFo
     @ResponseBody
     public List<Suggestion> search(@RequestParam String q) {
         return q.isBlank() ? List.of() : service.search(q).stream().limit(SUGGESTIONS)
-                .map(e -> new Suggestion(e.getId(), e.getName(), e.getAliases())).toList();
+                .map(e -> new Suggestion(e.getId(), e.getName(), e.isHidden()
+                        ? Stream.concat(Stream.of("скрыто"), e.getAliases().stream()).toList()
+                        : e.getAliases())).toList();
     }
 
     @GetMapping("/new")
@@ -82,18 +85,23 @@ public abstract class NameEditController<T extends NamedEntity, F extends NameFo
         return "redirect:" + section.publicPath() + into;
     }
 
+    @PostMapping("/{id}/hidden")
+    public String setHidden(@PathVariable Long id, @RequestParam boolean hidden,
+                            @RequestParam(defaultValue = "false") boolean list) {
+        service.setHidden(id, hidden);
+        return "redirect:" + (list ? HiddenController.PATH : section.publicPath() + id);
+    }
+
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable Long id, Model model) {
-        if (service.hasWorks(id)) {
-            return editForm(id, model);
-        }
+    public String delete(@PathVariable Long id) {
         service.delete(id);
-        return "redirect:" + section.listPath();
+        return "redirect:" + HiddenController.PATH;
     }
 
     private String save(Long id, F form, BindingResult errors, Model model) {
         if (!errors.hasErrors() && service.isNameTaken(id, form.getName())) {
-            errors.rejectValue("name", "taken", "Такая запись уже есть. Если это тёзка, "
+            errors.rejectValue("name", "taken", "Такая запись уже есть, "
+                    + "возможно, среди скрытых. Если это тёзка, "
                     + "добавьте уточнение в скобках, например «(композитор)».");
         }
         if (errors.hasErrors()) {
@@ -118,7 +126,6 @@ public abstract class NameEditController<T extends NamedEntity, F extends NameFo
             model.addAttribute("imageSource", imageService.getSource(entity));
         }
         addWorks(form, model);
-        model.addAttribute("hasWorks", id != null && service.hasWorks(id));
         return "name-form";
     }
 

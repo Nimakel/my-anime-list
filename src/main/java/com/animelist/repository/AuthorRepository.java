@@ -14,13 +14,15 @@ public interface AuthorRepository extends NamedEntityRepository<Author> {
 
     @Query("SELECT new com.animelist.repository.AuthorRepository$JobCount("
             + "aa.author.id, aa.job, COUNT(a)) "
-            + "FROM Anime a JOIN a.authors aa GROUP BY aa.author.id, aa.job")
+            + "FROM Anime a JOIN a.authors aa WHERE a.hidden = FALSE "
+            + "GROUP BY aa.author.id, aa.job")
     List<JobCount> countJobs();
 
     List<Author> findAllByMainJobIsNotNull();
 
     @Query("SELECT new com.animelist.repository.NamedEntityRepository$TitleCount("
-            + "aa.author.id, COUNT(DISTINCT a)) FROM Anime a JOIN a.authors aa GROUP BY aa.author.id")
+            + "aa.author.id, COUNT(DISTINCT a)) FROM Anime a JOIN a.authors aa "
+            + "WHERE a.hidden = FALSE GROUP BY aa.author.id")
     List<TitleCount> countTitles();
 
     @Override
@@ -35,9 +37,4 @@ public interface AuthorRepository extends NamedEntityRepository<Author> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(nativeQuery = true, value = "DELETE FROM animes_authors WHERE author_id = :id")
     void deleteWorks(Long id);
-
-    @Override
-    @Query(nativeQuery = true,
-            value = "SELECT EXISTS (SELECT 1 FROM animes_authors WHERE author_id = :id)")
-    boolean hasWorks(Long id);
 }

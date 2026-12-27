@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!--/* On the page of a hidden record. Only administrators can open it. */-->
+<div th:fragment="notice(path, id)" class="notice" role="status">
+    <p><b>Скрыто.</b> Эту страницу видят только администраторы.</p>
+    <div class="buttons">
+        <form th:action="@{/admin/{path}/{id}/hidden(path=${path},id=${id})}" method="post"><button name="hidden" value="false">Вернуть на сайт</button></form>
+        <a class="button" th:href="@{/admin/hidden}">Все скрытые элементы</a>
+    </div>
+</div>
+
+<!--/* At the end of the edit form. "losses" is a paragraph about what disappears after deletion. */-->
+<section th:fragment="edit(path, losses)" id="hiding">
+    <th:block th:unless="${illustrated.hidden}">
+        <h2>Скрыть</h2>
+        <p>Элемент пропадёт отовсюду для всех, кроме администраторов. Все данные сохранятся, а вернуть его можно в любой момент через «Управление», «Скрытые элементы». Удалить навсегда можно только скрытый элемент.</p>
+        <form th:action="@{/admin/{path}/{id}/hidden(path=${path},id=${id})}" method="post"><button name="hidden" value="true">Скрыть</button></form>
+    </th:block>
+    <th:block th:if="${illustrated.hidden}">
+        <h2>Скрыто</h2>
+        <p>Элемент видят только администраторы, все его данные сохранены.</p>
+        <form th:action="@{/admin/{path}/{id}/hidden(path=${path},id=${id})}" method="post"><button name="hidden" value="false">Вернуть на сайт</button></form>
+        <h2>Удалить навсегда</h2>
+        <p th:replace="${losses}"></p>
+        <details>
+            <summary>Удалить навсегда</summary>
+            <form th:action="@{/admin/{path}/{id}/delete(path=${path},id=${id})}" method="post"><button>Да, удалить навсегда</button></form>
+        </details>
+    </th:block>
+</section>
+</body>
+</html>

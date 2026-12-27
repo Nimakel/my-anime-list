@@ -18,7 +18,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     }
 
     @Query("SELECT new com.animelist.repository.UserRepository$TitleCount(o.user.id, COUNT(o)) "
-            + "FROM Order o GROUP BY o.user.id")
+            + "FROM Order o WHERE o.anime.hidden = FALSE GROUP BY o.user.id")
     List<TitleCount> countTitles();
 
     @Override

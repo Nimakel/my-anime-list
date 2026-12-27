@@ -124,6 +124,7 @@ public class CatalogueServiceImpl implements CatalogueService {
     private Specification<Anime> matching(CatalogueFilter filter) {
         return (anime, query, builder) -> {
             List<Predicate> conditions = new ArrayList<>();
+            conditions.add(builder.isFalse(anime.get("hidden")));
             String text = blankToNull(filter.getQ());
             if (text != null) {
                 String pattern = "%" + normalize(text).replaceAll("([\\\\%_])", "\\\\$1") + "%";

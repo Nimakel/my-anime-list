@@ -288,3 +288,11 @@ main.article { width: min(100% - 32px, 760px); }
 main form > h2 {
     margin-top: 40px;
 }
+
+.hidden-list { list-style: none; margin: 0; padding: 0; }
+.hidden-list li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 18px; align-items: center; padding-block: 12px; border-top: 1px solid var(--line); }
+main.wide .hidden-list h2 { margin: 0; padding: 0; border: 0; font-size: 19px; overflow-wrap: anywhere; }
+.hidden-list .actions { flex-wrap: wrap; align-items: center; gap: 0 18px; }
+.hidden-list .actions a { min-height: 44px; display: inline-flex; align-items: center; }
+.notice .buttons { margin: 0; }
+#hiding form + h2 { margin-top: 32px; }

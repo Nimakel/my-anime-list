@@ -28,7 +28,13 @@ public interface AnimeRepository extends JpaRepository<Anime, Long>,
     List<Anime> findAllByAuthorId(Long id);
     @Query("SELECT a FROM Anime a JOIN a.heroes h WHERE h.hero.id = :id")
     List<Anime> findAllByHeroId(Long id);
-    List<Anime> findAllByHeroesIsNotEmptyOrderByTitleAscIdAsc();
+    @Query("SELECT DISTINCT a FROM Anime a JOIN a.heroes h "
+            + "WHERE a.hidden = FALSE AND h.hero.hidden = FALSE ORDER BY a.title, a.id")
+    List<Anime> findAllWithHeroes();
+
+    List<Anime> findAllByHiddenTrueOrderByTitleAscIdAsc();
+
+    boolean existsByIdAndHiddenTrue(Long id);
     @Query("SELECT a FROM Anime a JOIN a.studios ast WHERE ast.id = :id")
     List<Anime> findAllByStudioId(Long id);
     List<Anime> findAllBySeriesIdOrderBySeriesPosition(Long id);

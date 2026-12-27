@@ -126,6 +126,7 @@ class NewsTests {
                 .containsExactly(mainStudio.getId());
         flushAndClear();
 
+        authorService.setHidden(mainPerson.getId(), true);
         authorService.delete(mainPerson.getId());
         flushAndClear();
         assertThat(newsService.get(id).getPeople()).isEmpty();

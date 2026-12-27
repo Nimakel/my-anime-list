@@ -3,6 +3,7 @@ package com.animelist.controller;
 import com.animelist.dto.request.CatalogueFilter;
 import com.animelist.dto.request.ReviewForm;
 import com.animelist.dto.response.ReviewView;
+import com.animelist.exception.NotFoundException;
 import com.animelist.lib.Access;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
@@ -10,7 +11,6 @@ import com.animelist.model.AnimeHero;
 import com.animelist.model.Order;
 import com.animelist.model.Review;
 import com.animelist.model.Studio;
-import com.animelist.repository.StudioRepository;
 import com.animelist.service.AnimeService;
 import com.animelist.service.AppearanceService;
 import com.animelist.service.CatalogueService;
@@ -20,8 +20,8 @@ import com.animelist.service.ImageService;
 import com.animelist.service.NewsService;
 import com.animelist.service.PersonalListService;
 import com.animelist.service.ReviewService;
+import com.animelist.service.StudioService;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -29,7 +29,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
-import java.security.Principal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.TreeMap;
@@ -52,12 +51,17 @@ public class CatalogueController {
     private final NewsService newsService;
     private final ReviewService reviewService;
     private final CommentService commentService;
-    private final StudioRepository studioRepository;
+    private final StudioService studioService;
 
     @GetMapping("/")
     public String catalogue(@ModelAttribute("filter") CatalogueFilter filter,
-                            @RequestParam(defaultValue = "1") int page, Principal principal,
+                            @RequestParam(defaultValue = "1") int page, Authentication principal,
                             Model model) {
+        Studio chosen = filter.getStudio() == null ? null
+                : studioService.find(filter.getStudio()).orElse(null);
+        if (chosen != null && chosen.isHidden() && !Access.isAdmin(principal)) {
+            throw new NotFoundException("The studio is hidden: " + chosen.getId());
+        }
         Page<Anime> result = catalogueService.find(filter, page);
         model.addAttribute("result", result);
         if (appearanceService.get(principal.getName()).shelves()) {
@@ -73,15 +77,12 @@ public class CatalogueController {
             model.addAttribute("top", listService.getTop(SHORT_TOP_SIZE));
         }
         model.addAttribute("kinds", Anime.Kind.values());
-        List<Studio> studios = studioRepository.findAll(Sort.by("name"));
-        model.addAttribute("studios", studios);
-        studios.stream().filter(s -> s.getId().equals(filter.getStudio())).findFirst()
-                .ifPresent(studio -> {
-                    model.addAttribute("chosenStudio", studio);
-                    model.addAttribute("studioHasNews",
-                            newsService.hasStudioNews(studio.getId()));
-                    model.addAttribute("imageSource", imageService.getSource(studio));
-                });
+        model.addAttribute("studios", studioService.findVisible());
+        if (chosen != null) {
+            model.addAttribute("chosenStudio", chosen);
+            model.addAttribute("studioHasNews", newsService.hasStudioNews(chosen.getId()));
+            model.addAttribute("imageSource", imageService.getSource(chosen));
+        }
         return "catalogue";
     }
 
@@ -110,17 +111,21 @@ public class CatalogueController {
         model.addAttribute("comments",
                 commentService.findAllByAnimeId(id, Access.isAdmin(principal)));
         model.addAttribute("studios", anime.getStudios().stream()
+                .filter(studio -> !studio.isHidden())
                 .sorted(Comparator.comparing(Studio::getName)).toList());
         model.addAttribute("authors", anime.getAuthors().stream()
+                .filter(link -> !link.getAuthor().isHidden())
                 .sorted(Comparator.comparing(a -> a.getAuthor().getName()))
                 .collect(Collectors.groupingBy(AnimeAuthor::getJob, TreeMap::new,
                         Collectors.mapping(AnimeAuthor::getAuthor, Collectors.toList()))));
         model.addAttribute("heroes", anime.getHeroes().stream()
+                .filter(link -> !link.getHero().isHidden())
                 .sorted(Comparator.comparing(h -> h.getHero().getName()))
                 .collect(Collectors.groupingBy(AnimeHero::getRole, TreeMap::new,
                         Collectors.mapping(AnimeHero::getHero, Collectors.toList()))));
         model.addAttribute("seasons", anime.getSeries() == null ? List.of()
-                : animeService.findAllBySeriesId(anime.getSeries().getId()));
+                : animeService.findAllBySeriesId(anime.getSeries().getId()).stream()
+                        .filter(season -> !season.isHidden() || season.getId().equals(id)).toList());
         return "anime";
     }
 
