@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section th:fragment="reviews(anime)" id="reviews">
+    <h2>Рецензии</h2>
+    <p class="muted" th:unless="${anime.out or ownReview != null}">Рецензию можно написать после выхода первой серии.</p>
+    <p class="notice" th:if="${ownReview != null and ownReview.hidden}">Вашу рецензию скрыл администратор, другие её не видят.</p>
+    <details class="review-form" th:if="${anime.out or ownReview != null}" th:open="${reviewError != null}">
+        <summary><b th:text="${ownReview} ? 'Изменить мою рецензию' : 'Написать рецензию'"></b></summary>
+        <form class="fields" th:action="@{/anime/{id}/review(id=${anime.id})}" method="post">
+            <p class="bad" role="alert" th:if="${reviewError}" th:text="${reviewError}"></p>
+            <fieldset>
+                <legend>Тип рецензии</legend>
+                <label class="check" th:each="item : ${reviewTypes}"><input type="radio" name="type" required th:value="${item}" th:checked="${item == reviewDraft.type}"> <span th:text="${item.label}"></span></label>
+            </fieldset>
+            <label for="review-title">Заголовок</label>
+            <input id="review-title" name="title" required th:maxlength="${maxReviewTitleLength}" th:value="${reviewDraft.title}">
+            <label for="review-text">Текст</label>
+            <textarea id="review-text" name="text" rows="10" required th:minlength="${minReviewLength}" th:maxlength="${maxReviewLength}" aria-describedby="review-hint" th:text="${reviewDraft.text}"></textarea>
+            <p class="muted" id="review-hint" th:text="'Не меньше ' + ${minReviewLength} + ' символов. Одна рецензия на тайтл, её можно изменить.'"></p>
+            <label class="check"><input type="checkbox" name="spoiler" value="true" th:checked="${reviewDraft.spoiler}"> <span>Есть спойлеры</span></label>
+            <button class="main" th:text="${ownReview} ? 'Сохранить' : 'Опубликовать'"></button>
+        </form>
+        <details th:if="${ownReview}">
+            <summary>Удалить рецензию</summary>
+            <form th:action="@{/anime/{id}/review/delete(id=${anime.id})}" method="post"><button>Да, удалить навсегда</button></form>
+        </details>
+    </details>
+    <nav class="tabs" aria-label="Тип рецензий" th:if="${reviewTotal > 0}">
+        <a th:href="@{/anime/{id}(id=${anime.id})} + '#reviews'" th:attr="aria-current=${reviewType == null ? 'page' : null}" th:text="'Все ' + ${reviewTotal}"></a>
+        <a th:each="item : ${reviewTypes}" th:href="@{/anime/{id}(id=${anime.id},reviews=${item})} + '#reviews'"
+           th:attr="aria-current=${item == reviewType ? 'page' : null}" th:text="${item.plural} + ' ' + ${reviewCounts.getOrDefault(item, 0L)}"></a>
+    </nav>
+    <p class="muted" th:if="${reviews.isEmpty()}" th:text="${reviewTotal > 0} ? 'Таких рецензий пока нет.' : 'Рецензий пока нет.'"></p>
+    <ul class="comments reviews">
+        <li th:each="view : ${reviews}" th:id="'review-' + ${view.review.id}">
+            <h3 th:text="${view.review.title}"></h3>
+            <p><a th:href="@{/users/{login}(login=${view.review.user.login})}"><b th:text="${view.review.user.login}"></b></a> <span th:replace="~{reviews :: facts(${view})}"></span></p>
+            <div th:replace="~{reviews :: text(${view.review})}"></div>
+            <form sec:authorize="hasAuthority('ADMIN')" th:action="@{/admin/reviews/{id}/hidden(id=${view.review.id})}" method="post">
+                <button class="link" name="hidden" th:value="${!view.review.hidden}" th:text="${view.review.hidden} ? 'Показать всем' : 'Скрыть'"></button>
+            </form>
+        </li>
+    </ul>
+</section>
+<span th:fragment="facts(view)">
+    <span class="type" th:classappend="${#strings.toLowerCase(view.review.type)}" th:text="${view.review.type.label}"></span><th:block th:if="${view.score}">, оценка <b th:text="${view.score}"></b></th:block>
+    <span class="muted" th:text="${dates.format(view.review.createdAt)}"></span>
+    <span class="muted" th:if="${view.review.hidden}">Скрыта администратором</span>
+</span>
+<div th:fragment="text(review)">
+    <details th:if="${review.spoiler}"><summary>Спойлер</summary><p class="text" th:text="${review.text}"></p></details>
+    <p class="text" th:if="${!review.spoiler and review.text.length() <= 700}" th:text="${review.text}"></p>
+    <details class="long" th:if="${!review.spoiler and review.text.length() > 700}">
+        <summary><span class="text" th:text="${#strings.abbreviate(review.text, 500)}"></span> <u></u></summary>
+        <p class="text" th:text="${review.text}"></p>
+    </details>
+</div>
+</body>
+</html>

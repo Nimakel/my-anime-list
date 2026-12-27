@@ -8,6 +8,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -223,7 +224,7 @@ class PeopleTests {
         Author person = person("Обсуждаемый Человек");
         String page = "/people/" + person.getId();
         mvc.perform(post(page + "/comments").with(csrf()).with(USER).param("text", " "))
-                .andExpect(content().string(containsString("Напишите комментарий")));
+                .andExpect(flash().attributeExists("commentError"));
         mvc.perform(post(page + "/comments").with(csrf()).with(USER).param("text", "<b>Привет</b>"))
                 .andExpect(redirectedUrl(page + "#comments"));
         Long id = commentService.findAllByPersonId(person.getId(), true).getFirst().getId();

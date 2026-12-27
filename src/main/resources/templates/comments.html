@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section th:fragment="comments(path, id)" id="comments">
+    <h2>Комментарии</h2>
+    <form class="fields comment-form" th:action="@{/{path}/{id}/comments(path=${path},id=${id})}" method="post">
+        <p class="bad" role="alert" th:if="${commentError}" th:text="${commentError}"></p>
+        <label for="text">Ваш комментарий</label>
+        <textarea id="text" name="text" rows="3" required th:maxlength="${maxCommentLength}" th:text="${commentText}"></textarea>
+        <label class="check"><input type="checkbox" name="spoiler" value="true" th:checked="${commentSpoiler}"> <span>Есть спойлеры</span></label>
+        <button class="main">Отправить</button>
+    </form>
+    <p class="muted" th:if="${comments.isEmpty()}">Комментариев пока нет.</p>
+    <ul class="comments">
+        <li th:each="comment : ${comments}">
+            <p><a th:href="@{/users/{login}(login=${comment.user.login})}"><b th:text="${comment.user.login}"></b></a> <span class="muted" th:text="${dates.format(comment.createdAt)}"></span>
+                <span class="muted" th:if="${comment.hidden}">Скрыт, видят только администраторы</span></p>
+            <p class="text" th:unless="${comment.spoiler}" th:text="${comment.text}"></p>
+            <details th:if="${comment.spoiler}"><summary>Спойлер</summary><p class="text" th:text="${comment.text}"></p></details>
+            <div class="actions">
+                <form th:if="${comment.user.login == #authentication.name}" th:action="@{/comments/{id}/delete(id=${comment.id})}" method="post"><button class="link">Удалить</button></form>
+                <form sec:authorize="hasAuthority('ADMIN')" th:action="@{/admin/comments/{id}/hidden(id=${comment.id})}" method="post">
+                    <button class="link" name="hidden" th:value="${!comment.hidden}" th:text="${comment.hidden} ? 'Показать всем' : 'Скрыть'"></button>
+                </form>
+            </div>
+        </li>
+    </ul>
+</section>
+</body>
+</html>

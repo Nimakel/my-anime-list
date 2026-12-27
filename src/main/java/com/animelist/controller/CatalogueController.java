@@ -1,23 +1,29 @@
 package com.animelist.controller;
 
 import com.animelist.dto.request.CatalogueFilter;
+import com.animelist.dto.request.ReviewForm;
+import com.animelist.dto.response.ReviewView;
+import com.animelist.lib.Access;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
 import com.animelist.model.Order;
+import com.animelist.model.Review;
 import com.animelist.model.Studio;
 import com.animelist.repository.StudioRepository;
 import com.animelist.service.AnimeService;
 import com.animelist.service.CatalogueService;
+import com.animelist.service.CommentService;
 import com.animelist.service.FavoriteService;
 import com.animelist.service.PersonalListService;
+import com.animelist.service.ReviewService;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
-import java.security.Principal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.TreeMap;
@@ -31,6 +37,8 @@ public class CatalogueController {
     private final AnimeService animeService;
     private final PersonalListService listService;
     private final FavoriteService favoriteService;
+    private final ReviewService reviewService;
+    private final CommentService commentService;
     private final StudioRepository studioRepository;
 
     @GetMapping("/")
@@ -43,7 +51,9 @@ public class CatalogueController {
     }
 
     @GetMapping("/anime/{id}")
-    public String title(@PathVariable Long id, Principal principal, Model model) {
+    public String title(@PathVariable Long id,
+                        @RequestParam(required = false) Review.ReviewType reviews,
+                        Authentication principal, Model model) {
         Anime anime = animeService.get(id);
         model.addAttribute("rating", listService.getRatingSummary(id));
         model.addAttribute("score", listService.findScore(principal.getName(), id).orElse(null));
@@ -53,6 +63,9 @@ public class CatalogueController {
         model.addAttribute("statuses", Order.ListStatus.values());
         model.addAttribute("maxNoteLength", PersonalListService.MAX_NOTE_LENGTH);
         model.addAttribute("anime", anime);
+        addReviews(id, reviews, principal, model);
+        model.addAttribute("comments",
+                commentService.findAllByAnimeId(id, Access.isAdmin(principal)));
         model.addAttribute("studios", anime.getStudios().stream()
                 .sorted(Comparator.comparing(Studio::getName)).toList());
         model.addAttribute("authors", anime.getAuthors().stream()
@@ -62,5 +75,26 @@ public class CatalogueController {
         model.addAttribute("seasons", anime.getSeries() == null ? List.of()
                 : animeService.findAllBySeriesId(anime.getSeries().getId()));
         return "anime";
+    }
+
+    private void addReviews(Long id, Review.ReviewType type, Authentication user, Model model) {
+        List<ReviewView> all = reviewService.findAllByAnimeId(id, Access.isAdmin(user));
+        model.addAttribute("reviewTypes", Review.ReviewType.values());
+        model.addAttribute("reviewType", type);
+        model.addAttribute("reviewCounts", all.stream()
+                .collect(Collectors.groupingBy(view -> view.review().getType(),
+                        Collectors.counting())));
+        model.addAttribute("reviewTotal", all.size());
+        model.addAttribute("reviews", all.stream()
+                .filter(view -> type == null || view.review().getType() == type).toList());
+        Review own = reviewService.findOwn(user.getName(), id).orElse(null);
+        model.addAttribute("ownReview", own);
+        // After a mistake the text the user sent is still here.
+        if (!model.containsAttribute("reviewDraft")) {
+            model.addAttribute("reviewDraft", own == null ? new ReviewForm() : new ReviewForm(own));
+        }
+        model.addAttribute("minReviewLength", ReviewService.MIN_LENGTH);
+        model.addAttribute("maxReviewLength", ReviewService.MAX_LENGTH);
+        model.addAttribute("maxReviewTitleLength", ReviewService.MAX_TITLE_LENGTH);
     }
 }

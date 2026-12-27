@@ -13,6 +13,9 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     @EntityGraph(attributePaths = "user")
     List<Comment> findAllByPersonIdOrderByCreatedAtDescIdDesc(Long personId);
 
+    @EntityGraph(attributePaths = "user")
+    List<Comment> findAllByAnimeIdOrderByCreatedAtDescIdDesc(Long animeId);
+
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("UPDATE Comment c SET c.person.id = :to WHERE c.person.id = :from")
     void movePersonComments(Long from, Long to);

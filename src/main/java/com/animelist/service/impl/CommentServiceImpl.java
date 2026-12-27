@@ -4,6 +4,7 @@ import com.animelist.exception.NotFoundException;
 import com.animelist.model.Comment;
 import com.animelist.repository.CommentRepository;
 import com.animelist.repository.UserRepository;
+import com.animelist.service.AnimeService;
 import com.animelist.service.AuthorService;
 import com.animelist.service.CommentService;
 import org.springframework.stereotype.Service;
@@ -18,17 +19,35 @@ public class CommentServiceImpl implements CommentService {
     private final CommentRepository commentRepository;
     private final UserRepository userRepository;
     private final AuthorService authorService;
+    private final AnimeService animeService;
 
     @Override
     public List<Comment> findAllByPersonId(Long personId, boolean withHidden) {
-        return commentRepository.findAllByPersonIdOrderByCreatedAtDescIdDesc(personId).stream()
-                .filter(comment -> withHidden || !comment.isHidden()).toList();
+        return visible(commentRepository.findAllByPersonIdOrderByCreatedAtDescIdDesc(personId),
+                withHidden);
+    }
+
+    @Override
+    public List<Comment> findAllByAnimeId(Long animeId, boolean withHidden) {
+        return visible(commentRepository.findAllByAnimeIdOrderByCreatedAtDescIdDesc(animeId),
+                withHidden);
     }
 
     @Override
     public Comment addToPerson(Long personId, String login, String text, boolean spoiler) {
         Comment comment = new Comment();
         comment.setPerson(authorService.get(personId));
+        return add(comment, login, text, spoiler);
+    }
+
+    @Override
+    public Comment addToTitle(Long animeId, String login, String text, boolean spoiler) {
+        Comment comment = new Comment();
+        comment.setAnime(animeService.get(animeId));
+        return add(comment, login, text, spoiler);
+    }
+
+    private Comment add(Comment comment, String login, String text, boolean spoiler) {
         comment.setUser(userRepository.findByLoginIgnoreCase(login).orElseThrow());
         comment.setText(text.strip());
         comment.setSpoiler(spoiler);
@@ -50,6 +69,10 @@ public class CommentServiceImpl implements CommentService {
         Comment comment = get(id);
         comment.setHidden(hidden);
         return comment;
+    }
+
+    private List<Comment> visible(List<Comment> comments, boolean withHidden) {
+        return comments.stream().filter(comment -> withHidden || !comment.isHidden()).toList();
     }
 
     private Comment get(Long id) {

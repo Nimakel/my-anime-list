@@ -6,6 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import lombok.RequiredArgsConstructor;
 
@@ -13,6 +14,26 @@ import lombok.RequiredArgsConstructor;
 @Controller
 public class CommentController {
     private final CommentService commentService;
+
+    @PostMapping("/people/{id}/comments")
+    public String addToPerson(@PathVariable Long id, @RequestParam String text,
+                              @RequestParam(defaultValue = "false") boolean spoiler,
+                              Principal principal, RedirectAttributes flash) {
+        if (isValid(text, spoiler, flash)) {
+            commentService.addToPerson(id, principal.getName(), clean(text), spoiler);
+        }
+        return "redirect:/people/" + id + "#comments";
+    }
+
+    @PostMapping("/anime/{id}/comments")
+    public String addToTitle(@PathVariable Long id, @RequestParam String text,
+                             @RequestParam(defaultValue = "false") boolean spoiler,
+                             Principal principal, RedirectAttributes flash) {
+        if (isValid(text, spoiler, flash)) {
+            commentService.addToTitle(id, principal.getName(), clean(text), spoiler);
+        }
+        return "redirect:/anime/" + id + "#comments";
+    }
 
     @PostMapping("/comments/{id}/delete")
     public String delete(@PathVariable Long id, Principal principal) {
@@ -25,6 +46,25 @@ public class CommentController {
     }
 
     private String backTo(Comment comment) {
-        return "redirect:/people/" + comment.getPerson().getId() + "#comments";
+        return "redirect:" + (comment.getAnime() != null
+                ? "/anime/" + comment.getAnime().getId()
+                : "/people/" + comment.getPerson().getId()) + "#comments";
+    }
+
+    private boolean isValid(String text, boolean spoiler, RedirectAttributes flash) {
+        String comment = clean(text);
+        if (!comment.isEmpty() && comment.length() <= CommentService.MAX_LENGTH) {
+            return true;
+        }
+        flash.addFlashAttribute("commentText", text);
+        flash.addFlashAttribute("commentSpoiler", spoiler);
+        flash.addFlashAttribute("commentError", comment.isEmpty() ? "Напишите комментарий."
+                : "Комментарий: не больше " + CommentService.MAX_LENGTH + " символов.");
+        return false;
+    }
+
+    /** Browsers send line breaks as two characters but count them as one. */
+    private String clean(String text) {
+        return text.replace("\r\n", "\n").strip();
     }
 }

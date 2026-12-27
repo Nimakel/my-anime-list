@@ -3,9 +3,12 @@ package com.animelist.controller;
 import com.animelist.dto.request.ListFilter;
 import com.animelist.dto.response.Profile;
 import com.animelist.exception.ListRuleException;
+import com.animelist.lib.Access;
 import com.animelist.model.Order;
 import com.animelist.service.FavoriteService;
 import com.animelist.service.PersonalListService;
+import com.animelist.service.ReviewService;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,16 +26,19 @@ import lombok.RequiredArgsConstructor;
 public class PersonalListController {
     private final PersonalListService listService;
     private final FavoriteService favoriteService;
+    private final ReviewService reviewService;
 
     /** The owner can open the page with ?guest=true to see what others see. */
     @GetMapping("/users/{login}")
     public String profile(@PathVariable String login, @ModelAttribute("filter") ListFilter filter,
                           @RequestParam(defaultValue = "false") boolean guest,
-                          Principal principal, Model model) {
+                          Authentication principal, Model model) {
         boolean owner = login.equalsIgnoreCase(principal.getName());
         Profile profile = listService.getProfile(login, filter, owner && !guest);
         model.addAttribute("profile", profile);
         model.addAttribute("favorites", favoriteService.getFavorites(profile.login()));
+        model.addAttribute("reviews", reviewService.findAllByLogin(profile.login(),
+                !guest && (owner || Access.isAdmin(principal))));
         model.addAttribute("owner", owner);
         model.addAttribute("editable", owner && !guest);
         model.addAttribute("statuses", Order.ListStatus.values());

@@ -75,6 +75,16 @@
             <li th:each="rating : ${profile.otherRatings}"><a th:href="@{/anime/{id}(id=${rating.anime.id})}"><span th:text="${rating.anime.title}"></span> <b th:text="${rating.score}"></b></a></li>
         </ul>
     </section>
+    <section id="reviews" th:unless="${reviews.isEmpty()}">
+        <h2>Рецензии</h2>
+        <ul class="comments reviews">
+            <li th:each="view : ${reviews}">
+                <h3 th:text="${view.review.title}"></h3>
+                <p><a th:href="@{/anime/{id}(id=${view.review.anime.id})} + '#reviews'"><b th:text="${view.review.anime.title}"></b></a> <span th:replace="~{reviews :: facts(${view})}"></span></p>
+                <div th:replace="~{reviews :: text(${view.review})}"></div>
+            </li>
+        </ul>
+    </section>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 <script th:src="@{/js/personal-list.js}"></script>

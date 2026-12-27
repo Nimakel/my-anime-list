@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,6 +14,10 @@ import java.util.Optional;
 public interface RatingRepository extends JpaRepository<Rating, Long> {
     @EntityGraph(attributePaths = {"anime", "anime.series"})
     List<Rating> findAllByUserIdOrderByUpdatedAtDescIdDesc(Long userId);
+
+    List<Rating> findAllByAnimeIdAndUserIdIn(Long animeId, Collection<Long> userIds);
+
+    List<Rating> findAllByUserLoginAndAnimeIdIn(String login, Collection<Long> animeIds);
 
     Optional<Rating> findByUserLoginAndAnimeId(String login, Long animeId);
 
