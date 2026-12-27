@@ -7,7 +7,9 @@ import com.animelist.model.NamedEntity;
 import com.animelist.repository.AuthorRepository;
 import com.animelist.repository.SeriesRepository;
 import com.animelist.repository.StudioRepository;
+import com.animelist.service.AnimeService;
 import com.animelist.service.CatalogueService;
+import com.animelist.service.ImageService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
@@ -28,6 +30,8 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/admin/anime")
 public class AnimeEditController {
     private final CatalogueService catalogueService;
+    private final AnimeService animeService;
+    private final ImageService imageService;
     private final SeriesRepository seriesRepository;
     private final AuthorRepository authorRepository;
     private final StudioRepository studioRepository;
@@ -54,6 +58,12 @@ public class AnimeEditController {
         return save(id, form, errors, model);
     }
 
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable Long id) {
+        animeService.delete(id);
+        return "redirect:/";
+    }
+
     private String save(Long id, AnimeForm form, BindingResult errors, Model model) {
         if (errors.hasErrors()) {
             return form(id, form, model);
@@ -64,6 +74,12 @@ public class AnimeEditController {
     private String form(Long id, AnimeForm form, Model model) {
         model.addAttribute("id", id);
         model.addAttribute("form", form);
+        if (id != null) {
+            Anime anime = animeService.get(id);
+            model.addAttribute("illustrated", anime);
+            model.addAttribute("imageSource", imageService.getSource(anime));
+            model.addAttribute("userContent", animeService.countUserContent(id));
+        }
         model.addAttribute("kinds", Anime.Kind.values());
         model.addAttribute("statuses", Anime.ReleaseStatus.values());
         model.addAttribute("releaseSeasons", Anime.ReleaseSeason.values());

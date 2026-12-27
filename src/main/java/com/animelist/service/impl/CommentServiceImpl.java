@@ -65,6 +65,13 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
+    public Comment delete(Long id) {
+        Comment comment = get(id);
+        commentRepository.delete(comment);
+        return comment;
+    }
+
+    @Override
     public Comment setHidden(Long id, boolean hidden) {
         Comment comment = get(id);
         comment.setHidden(hidden);

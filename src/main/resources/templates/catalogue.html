@@ -8,6 +8,14 @@
         <h1>Каталог</h1>
         <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/anime/new}">Добавить тайтл</a>
     </div>
+    <div class="studio" th:if="${chosenStudio}">
+        <img th:if="${chosenStudio.imageId}" th:src="@{/images/{id}(id=${chosenStudio.imageId})}" alt="">
+        <div>
+            <h2 th:text="${chosenStudio.name}"></h2>
+            <p th:replace="~{image :: source}"></p>
+            <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/studios/{id}(id=${chosenStudio.id})}">Изменить студию</a>
+        </div>
+    </div>
     <form class="search" method="get" th:action="@{/}" role="search">
         <input type="search" name="q" th:value="${filter.q}" placeholder="Название на русском или в оригинале" aria-label="Название">
         <select name="kind" aria-label="Тип">

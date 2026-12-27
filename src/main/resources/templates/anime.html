@@ -5,7 +5,10 @@
 <header th:replace="~{layout :: header}"></header>
 <main class="wide">
     <div class="title">
-        <div th:replace="~{layout :: cover(${anime})}"></div>
+        <div>
+            <div th:replace="~{layout :: cover(${anime})}"></div>
+            <p th:replace="~{image :: source}"></p>
+        </div>
         <div>
             <h1 th:text="${anime.title}"></h1>
             <p class="muted" lang="ja-Latn" th:if="${anime.titleOriginal}" th:text="${anime.titleOriginal}"></p>

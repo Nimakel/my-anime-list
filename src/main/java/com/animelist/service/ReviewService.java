@@ -26,5 +26,8 @@ public interface ReviewService {
 
     void deleteOwn(String login, Long animeId);
 
+    /** Deletes anyone's review. */
+    void delete(Long id);
+
     Review setHidden(Long id, boolean hidden);
 }

@@ -3,6 +3,8 @@ package com.animelist.service.impl;
 import com.animelist.exception.NotFoundException;
 import com.animelist.model.Anime;
 import com.animelist.repository.AnimeRepository;
+import com.animelist.repository.ImageRepository;
+import com.animelist.repository.SeriesRepository;
 import com.animelist.service.AnimeService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +16,8 @@ import lombok.AllArgsConstructor;
 @Transactional
 public class AnimeServiceImpl implements AnimeService {
     private final AnimeRepository animeRepository;
+    private final SeriesRepository seriesRepository;
+    private final ImageRepository imageRepository;
 
     @Override
     public Anime add(Anime anime) {
@@ -49,7 +53,18 @@ public class AnimeServiceImpl implements AnimeService {
 
     @Override
     public void delete(Long id) {
-        animeRepository.deleteById(id);
+        Anime anime = get(id);
+        animeRepository.delete(anime);
+        animeRepository.flush();
+        if (anime.getImageId() != null) {
+            imageRepository.deleteById(anime.getImageId());
+        }
+        seriesRepository.deleteEmpty();
+    }
+
+    @Override
+    public UserContent countUserContent(Long id) {
+        return animeRepository.countUserContent(id);
     }
 
     @Override

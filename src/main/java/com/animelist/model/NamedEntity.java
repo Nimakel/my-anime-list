@@ -15,11 +15,12 @@ import lombok.Setter;
 @MappedSuperclass
 @Getter
 @Setter
-public abstract class NamedEntity {
+public abstract class NamedEntity implements Illustrated {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
     /** Other spellings of the name. */
     private List<String> aliases = new ArrayList<>();
+    private Long imageId;
 }

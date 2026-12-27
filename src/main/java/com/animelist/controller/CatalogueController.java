@@ -14,6 +14,7 @@ import com.animelist.service.AnimeService;
 import com.animelist.service.CatalogueService;
 import com.animelist.service.CommentService;
 import com.animelist.service.FavoriteService;
+import com.animelist.service.ImageService;
 import com.animelist.service.PersonalListService;
 import com.animelist.service.ReviewService;
 import org.springframework.data.domain.Sort;
@@ -37,6 +38,7 @@ public class CatalogueController {
     private final AnimeService animeService;
     private final PersonalListService listService;
     private final FavoriteService favoriteService;
+    private final ImageService imageService;
     private final ReviewService reviewService;
     private final CommentService commentService;
     private final StudioRepository studioRepository;
@@ -46,7 +48,13 @@ public class CatalogueController {
                             @RequestParam(defaultValue = "1") int page, Model model) {
         model.addAttribute("result", catalogueService.find(filter, page));
         model.addAttribute("kinds", Anime.Kind.values());
-        model.addAttribute("studios", studioRepository.findAll(Sort.by("name")));
+        List<Studio> studios = studioRepository.findAll(Sort.by("name"));
+        model.addAttribute("studios", studios);
+        studios.stream().filter(s -> s.getId().equals(filter.getStudio())).findFirst()
+                .ifPresent(studio -> {
+                    model.addAttribute("chosenStudio", studio);
+                    model.addAttribute("imageSource", imageService.getSource(studio));
+                });
         return "catalogue";
     }
 
@@ -63,6 +71,7 @@ public class CatalogueController {
         model.addAttribute("statuses", Order.ListStatus.values());
         model.addAttribute("maxNoteLength", PersonalListService.MAX_NOTE_LENGTH);
         model.addAttribute("anime", anime);
+        model.addAttribute("imageSource", imageService.getSource(anime));
         addReviews(id, reviews, principal, model);
         model.addAttribute("comments",
                 commentService.findAllByAnimeId(id, Access.isAdmin(principal)));

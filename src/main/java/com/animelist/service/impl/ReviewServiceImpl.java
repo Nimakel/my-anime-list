@@ -101,11 +101,20 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
+    public void delete(Long id) {
+        reviewRepository.delete(get(id));
+    }
+
+    @Override
     public Review setHidden(Long id, boolean hidden) {
-        Review review = reviewRepository.findById(id).orElseThrow(() ->
-                new NotFoundException("No review with ID: " + id));
+        Review review = get(id);
         review.setHidden(hidden);
         return review;
+    }
+
+    private Review get(Long id) {
+        return reviewRepository.findById(id).orElseThrow(() ->
+                new NotFoundException("No review with ID: " + id));
     }
 
     private List<Review> visible(List<Review> reviews, boolean withHidden) {

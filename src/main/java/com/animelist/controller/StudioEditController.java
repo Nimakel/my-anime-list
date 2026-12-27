@@ -2,6 +2,7 @@ package com.animelist.controller;
 
 import com.animelist.dto.request.NameForm;
 import com.animelist.model.Studio;
+import com.animelist.service.ImageService;
 import com.animelist.service.StudioService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,8 +15,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class StudioEditController extends NameEditController<Studio, NameForm> {
     private final StudioService studioService;
 
-    public StudioEditController(StudioService studioService) {
-        super(studioService, new Section("/admin/studios", "/?studio=", "/admin/studios",
+    public StudioEditController(StudioService studioService, ImageService imageService) {
+        super(studioService, imageService, new Section("/admin/studios", "/?studio=", "/admin/studios",
                 "Новая студия", "Изменить студию", "Название", "Это другая студия", false));
         this.studioService = studioService;
     }

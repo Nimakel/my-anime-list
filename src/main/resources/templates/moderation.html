@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Модерация')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wide">
+    <h1>Модерация</h1>
+    <form class="search" method="get" th:action="@{/admin/moderation}" role="search">
+        <input type="search" name="q" th:value="${filter.q}" placeholder="Текст, ник или название" aria-label="Текст, ник или название">
+        <select name="kind" aria-label="Что показать">
+            <option value="">Все записи</option>
+            <option value="REVIEW" th:selected="${filter.kind?.name() == 'REVIEW'}">Рецензии</option>
+            <option value="COMMENT" th:selected="${filter.kind?.name() == 'COMMENT'}">Комментарии</option>
+        </select>
+        <label class="check"><input type="checkbox" name="hidden" value="true" th:checked="${filter.hidden}"> <span>Только скрытые</span></label>
+        <button class="main">Показать</button>
+    </form>
+    <p class="muted" role="status" th:text="'Найдено: ' + ${result.totalElements}"></p>
+    <ul class="comments reviews" th:with="current=${result.number + 1}">
+        <li th:each="post : ${result.content}">
+            <p><a th:href="@{/users/{login}(login=${post.login})}"><b th:text="${post.login}"></b></a>,
+                <span th:text="${post.kind == 'REVIEW'} ? 'рецензия' : 'комментарий'"></span>:
+                <a th:href="${post.animeId != null} ? @{/anime/{id}(id=${post.animeId})} + ${post.kind == 'REVIEW' ? '#reviews' : '#comments'} : @{/people/{id}(id=${post.personId})} + '#comments'" th:text="${post.subject}"></a>
+                <span class="muted" th:text="${dates.format(post.createdAt)}"></span></p>
+            <p th:if="${post.type != null or post.spoiler or post.hidden}"><span class="type" th:if="${post.type}" th:classappend="${#strings.toLowerCase(post.type)}" th:text="${post.type.label}"></span>
+                <span class="muted" th:if="${post.spoiler}">Спойлер</span>
+                <span class="muted" th:if="${post.hidden}">Скрыто от всех</span></p>
+            <h3 th:if="${post.heading}" th:text="${post.heading}"></h3>
+            <div th:replace="~{reviews :: long(${post.text})}"></div>
+            <div class="actions">
+                <form th:action="@{/admin/moderation/{type}/{id}/hidden(type=${post.kind},id=${post.id})}" method="post">
+                    <input type="hidden" name="kind" th:value="${filter.kind}"><input type="hidden" name="hidden" th:value="${filter.hidden}">
+                    <input type="hidden" name="q" th:value="${filter.q}"><input type="hidden" name="page" th:value="${current}">
+                    <button class="link" name="value" th:value="${!post.hidden}" th:text="${post.hidden} ? 'Показать всем' : 'Скрыть'"></button>
+                </form>
+                <details>
+                    <summary>Удалить</summary>
+                    <form th:action="@{/admin/moderation/{type}/{id}/delete(type=${post.kind},id=${post.id})}" method="post">
+                        <input type="hidden" name="kind" th:value="${filter.kind}"><input type="hidden" name="hidden" th:value="${filter.hidden}">
+                        <input type="hidden" name="q" th:value="${filter.q}"><input type="hidden" name="page" th:value="${current}">
+                        <button>Да, удалить навсегда</button>
+                    </form>
+                </details>
+            </div>
+        </li>
+    </ul>
+    <nav class="pages" aria-label="Страницы" th:if="${result.totalPages > 1}" th:with="current=${result.number + 1}">
+        <a class="button" rel="prev" th:if="${result.hasPrevious()}" th:href="@{/admin/moderation(q=${filter.q},kind=${filter.kind},hidden=${filter.hidden},page=${current - 1})}">Назад</a>
+        <span th:text="|Страница ${current} из ${result.totalPages}|"></span>
+        <a class="button" rel="next" th:if="${result.hasNext()}" th:href="@{/admin/moderation(q=${filter.q},kind=${filter.kind},hidden=${filter.hidden},page=${current + 1})}">Дальше</a>
+    </nav>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

@@ -19,5 +19,8 @@ public interface CommentService {
     /** Deletes the user's own comment and returns it. */
     Comment deleteOwn(Long id, String login);
 
+    /** Deletes anyone's comment. */
+    Comment delete(Long id);
+
     Comment setHidden(Long id, boolean hidden);
 }

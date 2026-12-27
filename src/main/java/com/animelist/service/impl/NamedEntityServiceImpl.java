@@ -4,6 +4,7 @@ import com.animelist.dto.request.NameForm;
 import com.animelist.exception.NotFoundException;
 import com.animelist.lib.NameMatcher;
 import com.animelist.model.NamedEntity;
+import com.animelist.repository.ImageRepository;
 import com.animelist.repository.NamedEntityRepository;
 import com.animelist.service.NamedEntityService;
 import org.springframework.data.domain.Sort;
@@ -26,6 +27,7 @@ import lombok.AllArgsConstructor;
 public abstract class NamedEntityServiceImpl<T extends NamedEntity, F extends NameForm>
         implements NamedEntityService<T, F> {
     private final NamedEntityRepository<T> repository;
+    private final ImageRepository imageRepository;
     private final Supplier<T> constructor;
     private final Supplier<F> formConstructor;
 
@@ -104,6 +106,13 @@ public abstract class NamedEntityServiceImpl<T extends NamedEntity, F extends Na
         names(duplicate).filter(name -> !name.equalsIgnoreCase(main.getName())
                 && aliases.stream().noneMatch(name::equalsIgnoreCase)).forEach(aliases::add);
         main.setAliases(aliases);
+        if (main.getImageId() == null) {
+            Long imageId = duplicate.getImageId();
+            duplicate.setImageId(null);
+            // One picture can't belong to two records even for a moment.
+            repository.saveAndFlush(duplicate);
+            main.setImageId(imageId);
+        }
         mergeDetails(duplicate, main);
         repository.copyWorks(duplicateId, mainId);
         delete(duplicateId);
@@ -116,8 +125,12 @@ public abstract class NamedEntityServiceImpl<T extends NamedEntity, F extends Na
 
     @Override
     public void delete(Long id) {
+        Long imageId = get(id).getImageId();
         repository.deleteWorks(id);
         repository.deleteById(id);
+        if (imageId != null) {
+            imageRepository.deleteById(imageId);
+        }
     }
 
     /** Copies fields that only this kind of record has from the entity to the form. */
