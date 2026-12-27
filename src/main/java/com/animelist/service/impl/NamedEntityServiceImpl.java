@@ -92,7 +92,11 @@ public abstract class NamedEntityServiceImpl<T extends NamedEntity, F extends Na
         entity.setName(form.getName().strip());
         entity.setAliases(new ArrayList<>(form.aliasList()));
         saveDetails(form, entity);
-        return repository.save(entity);
+        T saved = repository.save(entity);
+        if (form.isWithWorks()) {
+            saveWorks(form, saved);
+        }
+        return saved;
     }
 
     @Override
@@ -139,6 +143,10 @@ public abstract class NamedEntityServiceImpl<T extends NamedEntity, F extends Na
 
     /** The reverse of {@link #showDetails}. */
     protected void saveDetails(F form, T entity) {
+    }
+
+    /** Links the entity to the titles from the form. */
+    protected void saveWorks(F form, T entity) {
     }
 
     /** Moves everything except names and works from the duplicate to the main record. */

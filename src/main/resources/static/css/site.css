@@ -284,3 +284,7 @@ main.article { width: min(100% - 32px, 760px); }
 #appearance .buttons { margin: 0; }
 #appearance .buttons button { flex: 1 1 auto; justify-content: center; padding-inline: 10px; }
 [hidden] { display: none !important; }
+
+main form > h2 {
+    margin-top: 40px;
+}

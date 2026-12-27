@@ -22,8 +22,12 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 
@@ -31,6 +35,8 @@ import lombok.RequiredArgsConstructor;
 @Controller
 @RequestMapping("/admin/anime")
 public class AnimeEditController {
+    private static final int SUGGESTIONS = 15;
+    private static final int SERIES_SUGGESTIONS = 2;
     private final CatalogueService catalogueService;
     private final AnimeService animeService;
     private final ImageService imageService;
@@ -39,9 +45,38 @@ public class AnimeEditController {
     private final HeroRepository heroRepository;
     private final StudioRepository studioRepository;
 
+    /**
+     * One option of the picker.
+     *
+     * @param items what is chosen together, null for a single title
+     */
+    public record Suggestion(Long id, String name, List<String> aliases, List<Suggestion> items) {
+    }
+
+    /** Finds titles, and offers whole series when several of their titles are found. */
+    @GetMapping("/search")
+    @ResponseBody
+    public List<Suggestion> search(@RequestParam String q) {
+        List<Anime> found = animeService.search(q);
+        List<Suggestion> result = new ArrayList<>();
+        found.stream().map(Anime::getSeries).filter(Objects::nonNull).distinct()
+                .limit(SERIES_SUGGESTIONS).forEach(series -> {
+                    List<Suggestion> titles = animeService.findAllBySeriesId(series.getId())
+                            .stream().map(this::suggestion).toList();
+                    if (titles.size() > 1) {
+                        result.add(new Suggestion(null, "Вся серия «" + series.getName()
+                                + "», тайтлов: " + titles.size(), List.of(), titles));
+                    }
+                });
+        found.stream().limit(SUGGESTIONS).map(this::suggestion).forEach(result::add);
+        return result;
+    }
+
     @GetMapping("/new")
-    public String createForm(Model model) {
-        return form(null, new AnimeForm(), model);
+    public String createForm(@RequestParam(required = false) String name, Model model) {
+        AnimeForm form = new AnimeForm();
+        form.setTitle(name);
+        return form(null, form, model);
     }
 
     @PostMapping("/new")
@@ -96,6 +131,14 @@ public class AnimeEditController {
         model.addAttribute("studios", names(studioRepository.findAllById(form.getStudios())));
         model.addAttribute("allSeries", seriesRepository.findAll(Sort.by("name")));
         return "anime-form";
+    }
+
+    private Suggestion suggestion(Anime anime) {
+        String about = anime.getKind().getLabel()
+                + (anime.getReleaseYear() == null ? "" : " " + anime.getReleaseYear());
+        return new Suggestion(anime.getId(), anime.getTitle(),
+                anime.getTitleOriginal() == null ? List.of(about)
+                        : List.of(about, anime.getTitleOriginal()), null);
     }
 
     private Map<Long, String> names(List<? extends NamedEntity> entities) {

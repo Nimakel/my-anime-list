@@ -18,6 +18,8 @@ public class NameForm {
     private String aliases;
     /** The administrator has seen the similar records and says this one is different. */
     private boolean different;
+    /** The form had the lists of titles, so titles missing from them have to be unlinked. */
+    private boolean withWorks;
 
     public List<String> aliasList() {
         return aliases == null ? List.of() : aliases.lines().map(String::strip)

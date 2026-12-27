@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.animelist.dto.request.AnimeForm;
 import com.animelist.model.Anime;
+import com.animelist.model.AnimeAuthor;
 import com.animelist.model.AnimeAuthor.Job;
 import com.animelist.model.Author;
 import com.animelist.model.PartialDate;
@@ -105,6 +106,43 @@ class PeopleTests {
         mvc.perform(get("/people/" + person.getId()).with(USER))
                 .andExpect(content().string(containsString("Основная роль")))
                 .andExpect(content().string(containsString("/people?job=DIRECTOR")));
+    }
+
+    @Test
+    void newPersonIsLinkedToTitlesInSeveralJobs() throws Exception {
+        Long kon = anime("Проверочный К-Он", person("Кто-то Другой"), Job.DIRECTOR).getId();
+        Long clannad = anime("Проверочный Кланнад", person("Кто-то Третий"), Job.DIRECTOR).getId();
+        mvc.perform(post("/admin/people/new").with(csrf()).with(ADMIN)
+                        .param("name", "Новый Многостаночник").param("withWorks", "true")
+                        .param("works[DIRECTOR]", kon.toString())
+                        .param("works[STORYBOARD_ARTIST]", kon.toString(), clannad.toString())
+                        .param("works[EPISODE_DIRECTOR]", clannad.toString()))
+                .andExpect(status().is3xxRedirection());
+        flushAndClear();
+
+        Long person = authorService.search("Новый Многостаночник").getFirst().getId();
+        assertThat(jobs(kon, person))
+                .containsExactlyInAnyOrder(Job.DIRECTOR, Job.STORYBOARD_ARTIST);
+        assertThat(jobs(clannad, person))
+                .containsExactlyInAnyOrder(Job.EPISODE_DIRECTOR, Job.STORYBOARD_ARTIST);
+        assertThat(animeService.get(kon).getAuthors()).hasSize(3);
+        mvc.perform(get("/anime/" + clannad).with(USER))
+                .andExpect(content().string(containsString("Режиссёр серии")))
+                .andExpect(content().string(containsString("Новый Многостаночник")));
+    }
+
+    @Test
+    void titlePickerFindsOtherSpellingsAndWholeSeries() throws Exception {
+        for (String spelling : List.of("РеЗеро", "re zero", "Re:Zero")) {
+            mvc.perform(get("/admin/anime/search").param("q", spelling).with(ADMIN))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Вся серия")))
+                    .andExpect(content().string(containsString("Сезон 4")));
+        }
+        mvc.perform(get("/admin/anime/search").param("q", "!").with(ADMIN))
+                .andExpect(content().json("[]"));
+        mvc.perform(get("/admin/anime/search").param("q", "Re:Zero").with(USER))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -301,5 +339,11 @@ class PeopleTests {
     private void flushAndClear() {
         entityManager.flush();
         entityManager.clear();
+    }
+
+    private List<Job> jobs(Long animeId, Long personId) {
+        return animeService.get(animeId).getAuthors().stream()
+                .filter(link -> link.getAuthor().getId().equals(personId))
+                .map(AnimeAuthor::getJob).toList();
     }
 }

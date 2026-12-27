@@ -50,23 +50,31 @@ public final class NameMatcher {
                 ? 2 : NO_MATCH;
     }
 
+    /** How the text sounds, without spaces and punctuation: "РеЗеро" and "Re:Zero" are equal. */
+    public static String sound(String text) {
+        return simplify(text.toLowerCase(Locale.ROOT)).replaceAll("[^\\p{L}\\p{N}]+", "");
+    }
+
     static List<String> key(String name) {
         String text = name.toLowerCase(Locale.ROOT);
         String withoutLegalWords = text.replaceAll(LEGAL_WORDS, " ");
         if (!withoutLegalWords.isBlank()) {
             text = withoutLegalWords;
         }
-        text = text.replace("дж", "z").replace("дз", "z").chars()
+        List<String> words = Arrays.stream(simplify(text).split("[^\\p{L}\\p{N}]+"))
+                .filter(word -> !word.isEmpty()).sorted().toList();
+        return words.isEmpty() ? List.of(name.strip()) : words;
+    }
+
+    private static String simplify(String name) {
+        String text = name.replace("дж", "z").replace("дз", "z").chars()
                 .mapToObj(c -> LATIN.getOrDefault((char) c, String.valueOf((char) c)))
                 .collect(Collectors.joining());
         text = Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
         for (String[] sound : SOUNDS) {
             text = text.replace(sound[0], sound[1]);
         }
-        text = text.replaceAll("(\\p{L})\\1+", "$1");
-        List<String> words = Arrays.stream(text.split("[^\\p{L}\\p{N}]+"))
-                .filter(word -> !word.isEmpty()).sorted().toList();
-        return words.isEmpty() ? List.of(name.strip()) : words;
+        return text.replaceAll("(\\p{L})\\1+", "$1");
     }
 
     private static boolean isClose(String a, String b) {

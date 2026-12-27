@@ -24,6 +24,7 @@ import com.animelist.service.FavoriteService;
 import com.animelist.service.HeroService;
 import jakarta.persistence.EntityManager;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -116,6 +117,40 @@ class HeroTests {
                 .extracting(AnimeHero::getRole).isEqualTo(HeroRole.SECONDARY);
         mvc.perform(get("/admin/anime/" + first).with(ADMIN))
                 .andExpect(content().string(containsString("Меняющий Роль")));
+    }
+
+    @Test
+    void heroIsLinkedToTitlesFromTheHeroForm() throws Exception {
+        Hero other = hero("Сосед По Тайтлу");
+        Long hero = hero("Кочующий Герой").getId();
+        Long first = title("Прикреплённый первый", HeroRole.MAIN, other.getId());
+        Long second = title("Прикреплённый второй", HeroRole.MAIN, hero);
+        Long third = title("Прикреплённый третий", HeroRole.EPISODIC, hero);
+        flushAndClear();
+
+        mvc.perform(get("/admin/heroes/" + hero).with(ADMIN))
+                .andExpect(content().string(containsString("Прикреплённый второй")))
+                .andExpect(content().string(not(containsString("Прикреплённый первый"))));
+        // The first title is new, the second changes the role, the third is removed.
+        mvc.perform(post("/admin/heroes/" + hero).with(csrf()).with(ADMIN)
+                        .param("name", "Кочующий Герой").param("withWorks", "true")
+                        .param("works[MAIN]", first.toString())
+                        .param("works[SECONDARY]", second.toString(), first.toString()))
+                .andExpect(redirectedUrl("/heroes/" + hero));
+        flushAndClear();
+        assertThat(heroService.getRoles(first)).containsOnly(
+                Map.entry(other.getId(), HeroRole.MAIN), Map.entry(hero, HeroRole.MAIN));
+        assertThat(heroService.getRoles(second)).containsOnly(
+                Map.entry(hero, HeroRole.SECONDARY));
+        assertThat(heroService.getRoles(third)).isEmpty();
+        mvc.perform(get("/anime/" + first).with(USER))
+                .andExpect(content().string(containsString("Кочующий Герой")));
+
+        // Without the lists in the form the links stay.
+        mvc.perform(post("/admin/heroes/" + hero).with(csrf()).with(ADMIN)
+                .param("name", "Кочующий Герой"));
+        flushAndClear();
+        assertThat(heroService.getRoles(first)).containsKey(hero);
     }
 
     @Test

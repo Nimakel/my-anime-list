@@ -117,7 +117,12 @@ public abstract class NameEditController<T extends NamedEntity, F extends NameFo
             model.addAttribute("illustrated", entity);
             model.addAttribute("imageSource", imageService.getSource(entity));
         }
+        addWorks(form, model);
         model.addAttribute("hasWorks", id != null && service.hasWorks(id));
         return "name-form";
+    }
+
+    /** Adds what the lists of titles in the form need. */
+    protected void addWorks(F form, Model model) {
     }
 }

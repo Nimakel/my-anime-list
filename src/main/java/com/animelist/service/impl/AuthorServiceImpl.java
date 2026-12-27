@@ -1,6 +1,7 @@
 package com.animelist.service.impl;
 
 import com.animelist.dto.request.PersonForm;
+import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
 import com.animelist.model.Author;
 import com.animelist.model.PartialDate;
@@ -10,9 +11,11 @@ import com.animelist.repository.FavoriteRepository;
 import com.animelist.repository.ImageRepository;
 import com.animelist.repository.NamedEntityRepository;
 import com.animelist.repository.NewsRepository;
+import com.animelist.service.AnimeService;
 import com.animelist.service.AuthorService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
@@ -28,16 +31,18 @@ public class AuthorServiceImpl extends NamedEntityServiceImpl<Author, PersonForm
     private final CommentRepository commentRepository;
     private final FavoriteRepository favoriteRepository;
     private final NewsRepository newsRepository;
+    private final AnimeService animeService;
 
     public AuthorServiceImpl(AuthorRepository repository, CommentRepository commentRepository,
                              FavoriteRepository favoriteRepository,
                              ImageRepository imageRepository,
-                             NewsRepository newsRepository) {
+                             NewsRepository newsRepository, AnimeService animeService) {
         super(repository, imageRepository, Author::new, PersonForm::new);
         this.authorRepository = repository;
         this.commentRepository = commentRepository;
         this.favoriteRepository = favoriteRepository;
         this.newsRepository = newsRepository;
+        this.animeService = animeService;
     }
 
     @Override
@@ -67,6 +72,17 @@ public class AuthorServiceImpl extends NamedEntityServiceImpl<Author, PersonForm
         form.setDeathDate(typed(person.getDeathDate()));
         form.setActiveFrom(person.getActiveFrom());
         form.setActiveTo(person.getActiveTo());
+        animeService.findAllByAuthorId(person.getId()).stream()
+                .sorted(Comparator.comparing(Anime::getTitle))
+                .forEach(anime -> anime.getAuthors().stream()
+                        .filter(link -> link.getAuthor().getId().equals(person.getId()))
+                        .forEach(link -> form.getWorks().computeIfAbsent(link.getJob(),
+                                job -> new ArrayList<>()).add(anime.getId())));
+    }
+
+    @Override
+    protected void saveWorks(PersonForm form, Author person) {
+        animeService.setWorks(person, form.getWorks());
     }
 
     @Override
