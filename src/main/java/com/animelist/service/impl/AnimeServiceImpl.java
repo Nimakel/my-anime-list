@@ -1,5 +1,6 @@
 package com.animelist.service.impl;
 
+import com.animelist.exception.NotFoundException;
 import com.animelist.model.Anime;
 import com.animelist.repository.AnimeRepository;
 import com.animelist.service.AnimeService;
@@ -22,13 +23,13 @@ public class AnimeServiceImpl implements AnimeService {
     @Override
     public Anime get(Long id) {
         return animeRepository.findById(id).orElseThrow(() ->
-                new RuntimeException("Can't get Anime from DB by ID: " + id));
+                new NotFoundException("Can't get Anime from DB by ID: " + id));
     }
 
     @Override
     public Anime update(Long id, Anime anime) {
         Anime reference = animeRepository.findById(id).orElseThrow(() ->
-                new RuntimeException("Can't get Anime from DB for update by ID: " + id));
+                new NotFoundException("Can't get Anime from DB for update by ID: " + id));
         reference.setTitle(anime.getTitle());
         reference.setTitleOriginal(anime.getTitleOriginal());
         reference.setDescription(anime.getDescription());
@@ -38,7 +39,9 @@ public class AnimeServiceImpl implements AnimeService {
         reference.setTotalEpisodes(anime.getTotalEpisodes());
         reference.setReleasedEpisodes(anime.getReleasedEpisodes());
         reference.setEpisodeMinutes(anime.getEpisodeMinutes());
-        reference.setReleasedOn(anime.getReleasedOn());
+        reference.setKind(anime.getKind());
+        reference.setReleaseYear(anime.getReleaseYear());
+        reference.setReleaseSeason(anime.getReleaseSeason());
         reference.setStudios(anime.getStudios());
         reference.setAuthors(anime.getAuthors());
         return animeRepository.save(reference);

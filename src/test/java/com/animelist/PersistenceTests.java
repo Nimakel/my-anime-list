@@ -180,7 +180,7 @@ class PersistenceTests {
                 new AnimeAuthorDto(author.getId(), Job.SCREENWRITER)));
         request.setStudioIds(List.of(studio.getId()));
         Anime anime = animeMapper.mapToModel(request);
-        anime.getExternalIds().put("anilist", "1");
+        anime.getExternalIds().put("anilist", "test-1");
         Long id = animeService.add(anime).getId();
         flushAndClear();
 
@@ -190,7 +190,7 @@ class PersistenceTests {
         assertThat(response.getStudioIds()).containsExactly(studio.getId());
         assertThat(response.getTotalEpisodes()).isEqualTo(12);
         assertThat(response.getEpisodeMinutes()).isEqualTo(24);
-        assertThat(animeService.get(id).getExternalIds()).containsEntry("anilist", "1");
+        assertThat(animeService.get(id).getExternalIds()).containsEntry("anilist", "test-1");
         assertThat(studioService.get(studio.getId()).getName()).isEqualTo("Studio");
         assertThat(animeService.findAllByAuthorId(author.getId())).hasSize(1);
         assertThat(animeService.findAllByStudioId(studio.getId())).hasSize(1);
@@ -245,6 +245,7 @@ class PersistenceTests {
     private AnimeRequestDto animeRequest(String title) {
         AnimeRequestDto request = new AnimeRequestDto();
         request.setTitle(title);
+        request.setKind(Anime.Kind.TV);
         request.setStatus(Anime.ReleaseStatus.FINISHED);
         request.setTotalEpisodes(12);
         request.setReleasedEpisodes(12);

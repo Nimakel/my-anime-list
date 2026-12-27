@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head(${id == null ? 'Новый тайтл' : 'Изменить тайтл'})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <h1 th:text="${id == null} ? 'Новый тайтл' : 'Изменить тайтл'"></h1>
+    <form th:action="${id == null} ? @{/admin/anime/new} : @{/admin/anime/{id}(id=${id})}" th:object="${form}" method="post" class="fields">
+        <ul class="notice bad" role="alert" th:if="${#fields.hasAnyErrors()}">
+            <li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li>
+        </ul>
+        <label for="title">Название</label>
+        <input id="title" th:field="*{title}" required maxlength="500">
+        <label for="titleOriginal">Оригинальное название</label>
+        <input id="titleOriginal" th:field="*{titleOriginal}" maxlength="500">
+        <label for="description">Описание</label>
+        <textarea id="description" th:field="*{description}" maxlength="5000" rows="5"></textarea>
+        <label for="kind">Тип</label>
+        <select id="kind" th:field="*{kind}"><option th:each="item : ${kinds}" th:value="${item}" th:text="${item.label}"></option></select>
+        <label for="status">Статус выхода</label>
+        <select id="status" th:field="*{status}"><option th:each="item : ${statuses}" th:value="${item}" th:text="${item.label}"></option></select>
+        <label for="totalEpisodes">Всего серий</label>
+        <input id="totalEpisodes" th:field="*{totalEpisodes}" type="number" inputmode="numeric" min="1">
+        <p class="muted">Оставьте пустым, если число ещё неизвестно.</p>
+        <label for="releasedEpisodes">Вышло серий</label>
+        <input id="releasedEpisodes" th:field="*{releasedEpisodes}" type="number" inputmode="numeric" min="0">
+        <p class="muted">Для вышедшего целиком подставится общее число.</p>
+        <label for="episodeMinutes">Минут в серии</label>
+        <input id="episodeMinutes" th:field="*{episodeMinutes}" type="number" inputmode="numeric" min="1">
+        <label for="releaseYear">Год премьеры</label>
+        <input id="releaseYear" th:field="*{releaseYear}" type="number" inputmode="numeric" min="1900" max="2100">
+        <label for="releaseSeason">Сезон премьеры</label>
+        <select id="releaseSeason" th:field="*{releaseSeason}"><option value="">Не указан</option><option th:each="item : ${releaseSeasons}" th:value="${item}" th:text="${item.label}"></option></select>
+        <label for="series">Серия тайтлов</label>
+        <input id="series" th:field="*{series}" list="all-series" maxlength="255" autocomplete="off">
+        <p class="muted">Объединяет сезоны в хронологию. Выберите существующую или впишите новую.</p>
+        <datalist id="all-series"><option th:each="item : ${allSeries}" th:value="${item.name}"></option></datalist>
+        <label for="seriesPosition">Номер в хронологии</label>
+        <input id="seriesPosition" th:field="*{seriesPosition}" type="number" inputmode="numeric" min="1">
+        <label for="studios">Студии</label>
+        <textarea id="studios" th:field="*{studios}" rows="2" aria-describedby="names-hint"></textarea>
+        <p id="names-hint" class="muted">Каждую студию и каждого автора пишите с новой строки.</p>
+        <th:block th:each="job : ${jobs}">
+            <label th:for="${'authors-' + job}" th:text="${job.label}"></label>
+            <textarea th:id="${'authors-' + job}" th:name="${'authors[' + job + ']'}" th:text="${form.authors.get(job)}" rows="2"></textarea>
+        </th:block>
+        <button class="main">Сохранить</button>
+    </form>
+    <p><a th:href="${id == null} ? @{/} : @{/anime/{id}(id=${id})}">Отменить</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

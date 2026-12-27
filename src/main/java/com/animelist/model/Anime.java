@@ -16,12 +16,12 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.Table;
-import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 /**
@@ -48,7 +48,11 @@ public class Anime {
     private Integer totalEpisodes;
     private int releasedEpisodes;
     private Integer episodeMinutes;
-    private LocalDate releasedOn;
+    @Enumerated(EnumType.STRING)
+    private Kind kind;
+    private Integer releaseYear;
+    @Enumerated(EnumType.STRING)
+    private ReleaseSeason releaseSeason;
     @ElementCollection
     @CollectionTable(name = "animes_authors", joinColumns = @JoinColumn(name = "anime_id"))
     private Set<AnimeAuthor> authors = new HashSet<>();
@@ -63,7 +67,36 @@ public class Anime {
     @Column(name = "external_id")
     private Map<String, String> externalIds = new HashMap<>();
 
+    @Getter
+    @RequiredArgsConstructor
     public enum ReleaseStatus {
-        ANNOUNCED, AIRING, FINISHED
+        ANNOUNCED("Анонс"),
+        AIRING("Выходит"),
+        FINISHED("Вышло целиком");
+
+        private final String label;
+    }
+
+    @Getter
+    @RequiredArgsConstructor
+    public enum Kind {
+        TV("Сериал"),
+        MOVIE("Фильм"),
+        ONA("Веб-сериал"),
+        OVA("OVA"),
+        SPECIAL("Спецвыпуск");
+
+        private final String label;
+    }
+
+    @Getter
+    @RequiredArgsConstructor
+    public enum ReleaseSeason {
+        WINTER("зима"),
+        SPRING("весна"),
+        SUMMER("лето"),
+        FALL("осень");
+
+        private final String label;
     }
 }

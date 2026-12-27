@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head(${anime.title})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wide">
+    <div class="title">
+        <div th:replace="~{layout :: cover(${anime})}"></div>
+        <div>
+            <h1 th:text="${anime.title}"></h1>
+            <p class="muted" lang="ja-Latn" th:if="${anime.titleOriginal}" th:text="${anime.titleOriginal}"></p>
+            <p class="description" th:if="${anime.description}" th:text="${anime.description}"></p>
+            <p class="muted" th:unless="${anime.description}">Описания пока нет.</p>
+            <dl>
+                <dt>Тип</dt><dd th:text="${anime.kind.label}"></dd>
+                <dt>Статус</dt><dd th:text="${anime.status.label}"></dd>
+                <th:block th:if="${anime.releaseYear}"><dt>Премьера</dt><dd th:text="${anime.releaseSeason != null ? anime.releaseSeason.label + ' ' : ''} + ${anime.releaseYear}"></dd></th:block>
+                <th:block th:if="${anime.kind.name() != 'MOVIE' and (anime.totalEpisodes != null or anime.releasedEpisodes > 0)}"><dt>Серии</dt><dd th:text="${anime.totalEpisodes == null ? 'вышло ' + anime.releasedEpisodes : (anime.releasedEpisodes == anime.totalEpisodes ? anime.totalEpisodes : 'вышло ' + anime.releasedEpisodes + ' из ' + anime.totalEpisodes)}"></dd></th:block>
+                <th:block th:if="${anime.episodeMinutes}"><dt th:text="${anime.kind.name() == 'MOVIE'} ? 'Длительность' : 'Серия длится'"></dt><dd th:text="${anime.episodeMinutes} + ' мин.'"></dd></th:block>
+                <th:block th:unless="${studios.isEmpty()}"><dt th:text="${studios.size() > 1} ? 'Студии' : 'Студия'"></dt>
+                <dd><th:block th:each="studio, i : ${studios}"><a th:href="@{/(studio=${studio.id})}" th:text="${studio.name}"></a><th:block th:unless="${i.last}">, </th:block></th:block></dd></th:block>
+            </dl>
+            <p sec:authorize="hasAuthority('ADMIN')"><a class="button" th:href="@{/admin/anime/{id}(id=${anime.id})}">Изменить</a></p>
+        </div>
+    </div>
+    <section th:unless="${authors.isEmpty()}">
+        <h2>Авторы</h2>
+        <dl>
+            <th:block th:each="job : ${authors}"><dt th:text="${job.key.label}"></dt>
+            <dd><th:block th:each="author, i : ${job.value}"><a th:href="@{/(author=${author.id})}" th:text="${author.name}"></a><th:block th:unless="${i.last}">, </th:block></th:block></dd></th:block>
+        </dl>
+    </section>
+    <section th:if="${seasons.size() > 1}">
+        <h2>Хронология</h2>
+        <ol class="cards">
+            <li th:each="season : ${seasons}"><a th:replace="~{layout :: card(${season}, ${anime.id})}"></a></li>
+        </ol>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

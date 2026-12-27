@@ -11,10 +11,27 @@
 <header th:fragment="header" class="top">
     <a class="brand" th:href="@{/}">Вики аниме</a>
     <nav sec:authorize="isAuthenticated()" aria-label="Сайт">
+        <a th:href="@{/}">Каталог</a>
         <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/invitations}">Приглашения</a>
         <span class="muted" sec:authentication="name"></span>
         <form th:action="@{/logout}" method="post"><button class="link">Выйти</button></form>
     </nav>
 </header>
+<footer th:fragment="footer">
+    Данные каталога: <a href="https://github.com/manami-project/anime-offline-database">anime-offline-database</a>
+    (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>) и
+    <a href="https://www.wikidata.org/">Wikidata</a> (CC0), с правками.
+</footer>
+<!--/* Stands in for a poster. Seasons of one series share a colour. */-->
+<div th:fragment="cover(anime)" class="cover" aria-hidden="true"
+     th:classappend="${'c' + (anime.series != null ? anime.series.id * 5 + 3 : anime.id) % 8}">
+    <span th:text="${#strings.abbreviate(anime.title, 70)}"></span>
+</div>
+<a th:fragment="card(anime, currentId)" class="card" th:href="@{/anime/{id}(id=${anime.id})}"
+   th:attr="aria-current=${anime.id == currentId ? 'page' : null}">
+    <div th:replace="~{layout :: cover(${anime})}"></div>
+    <b th:text="${anime.title}"></b>
+    <span class="muted" th:text="${anime.kind.label} + ${anime.releaseYear != null ? ', ' + anime.releaseYear : ''} + ${anime.kind.name() != 'MOVIE' and anime.totalEpisodes != null ? ', ' + anime.totalEpisodes + ' сер.' : ''}"></span>
+</a>
 </body>
 </html>

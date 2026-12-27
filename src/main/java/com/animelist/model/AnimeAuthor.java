@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 
 /**
  * What an author did on a particular title.
@@ -25,7 +26,15 @@ public class AnimeAuthor {
     @Enumerated(EnumType.STRING)
     private Job job;
 
+    @Getter
+    @RequiredArgsConstructor
     public enum Job {
-        ORIGINAL_CREATOR, DIRECTOR, SCREENWRITER, CHARACTER_DESIGNER, COMPOSER
+        ORIGINAL_CREATOR("Автор оригинала"),
+        DIRECTOR("Режиссёр"),
+        SCREENWRITER("Сценарий"),
+        CHARACTER_DESIGNER("Дизайн персонажей"),
+        COMPOSER("Музыка");
+
+        private final String label;
     }
 }
