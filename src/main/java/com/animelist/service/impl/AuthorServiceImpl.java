@@ -8,6 +8,7 @@ import com.animelist.repository.AuthorRepository;
 import com.animelist.repository.CommentRepository;
 import com.animelist.repository.FavoriteRepository;
 import com.animelist.repository.ImageRepository;
+import com.animelist.repository.NamedEntityRepository;
 import com.animelist.repository.NewsRepository;
 import com.animelist.service.AuthorService;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -49,6 +51,12 @@ public class AuthorServiceImpl extends NamedEntityServiceImpl<Author, PersonForm
         authorRepository.findAllByMainJobIsNotNull()
                 .forEach(person -> result.put(person.getId(), person.getMainJob()));
         return result;
+    }
+
+    @Override
+    public Map<Long, Long> countTitles() {
+        return authorRepository.countTitles().stream().collect(Collectors.toMap(
+                NamedEntityRepository.TitleCount::id, NamedEntityRepository.TitleCount::titles));
     }
 
     @Override

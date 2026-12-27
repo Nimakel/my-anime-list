@@ -46,7 +46,7 @@
             <section class="best" th:if="${!appearance.shelves() and !top.isEmpty()}">
                 <h2>Лучшие</h2>
                 <ol>
-                    <li th:each="entry : ${top}"><a th:href="@{/anime/{id}(id=${entry.anime.id})}" th:text="${entry.anime.title}"></a></li>
+                    <li th:each="entry : ${top}"><a th:replace="~{layout :: titleName(${entry.anime})}"></a></li>
                 </ol>
                 <p><a th:href="@{/top}">Весь топ 100</a></p>
             </section>
@@ -75,7 +75,7 @@
                         <span class="muted" th:replace="~{layout :: about(${anime})}"></span>
                         <p th:if="${anime.description}" th:text="${anime.description}"></p>
                     </div>
-                    <span class="muted made-by"><th:block th:each="studio, i : ${anime.studios}"><th:block th:text="${studio.name}"></th:block><th:block th:unless="${i.last}">, </th:block></th:block></span>
+                    <span class="muted made-by"><span class="mention" th:each="studio : ${anime.studios}"><span th:replace="~{layout :: avatar(${studio}, true)}"></span><span th:text="${studio.name}"></span></span></span>
                     <span class="average" th:if="${averages.containsKey(anime.id)}" th:text="${#numbers.formatDecimal(averages.get(anime.id), 1, 'NONE', 1, 'COMMA')}" title="Средняя оценка"></span>
                 </li>
             </ul>

@@ -5,7 +5,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -23,4 +25,11 @@ public abstract class NamedEntity implements Illustrated {
     /** Other spellings of the name. */
     private List<String> aliases = new ArrayList<>();
     private Long imageId;
+
+    /** Shown when there is no picture. */
+    public String getInitials() {
+        return Arrays.stream(getName().split("\\s+")).limit(2)
+                .map(word -> word.substring(0, word.offsetByCodePoints(0, 1)).toUpperCase())
+                .collect(Collectors.joining());
+    }
 }

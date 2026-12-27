@@ -11,4 +11,7 @@ public interface AuthorService extends NamedEntityService<Author, PersonForm> {
      * People with neither are absent.
      */
     Map<Long, AnimeAuthor.Job> getMainJobs();
+
+    /** In how many titles of the catalogue each one worked, by ID. Those without titles are absent. */
+    Map<Long, Long> countTitles();
 }

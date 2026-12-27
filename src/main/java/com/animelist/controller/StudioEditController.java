@@ -1,6 +1,7 @@
 package com.animelist.controller;
 
 import com.animelist.dto.request.NameForm;
+import com.animelist.lib.ListPage;
 import com.animelist.model.Studio;
 import com.animelist.service.ImageService;
 import com.animelist.service.StudioService;
@@ -22,9 +23,11 @@ public class StudioEditController extends NameEditController<Studio, NameForm> {
     }
 
     @GetMapping
-    public String list(@RequestParam(required = false) String q, Model model) {
+    public String list(@RequestParam(required = false) String q,
+                       @RequestParam(defaultValue = "1") int page, Model model) {
         model.addAttribute("q", q);
-        model.addAttribute("studios", studioService.search(q));
+        model.addAttribute("titleCounts", studioService.countTitles());
+        model.addAttribute("result", ListPage.of(studioService.search(q), page));
         return "studios";
     }
 }

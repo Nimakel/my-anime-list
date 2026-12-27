@@ -8,10 +8,10 @@
         <h1>Новости</h1>
         <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/news/new(person=${person?.id})}">Добавить новость</a>
     </div>
-    <p th:if="${person != null or studio != null}">Связано с:
-        <a th:if="${person}" th:href="@{/people/{id}(id=${person.id})}" th:text="${person.name}"></a>
-        <a th:if="${studio}" th:href="@{/(studio=${studio.id})}" th:text="${studio.name}"></a>.
-        <a th:href="@{/news}">Показать все новости</a></p>
+    <div class="related" th:if="${person != null or studio != null}">Связано с
+        <th:block th:if="${person}"><a th:replace="~{layout :: person(${person})}"></a></th:block>
+        <th:block th:if="${studio}"><a th:replace="~{layout :: studio(${studio})}"></a></th:block>
+        <a th:href="@{/news}">Показать все новости</a></div>
     <p class="muted" th:if="${result.totalElements == 0}">Новостей пока нет.</p>
     <ul class="news">
         <li th:each="item : ${result.content}"><article th:replace="~{layout :: news(${item})}"></article></li>

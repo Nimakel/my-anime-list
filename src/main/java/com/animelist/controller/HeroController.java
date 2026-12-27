@@ -1,6 +1,7 @@
 package com.animelist.controller;
 
 import com.animelist.lib.Access;
+import com.animelist.lib.ListPage;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeHero;
 import com.animelist.model.Hero;
@@ -33,7 +34,8 @@ public class HeroController {
 
     @GetMapping
     public String list(@RequestParam(required = false) String q,
-                       @RequestParam(required = false) Long anime, Model model) {
+                       @RequestParam(required = false) Long anime,
+                       @RequestParam(defaultValue = "1") int page, Model model) {
         // In a chosen title the role says more than the name of the title.
         Map<Long, String> notes = anime == null ? heroService.getTitles()
                 : heroService.getRoles(anime).entrySet().stream().collect(
@@ -42,8 +44,8 @@ public class HeroController {
         model.addAttribute("anime", anime);
         model.addAttribute("allTitles", animeService.findAllWithHeroes());
         model.addAttribute("notes", notes);
-        model.addAttribute("heroes", heroService.search(q).stream()
-                .filter(hero -> anime == null || notes.containsKey(hero.getId())).toList());
+        model.addAttribute("result", ListPage.of(heroService.search(q).stream()
+                .filter(hero -> anime == null || notes.containsKey(hero.getId())).toList(), page));
         return "heroes";
     }
 

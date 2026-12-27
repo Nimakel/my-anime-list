@@ -20,8 +20,8 @@
         <form th:action="@{/admin/{path}/{id}/image/delete(path=${path},id=${illustrated.id})}" method="post"><button>Да, удалить</button></form>
     </details>
 </section>
-<p th:fragment="source" class="muted source" th:if="${imageSource}">Источник:
-    <a th:if="${#strings.startsWith(imageSource, 'https://') or #strings.startsWith(imageSource, 'http://')}" th:href="${imageSource}" rel="noopener nofollow" th:text="${imageSource}"></a>
-    <th:block th:unless="${#strings.startsWith(imageSource, 'https://') or #strings.startsWith(imageSource, 'http://')}" th:text="${imageSource}"></th:block></p>
+<!--/* An address at the end of the source becomes a link. */-->
+<p th:fragment="source" class="muted source" th:if="${imageSource}" th:with="at=${#strings.indexOf(imageSource, 'http')},address=${at >= 0 ? #strings.substring(imageSource, at) : ''},link=${address.matches('https?://\S+')}">Источник:
+    <th:block th:text="${link ? #strings.substring(imageSource, 0, at) : imageSource}"></th:block><a th:if="${link}" th:href="${address}" rel="noopener nofollow" th:text="${address}"></a></p>
 </body>
 </html>

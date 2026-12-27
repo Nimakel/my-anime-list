@@ -31,7 +31,7 @@
         <th:block th:if="${anime.kind.name() != 'MOVIE' and (anime.totalEpisodes != null or anime.releasedEpisodes > 0)}"><dt>Серии</dt><dd th:text="${anime.totalEpisodes == null ? 'вышло ' + anime.releasedEpisodes : (anime.releasedEpisodes == anime.totalEpisodes ? anime.totalEpisodes : 'вышло ' + anime.releasedEpisodes + ' из ' + anime.totalEpisodes)}"></dd></th:block>
         <th:block th:if="${anime.episodeMinutes}"><dt th:text="${anime.kind.name() == 'MOVIE'} ? 'Длительность' : 'Серия длится'"></dt><dd th:text="${anime.episodeMinutes} + ' мин.'"></dd></th:block>
         <th:block th:unless="${studios.isEmpty()}"><dt th:text="${studios.size() > 1} ? 'Студии' : 'Студия'"></dt>
-        <dd><th:block th:each="studio, i : ${studios}"><a th:href="@{/(studio=${studio.id})}" th:text="${studio.name}"></a><th:block th:unless="${i.last}">, </th:block></th:block></dd></th:block>
+        <dd><ul class="mentions"><li th:each="studio : ${studios}"><a th:replace="~{layout :: studio(${studio})}"></a></li></ul></dd></th:block>
     </dl>
 </section>
 <section th:fragment="my" id="my">
@@ -58,7 +58,7 @@
     <h2>Авторы</h2>
     <dl>
         <th:block th:each="job : ${authors}"><dt th:text="${job.key.label}"></dt>
-        <dd><th:block th:each="author, i : ${job.value}"><a th:href="@{/people/{id}(id=${author.id})}" th:text="${author.name}"></a><th:block th:unless="${i.last}">, </th:block></th:block></dd></th:block>
+        <dd><ul class="mentions"><li th:each="author : ${job.value}"><a th:replace="~{layout :: person(${author})}"></a></li></ul></dd></th:block>
     </dl>
 </section>
 <section th:fragment="heroes" id="heroes" th:unless="${heroes.isEmpty()}">

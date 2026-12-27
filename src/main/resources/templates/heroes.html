@@ -3,25 +3,52 @@
 <head th:replace="~{layout :: head('Персонажи')}"></head>
 <body>
 <header th:replace="~{layout :: header}"></header>
-<main class="wide">
-    <div class="heading">
-        <h1>Персонажи</h1>
-        <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/heroes/new}">Добавить персонажа</a>
+<main class="wide catalogue-page">
+    <div class="catalogue">
+        <div class="side">
+            <form class="search" method="get" th:action="@{/heroes}" role="search">
+                <input type="search" name="q" th:value="${q}" placeholder="Имя в любом написании" aria-label="Имя">
+                <select name="anime" aria-label="Тайтл">
+                    <option value="">Все тайтлы</option>
+                    <option th:each="item : ${allTitles}" th:value="${item.id}" th:text="${item.title}" th:selected="${item.id == anime}"></option>
+                </select>
+                <button class="main">Найти</button>
+            </form>
+        </div>
+        <div>
+            <div class="heading">
+                <h1>Персонажи</h1>
+                <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/heroes/new}">Добавить персонажа</a>
+            </div>
+            <p class="muted" role="status" th:text="'Найдено: ' + ${result.totalElements}"></p>
+            <p th:if="${result.totalElements == 0 and (anime != null or (q != null and !q.isBlank()))}">Никого не нашлось. <a th:href="@{/heroes}">Показать всех</a></p>
+            <p th:if="${result.totalElements == 0 and anime == null and (q == null or q.isBlank())}">Персонажей пока нет.</p>
+            <ul class="rows named" th:unless="${appearance.shelves()}">
+                <li th:each="item : ${result.content}">
+                    <div th:replace="~{layout :: portrait(${item}, false)}"></div>
+                    <div>
+                        <h2><a th:href="@{/heroes/{id}(id=${item.id})}" th:text="${item.name}"></a></h2>
+                        <span class="muted" th:if="${notes.containsKey(item.id)}" th:text="${notes.get(item.id)}"></span>
+                        <p th:if="${item.description}" th:text="${item.description}"></p>
+                    </div>
+                </li>
+            </ul>
+            <ul class="cards" th:if="${appearance.shelves()}">
+                <li th:each="item : ${result.content}">
+                    <a class="card" th:href="@{/heroes/{id}(id=${item.id})}">
+                        <div th:replace="~{layout :: portrait(${item}, false)}"></div>
+                        <b th:text="${item.name}"></b>
+                        <span class="muted" th:if="${notes.containsKey(item.id)}" th:text="${notes.get(item.id)}"></span>
+                    </a>
+                </li>
+            </ul>
+            <nav class="pages" aria-label="Страницы" th:if="${result.totalPages > 1}" th:with="current=${result.number + 1}">
+                <a class="button" rel="prev" th:if="${result.hasPrevious()}" th:href="@{/heroes(q=${q},anime=${anime},page=${current - 1})}">Назад</a>
+                <span th:text="|Страница ${current} из ${result.totalPages}|"></span>
+                <a class="button" rel="next" th:if="${result.hasNext()}" th:href="@{/heroes(q=${q},anime=${anime},page=${current + 1})}">Дальше</a>
+            </nav>
+        </div>
     </div>
-    <form class="search" method="get" th:action="@{/heroes}" role="search">
-        <input type="search" name="q" th:value="${q}" placeholder="Имя в любом написании" aria-label="Имя">
-        <select name="anime" aria-label="Тайтл">
-            <option value="">Все тайтлы</option>
-            <option th:each="item : ${allTitles}" th:value="${item.id}" th:text="${item.title}" th:selected="${item.id == anime}"></option>
-        </select>
-        <button class="main">Найти</button>
-    </form>
-    <p class="muted" role="status" th:text="'Найдено: ' + ${heroes.size()}"></p>
-    <p th:if="${heroes.isEmpty() and (anime != null or (q != null and !q.isBlank()))}">Никого не нашлось. <a th:href="@{/heroes}">Показать всех</a></p>
-    <p th:if="${heroes.isEmpty() and anime == null and (q == null or q.isBlank())}">Персонажей пока нет.</p>
-    <ul class="cards heroes">
-        <li th:each="hero : ${heroes}"><a th:replace="~{layout :: hero(${hero}, ${notes.get(hero.id)})}"></a></li>
-    </ul>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 </body>

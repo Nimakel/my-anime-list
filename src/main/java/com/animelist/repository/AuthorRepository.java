@@ -19,6 +19,10 @@ public interface AuthorRepository extends NamedEntityRepository<Author> {
 
     List<Author> findAllByMainJobIsNotNull();
 
+    @Query("SELECT new com.animelist.repository.NamedEntityRepository$TitleCount("
+            + "aa.author.id, COUNT(DISTINCT a)) FROM Anime a JOIN a.authors aa GROUP BY aa.author.id")
+    List<TitleCount> countTitles();
+
     @Override
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(nativeQuery = true, value = """

@@ -3,19 +3,46 @@
 <head th:replace="~{layout :: head('Студии')}"></head>
 <body>
 <header th:replace="~{layout :: header}"></header>
-<main class="wide">
-    <div class="heading">
-        <h1>Студии</h1>
-        <a class="button" th:href="@{/admin/studios/new}">Добавить студию</a>
+<main class="wide catalogue-page">
+    <div class="catalogue">
+        <div class="side">
+            <form class="search" method="get" th:action="@{/admin/studios}" role="search">
+                <input type="search" name="q" th:value="${q}" placeholder="Название в любом написании" aria-label="Название">
+                <button class="main">Найти</button>
+            </form>
+        </div>
+        <div>
+            <div class="heading">
+                <h1>Студии</h1>
+                <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/studios/new}">Добавить студию</a>
+            </div>
+            <p class="muted" role="status" th:text="'Найдено: ' + ${result.totalElements}"></p>
+            <p th:if="${result.totalElements == 0}">Ничего не нашлось. <a th:href="@{/admin/studios}">Показать все</a></p>
+            <ul class="rows named logos" th:unless="${appearance.shelves()}">
+                <li th:each="item : ${result.content}">
+                    <div th:replace="~{layout :: portrait(${item}, true)}"></div>
+                    <div>
+                        <h2><a th:href="@{/admin/studios/{id}(id=${item.id})}" th:text="${item.name}"></a></h2>
+                        <span class="muted" th:text="'Тайтлов: ' + ${titleCounts.getOrDefault(item.id, 0L)}"></span>
+                    </div>
+                </li>
+            </ul>
+            <ul class="cards logos" th:if="${appearance.shelves()}">
+                <li th:each="item : ${result.content}">
+                    <a class="card" th:href="@{/admin/studios/{id}(id=${item.id})}">
+                        <div th:replace="~{layout :: portrait(${item}, true)}"></div>
+                        <b th:text="${item.name}"></b>
+                        <span class="muted" th:text="'Тайтлов: ' + ${titleCounts.getOrDefault(item.id, 0L)}"></span>
+                    </a>
+                </li>
+            </ul>
+            <nav class="pages" aria-label="Страницы" th:if="${result.totalPages > 1}" th:with="current=${result.number + 1}">
+                <a class="button" rel="prev" th:if="${result.hasPrevious()}" th:href="@{/admin/studios(q=${q},page=${current - 1})}">Назад</a>
+                <span th:text="|Страница ${current} из ${result.totalPages}|"></span>
+                <a class="button" rel="next" th:if="${result.hasNext()}" th:href="@{/admin/studios(q=${q},page=${current + 1})}">Дальше</a>
+            </nav>
+        </div>
     </div>
-    <form class="search" method="get" th:action="@{/admin/studios}" role="search">
-        <input type="search" name="q" th:value="${q}" placeholder="Название в любом написании" aria-label="Название">
-        <button class="main">Найти</button>
-    </form>
-    <p class="muted" role="status" th:text="'Найдено: ' + ${studios.size()}"></p>
-    <ul class="names">
-        <li th:each="studio : ${studios}"><a th:href="@{/admin/studios/{id}(id=${studio.id})}" th:text="${studio.name}"></a></li>
-    </ul>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 </body>

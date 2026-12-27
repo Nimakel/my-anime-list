@@ -1,6 +1,7 @@
 package com.animelist.controller;
 
 import com.animelist.lib.Access;
+import com.animelist.lib.ListPage;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
 import com.animelist.model.Author;
@@ -39,14 +40,16 @@ public class PeopleController {
 
     @GetMapping
     public String list(@RequestParam(required = false) String q,
-                       @RequestParam(required = false) AnimeAuthor.Job job, Model model) {
+                       @RequestParam(required = false) AnimeAuthor.Job job,
+                       @RequestParam(defaultValue = "1") int page, Model model) {
         Map<Long, AnimeAuthor.Job> mainJobs = authorService.getMainJobs();
         model.addAttribute("q", q);
         model.addAttribute("job", job);
         model.addAttribute("jobs", AnimeAuthor.Job.values());
         model.addAttribute("mainJobs", mainJobs);
-        model.addAttribute("people", authorService.search(q).stream()
-                .filter(person -> job == null || mainJobs.get(person.getId()) == job).toList());
+        model.addAttribute("titleCounts", authorService.countTitles());
+        model.addAttribute("result", ListPage.of(authorService.search(q).stream()
+                .filter(person -> job == null || mainJobs.get(person.getId()) == job).toList(), page));
         return "people";
     }
 

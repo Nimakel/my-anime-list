@@ -3,24 +3,51 @@
 <head th:replace="~{layout :: head('Люди')}"></head>
 <body>
 <header th:replace="~{layout :: header}"></header>
-<main class="wide">
-    <div class="heading">
-        <h1>Люди</h1>
-        <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/people/new}">Добавить человека</a>
+<main class="wide catalogue-page">
+    <div class="catalogue">
+        <div class="side">
+            <form class="search" method="get" th:action="@{/people}" role="search">
+                <input type="search" name="q" th:value="${q}" placeholder="Имя в любом написании" aria-label="Имя">
+                <select name="job" aria-label="Основная роль">
+                    <option value="">Все роли</option>
+                    <option th:each="item : ${jobs}" th:value="${item}" th:text="${item.profession}" th:selected="${item == job}"></option>
+                </select>
+                <button class="main">Найти</button>
+            </form>
+        </div>
+        <div>
+            <div class="heading">
+                <h1>Люди</h1>
+                <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/people/new}">Добавить человека</a>
+            </div>
+            <p class="muted" role="status" th:text="'Найдено: ' + ${result.totalElements}"></p>
+            <p th:if="${result.totalElements == 0}">Никого не нашлось. <a th:href="@{/people}">Показать всех</a></p>
+            <ul class="rows named" th:unless="${appearance.shelves()}">
+                <li th:each="item : ${result.content}">
+                    <div th:replace="~{layout :: portrait(${item}, false)}"></div>
+                    <div>
+                        <h2><a th:href="@{/people/{id}(id=${item.id})}" th:text="${item.name}"></a></h2>
+                        <span class="muted" th:text="${mainJobs.containsKey(item.id) ? mainJobs.get(item.id).profession + ', тайтлов: ' : 'Тайтлов: '} + ${titleCounts.getOrDefault(item.id, 0L)}"></span>
+                        <p th:if="${item.description}" th:text="${item.description}"></p>
+                    </div>
+                </li>
+            </ul>
+            <ul class="cards" th:if="${appearance.shelves()}">
+                <li th:each="item : ${result.content}">
+                    <a class="card" th:href="@{/people/{id}(id=${item.id})}">
+                        <div th:replace="~{layout :: portrait(${item}, false)}"></div>
+                        <b th:text="${item.name}"></b>
+                        <span class="muted" th:text="${mainJobs.containsKey(item.id) ? mainJobs.get(item.id).profession + ', тайтлов: ' : 'Тайтлов: '} + ${titleCounts.getOrDefault(item.id, 0L)}"></span>
+                    </a>
+                </li>
+            </ul>
+            <nav class="pages" aria-label="Страницы" th:if="${result.totalPages > 1}" th:with="current=${result.number + 1}">
+                <a class="button" rel="prev" th:if="${result.hasPrevious()}" th:href="@{/people(q=${q},job=${job},page=${current - 1})}">Назад</a>
+                <span th:text="|Страница ${current} из ${result.totalPages}|"></span>
+                <a class="button" rel="next" th:if="${result.hasNext()}" th:href="@{/people(q=${q},job=${job},page=${current + 1})}">Дальше</a>
+            </nav>
+        </div>
     </div>
-    <form class="search" method="get" th:action="@{/people}" role="search">
-        <input type="search" name="q" th:value="${q}" placeholder="Имя в любом написании" aria-label="Имя">
-        <select name="job" aria-label="Основная роль">
-            <option value="">Все роли</option>
-            <option th:each="item : ${jobs}" th:value="${item}" th:text="${item.profession}" th:selected="${item == job}"></option>
-        </select>
-        <button class="main">Найти</button>
-    </form>
-    <p class="muted" role="status" th:text="'Найдено: ' + ${people.size()}"></p>
-    <p th:if="${people.isEmpty()}">Никого не нашлось. <a th:href="@{/people}">Показать всех</a></p>
-    <ul class="names">
-        <li th:each="person : ${people}"><a th:href="@{/people/{id}(id=${person.id})}"><span th:text="${person.name}"></span> <span class="muted" th:if="${mainJobs.containsKey(person.id)}" th:text="${mainJobs.get(person.id).profession}"></span></a></li>
-    </ul>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 </body>
