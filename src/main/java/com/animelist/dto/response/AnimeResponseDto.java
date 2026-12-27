@@ -1,5 +1,8 @@
 package com.animelist.dto.response;
 
+import com.animelist.dto.AnimeAuthorDto;
+import com.animelist.model.Anime;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.Data;
 
@@ -7,7 +10,15 @@ import lombok.Data;
 public class AnimeResponseDto {
     private Long id;
     private String title;
+    private String titleOriginal;
     private String description;
-    private List<Long> authorIds;
+    private Long seriesId;
+    private Integer seriesPosition;
+    private Anime.ReleaseStatus status;
+    private Integer totalEpisodes;
+    private int releasedEpisodes;
+    private Integer episodeMinutes;
+    private LocalDate releasedOn;
+    private List<AnimeAuthorDto> authors;
     private List<Long> studioIds;
 }

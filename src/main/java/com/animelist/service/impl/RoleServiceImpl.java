@@ -4,10 +4,12 @@ import com.animelist.model.Role;
 import com.animelist.repository.RoleRepository;
 import com.animelist.service.RoleService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 @Service
+@Transactional
 public class RoleServiceImpl implements RoleService {
     private final RoleRepository roleRepository;
 
@@ -17,7 +19,7 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
-    public Role getByName(String roleName) {
+    public Role getByName(Role.RoleName roleName) {
         return roleRepository.getRoleByName(roleName);
     }
 

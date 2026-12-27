@@ -4,10 +4,12 @@ import com.animelist.model.Author;
 import com.animelist.repository.AuthorRepository;
 import com.animelist.service.AuthorService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 @Service
+@Transactional
 public class AuthorServiceImpl implements AuthorService {
     private final AuthorRepository authorRepository;
 

@@ -1,32 +1,46 @@
 package com.animelist.model;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.MapsId;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import java.time.LocalDateTime;
-import lombok.Data;
+import org.hibernate.annotations.UpdateTimestamp;
+import java.time.Instant;
+import lombok.Getter;
+import lombok.Setter;
 
+/**
+ * An entry of a user's personal list. The score is stored in {@link Rating}.
+ */
 @Entity
-@Data
+@Getter
+@Setter
 @Table(name = "orders")
 public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @OneToOne
-    @MapsId
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "anime_id")
     private Anime anime;
-    @Column(name = "user_mark")
-    private Integer mark;
-    @Column(name = "type_of_list")
-    private Integer list;
-    @Column(name = "changes_date")
-    private LocalDateTime changesDate;
+    @Enumerated(EnumType.STRING)
+    private ListStatus status;
+    private int episodesWatched;
+    private String note;
+    private boolean notePublic;
+    @UpdateTimestamp
+    private Instant changesDate;
+
+    public enum ListStatus {
+        WATCHING, PLANNED, ON_HOLD, COMPLETED, DROPPED
+    }
 }

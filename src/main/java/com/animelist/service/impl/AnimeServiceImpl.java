@@ -4,11 +4,13 @@ import com.animelist.model.Anime;
 import com.animelist.repository.AnimeRepository;
 import com.animelist.service.AnimeService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 @Service
+@Transactional
 public class AnimeServiceImpl implements AnimeService {
     private final AnimeRepository animeRepository;
 
@@ -28,7 +30,15 @@ public class AnimeServiceImpl implements AnimeService {
         Anime reference = animeRepository.findById(id).orElseThrow(() ->
                 new RuntimeException("Can't get Anime from DB for update by ID: " + id));
         reference.setTitle(anime.getTitle());
+        reference.setTitleOriginal(anime.getTitleOriginal());
         reference.setDescription(anime.getDescription());
+        reference.setSeries(anime.getSeries());
+        reference.setSeriesPosition(anime.getSeriesPosition());
+        reference.setStatus(anime.getStatus());
+        reference.setTotalEpisodes(anime.getTotalEpisodes());
+        reference.setReleasedEpisodes(anime.getReleasedEpisodes());
+        reference.setEpisodeMinutes(anime.getEpisodeMinutes());
+        reference.setReleasedOn(anime.getReleasedOn());
         reference.setStudios(anime.getStudios());
         reference.setAuthors(anime.getAuthors());
         return animeRepository.save(reference);
@@ -47,5 +57,10 @@ public class AnimeServiceImpl implements AnimeService {
     @Override
     public List<Anime> findAllByAuthorId(Long id) {
         return animeRepository.findAllByAuthorId(id);
+    }
+
+    @Override
+    public List<Anime> findAllBySeriesId(Long id) {
+        return animeRepository.findAllBySeriesIdOrderBySeriesPosition(id);
     }
 }

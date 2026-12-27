@@ -6,12 +6,14 @@ import com.animelist.repository.UserRepository;
 import com.animelist.service.UserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 @Service
+@Transactional
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -36,9 +38,8 @@ public class UserServiceImpl implements UserService {
     @Override
     public User update(Long id, User user) {
         User reference = userRepository.findById(id).orElseThrow(() ->
-                new RuntimeException("Can't get User from DB for update by ID: " + id));;
+                new RuntimeException("Can't get User from DB for update by ID: " + id));
         reference.setLogin(user.getLogin());
-        reference.setOrders(user.getOrders());
         reference.setRoles(user.getRoles());
         return reference;
     }

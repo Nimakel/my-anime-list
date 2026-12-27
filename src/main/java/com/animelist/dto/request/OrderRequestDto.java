@@ -1,12 +1,13 @@
 package com.animelist.dto.request;
 
-import java.time.LocalDateTime;
+import com.animelist.model.Order;
 import lombok.Data;
 
 @Data
 public class OrderRequestDto {
     private Long animeId;
-    private Integer mark;
-    private Integer list;
-    private LocalDateTime changesDate;
+    private Order.ListStatus status;
+    private int episodesWatched;
+    private String note;
+    private boolean notePublic;
 }
