@@ -41,6 +41,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Base64;
+import java.util.stream.IntStream;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -107,6 +108,16 @@ class ManagementTests {
                 picture(40, 20, BufferedImage.TYPE_INT_ARGB, "png"));
         assertThat(logo.contentType()).isEqualTo("image/png");
         assertThat(ImageIO.read(new ByteArrayInputStream(logo.data())).getWidth()).isEqualTo(40);
+
+        assertThat(ImageIO.read(new ByteArrayInputStream(PictureReader.read(
+                picture(2000, 1000, BufferedImage.TYPE_INT_ARGB, "png")).data())).getWidth())
+                .isEqualTo(500);
+
+        BufferedImage opaque = new BufferedImage(20, 20, BufferedImage.TYPE_INT_ARGB);
+        opaque.setRGB(0, 0, 20, 20, IntStream.generate(() -> 0xFF336699).limit(400).toArray(), 0, 20);
+        ByteArrayOutputStream file = new ByteArrayOutputStream();
+        ImageIO.write(opaque, "png", file);
+        assertThat(PictureReader.read(file.toByteArray()).contentType()).isEqualTo("image/jpeg");
 
         assertThat(PictureReader.read(Base64.getDecoder().decode(TINY_WEBP)).data()).isNotEmpty();
         assertThatThrownBy(() -> PictureReader.read("<svg onload='x()'/>".getBytes()))
