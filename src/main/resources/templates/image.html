@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<section th:fragment="edit(path)" id="image">
+    <h2>Изображение</h2>
+    <p class="bad" role="alert" th:if="${imageError}" th:text="${imageError}"></p>
+    <p class="notice" role="status" th:if="${imageMessage}" th:text="${imageMessage}"></p>
+    <img class="picture" th:if="${illustrated.imageId}" th:src="@{/images/{id}(id=${illustrated.imageId})}" alt="Текущее изображение">
+    <form class="fields" th:action="@{/admin/{path}/{id}/image(path=${path},id=${illustrated.id})}" method="post" enctype="multipart/form-data">
+        <label for="file" th:text="${illustrated.imageId} ? 'Заменить файлом' : 'Файл'"></label>
+        <input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-max-mb="10" th:required="${illustrated.imageId == null}" aria-describedby="file-hint">
+        <p class="muted" id="file-hint">JPEG, PNG, WebP или GIF до 10 МБ. Большое изображение сайт уменьшит сам.</p>
+        <label for="source">Источник</label>
+        <input id="source" name="source" maxlength="500" th:value="${imageSource}" aria-describedby="source-hint">
+        <p class="muted" id="source-hint">Автор, лицензия или ссылка. Показывается под изображением.</p>
+        <button>Сохранить изображение</button>
+    </form>
+    <details th:if="${illustrated.imageId}">
+        <summary>Удалить изображение</summary>
+        <form th:action="@{/admin/{path}/{id}/image/delete(path=${path},id=${illustrated.id})}" method="post"><button>Да, удалить</button></form>
+    </details>
+</section>
+<p th:fragment="source" class="muted source" th:if="${imageSource}">Источник:
+    <a th:if="${#strings.startsWith(imageSource, 'https://') or #strings.startsWith(imageSource, 'http://')}" th:href="${imageSource}" rel="noopener nofollow" th:text="${imageSource}"></a>
+    <th:block th:unless="${#strings.startsWith(imageSource, 'https://') or #strings.startsWith(imageSource, 'http://')}" th:text="${imageSource}"></th:block></p>
+</body>
+</html>

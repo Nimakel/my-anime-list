@@ -50,10 +50,13 @@
 </span>
 <div th:fragment="text(review)">
     <details th:if="${review.spoiler}"><summary>Спойлер</summary><p class="text" th:text="${review.text}"></p></details>
-    <p class="text" th:if="${!review.spoiler and review.text.length() <= 700}" th:text="${review.text}"></p>
-    <details class="long" th:if="${!review.spoiler and review.text.length() > 700}">
-        <summary><span class="text" th:text="${#strings.abbreviate(review.text, 500)}"></span> <u></u></summary>
-        <p class="text" th:text="${review.text}"></p>
+    <th:block th:unless="${review.spoiler}"><div th:replace="~{reviews :: long(${review.text})}"></div></th:block>
+</div>
+<div th:fragment="long(text)">
+    <p class="text" th:if="${text.length() <= 700}" th:text="${text}"></p>
+    <details class="long" th:if="${text.length() > 700}">
+        <summary><span class="text" th:text="${#strings.abbreviate(text, 500)}"></span> <u></u></summary>
+        <p class="text" th:text="${text}"></p>
     </details>
 </div>
 </body>

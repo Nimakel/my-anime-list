@@ -3,12 +3,14 @@ package com.animelist.controller;
 import com.animelist.lib.Access;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
+import com.animelist.model.Author;
 import com.animelist.model.SiteSettings;
 import com.animelist.repository.SiteSettingsRepository;
 import com.animelist.service.AnimeService;
 import com.animelist.service.AuthorService;
 import com.animelist.service.CommentService;
 import com.animelist.service.FavoriteService;
+import com.animelist.service.ImageService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -29,6 +31,7 @@ public class PeopleController {
     private final AnimeService animeService;
     private final CommentService commentService;
     private final FavoriteService favoriteService;
+    private final ImageService imageService;
     private final SiteSettingsRepository settingsRepository;
 
     @GetMapping
@@ -50,7 +53,9 @@ public class PeopleController {
                 settingsRepository.findById(SiteSettings.ID).orElseThrow().isPeopleNewsVisible());
         model.addAttribute("favorite", favoriteService.isFavoritePerson(user.getName(), id));
         model.addAttribute("comments", commentService.findAllByPersonId(id, Access.isAdmin(user)));
-        model.addAttribute("person", authorService.get(id));
+        Author person = authorService.get(id);
+        model.addAttribute("person", person);
+        model.addAttribute("imageSource", imageService.getSource(person));
         model.addAttribute("mainJob", authorService.getMainJobs().get(id));
         model.addAttribute("works", animeService.findAllByAuthorId(id).stream()
                 .sorted(Comparator.comparing(Anime::getReleaseYear,

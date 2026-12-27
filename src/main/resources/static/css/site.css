@@ -161,3 +161,16 @@ legend { font-weight: 600; padding: 0; }
 .long u::after { content: "Читать целиком"; }
 .long[open] u::after { content: "Свернуть"; }
 .long[open] > summary .text { display: none; }
+
+.cover:has(img) { padding: 0; background: var(--soft); }
+.title .cover:has(img), .entries .cover:has(img) { padding: 0; }
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+.picture { display: block; max-width: min(100%, 260px); height: auto; border-radius: 10px; margin-bottom: 12px; }
+.source { font-size: 14px; margin: 8px 0 0; overflow-wrap: anywhere; }
+.studio { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; margin-bottom: 24px; }
+.studio img { max-width: 160px; max-height: 96px; background: #fff; border-radius: 8px; padding: 8px; }
+.studio h2 { margin-bottom: 4px; }
+input[type=file] { padding: 6px; }
+input[type=file]::file-selector-button { font: inherit; font-weight: 600; color: inherit; background: var(--soft); border: 0; border-radius: 6px; padding: 6px 12px; margin-right: 12px; }
+.actions details > form { padding-bottom: 8px; }
+.title { margin-bottom: 40px; }

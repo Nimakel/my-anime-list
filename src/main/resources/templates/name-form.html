@@ -44,6 +44,7 @@
         </th:block>
         <button class="main">Сохранить</button>
     </form>
+    <th:block th:if="${id != null}"><section th:replace="~{image :: edit(${section.person ? 'people' : 'studios'})}"></section></th:block>
     <section th:if="${id != null}">
         <h2>Объединить с другой записью</h2>
         <p>Если это дубль, выберите основную запись. К ней перейдут все работы и написания<th:block th:if="${section.person}">, комментарии и недостающие сведения</th:block>, а эта запись удалится. Отменить это нельзя.</p>
@@ -67,5 +68,6 @@
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 <script th:src="@{/js/picker.js}"></script>
+<script th:src="@{/js/image.js}"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@ package com.animelist.controller;
 
 import com.animelist.dto.request.NameForm;
 import com.animelist.model.NamedEntity;
+import com.animelist.service.ImageService;
 import com.animelist.service.NamedEntityService;
 import jakarta.validation.Valid;
 import org.springframework.ui.Model;
@@ -22,6 +23,7 @@ import lombok.AllArgsConstructor;
 public abstract class NameEditController<T extends NamedEntity, F extends NameForm> {
     private static final int SUGGESTIONS = 8;
     private final NamedEntityService<T, F> service;
+    private final ImageService imageService;
     private final Section section;
 
     /** Texts and addresses that differ between people and studios. */
@@ -110,6 +112,11 @@ public abstract class NameEditController<T extends NamedEntity, F extends NameFo
     private String form(Long id, F form, Model model) {
         model.addAttribute("id", id);
         model.addAttribute("form", form);
+        if (id != null) {
+            T entity = service.get(id);
+            model.addAttribute("illustrated", entity);
+            model.addAttribute("imageSource", imageService.getSource(entity));
+        }
         model.addAttribute("hasWorks", id != null && service.hasWorks(id));
         return "name-form";
     }

@@ -15,6 +15,7 @@
         <a th:href="@{/people}">Люди</a>
         <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/studios}">Студии</a>
         <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/invitations}">Приглашения</a>
+        <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/moderation}">Модерация</a>
         <a th:href="@{/users/{login}(login=${#authentication.name})}" title="Мой список и избранное" th:text="${#authentication.name}"></a>
         <form th:action="@{/logout}" method="post"><button class="link">Выйти</button></form>
     </nav>
@@ -27,10 +28,11 @@
 <form th:fragment="favorite(path, id)" th:action="@{/{path}/{id}/favorite(path=${path},id=${id})}" method="post">
     <button name="favorite" th:value="${!favorite}" th:text="${favorite} ? '★ Убрать из избранного' : '☆ В избранное'"></button>
 </form>
-<!--/* Stands in for a poster. Seasons of one series share a colour. */-->
+<!--/* The picture, or a colour with the title when there is none. Seasons of one series share a colour. */-->
 <div th:fragment="cover(anime)" class="cover" aria-hidden="true"
      th:classappend="${'c' + (anime.series != null ? anime.series.id * 5 + 3 : anime.id) % 8}">
-    <span th:text="${#strings.abbreviate(anime.title, 70)}"></span>
+    <img th:if="${anime.imageId}" th:src="@{/images/{id}(id=${anime.imageId})}" loading="lazy" alt="">
+    <span th:unless="${anime.imageId}" th:text="${#strings.abbreviate(anime.title, 70)}"></span>
 </div>
 <a th:fragment="card(anime, currentId)" class="card" th:href="@{/anime/{id}(id=${anime.id})}"
    th:attr="aria-current=${anime.id == currentId ? 'page' : null}">

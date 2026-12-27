@@ -32,7 +32,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Table(name = "animes")
-public class Anime {
+public class Anime implements Illustrated {
     private static final int MAX_EPISODES = 9999;
 
     @Id
@@ -41,6 +41,7 @@ public class Anime {
     private String title;
     private String titleOriginal;
     private String description;
+    private Long imageId;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "series_id")
     private Series series;

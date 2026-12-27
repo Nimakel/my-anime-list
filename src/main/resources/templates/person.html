@@ -4,22 +4,30 @@
 <body>
 <header th:replace="~{layout :: header}"></header>
 <main class="wide">
-    <div class="heading">
-        <h1 th:text="${person.name}"></h1>
-        <div class="buttons">
-            <form th:replace="~{layout :: favorite('people', ${person.id})}"></form>
-            <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/people/{id}(id=${person.id})}">Изменить</a>
+    <div th:class="${person.imageId} ? 'title'">
+        <div th:if="${person.imageId}">
+            <img class="picture" th:src="@{/images/{id}(id=${person.imageId})}" th:alt="${person.name}">
+            <p th:replace="~{image :: source}"></p>
+        </div>
+        <div>
+            <div class="heading">
+                <h1 th:text="${person.name}"></h1>
+                <div class="buttons">
+                    <form th:replace="~{layout :: favorite('people', ${person.id})}"></form>
+                    <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/people/{id}(id=${person.id})}">Изменить</a>
+                </div>
+            </div>
+            <p class="muted" th:unless="${person.aliases.isEmpty()}" th:text="'Другие написания: ' + ${#strings.listJoin(person.aliases, ', ')}"></p>
+            <p class="description" th:if="${person.description}" th:text="${person.description}"></p>
+            <dl th:if="${mainJob != null or person.birthDate != null or person.deathDate != null or person.activeFrom != null or person.activeTo != null}">
+                <th:block th:if="${mainJob}"><dt>Основная роль</dt><dd><a th:href="@{/people(job=${mainJob})}" th:text="${mainJob.profession}"></a></dd></th:block>
+                <th:block th:if="${person.birthDate}"><dt>Дата рождения</dt><dd th:text="${person.birthDate.label()}"></dd></th:block>
+                <th:block th:if="${person.deathDate}"><dt>Дата смерти</dt><dd th:text="${person.deathDate.label()}"></dd></th:block>
+                <th:block th:if="${person.activeFrom != null or person.activeTo != null}"><dt>Годы активности</dt>
+                <dd th:text="${(person.activeFrom != null ? 'с ' + person.activeFrom : '') + (person.activeTo != null ? ' по ' + person.activeTo : '')}"></dd></th:block>
+            </dl>
         </div>
     </div>
-    <p class="muted" th:unless="${person.aliases.isEmpty()}" th:text="'Другие написания: ' + ${#strings.listJoin(person.aliases, ', ')}"></p>
-    <p class="description" th:if="${person.description}" th:text="${person.description}"></p>
-    <dl th:if="${mainJob != null or person.birthDate != null or person.deathDate != null or person.activeFrom != null or person.activeTo != null}">
-        <th:block th:if="${mainJob}"><dt>Основная роль</dt><dd><a th:href="@{/people(job=${mainJob})}" th:text="${mainJob.profession}"></a></dd></th:block>
-        <th:block th:if="${person.birthDate}"><dt>Дата рождения</dt><dd th:text="${person.birthDate.label()}"></dd></th:block>
-        <th:block th:if="${person.deathDate}"><dt>Дата смерти</dt><dd th:text="${person.deathDate.label()}"></dd></th:block>
-        <th:block th:if="${person.activeFrom != null or person.activeTo != null}"><dt>Годы активности</dt>
-        <dd th:text="${(person.activeFrom != null ? 'с ' + person.activeFrom : '') + (person.activeTo != null ? ' по ' + person.activeTo : '')}"></dd></th:block>
-    </dl>
     <h2>Работы</h2>
     <p class="muted" th:if="${works.isEmpty()}">В каталоге пока нет работ этого человека.</p>
     <ul class="cards">
