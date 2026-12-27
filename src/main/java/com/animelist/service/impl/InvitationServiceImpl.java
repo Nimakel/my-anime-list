@@ -66,6 +66,11 @@ public class InvitationServiceImpl implements InvitationService {
         }
         User user = userMapper.mapToModel(request);
         user.setRoles(new HashSet<>(Set.of(roleService.getByName(invitation.getRole()))));
+        Role owner = roleService.getByName(Role.RoleName.OWNER);
+        if (invitation.getRole() == Role.RoleName.ADMIN
+                && userService.findByRole(owner).isEmpty()) {
+            user.getRoles().add(owner);
+        }
         userService.add(user);
         invitation.setUsedBy(user);
         invitation.setUsedAt(Instant.now());

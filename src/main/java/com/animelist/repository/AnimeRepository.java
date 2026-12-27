@@ -18,6 +18,12 @@ public interface AnimeRepository extends JpaRepository<Anime, Long>,
             + "(SELECT COUNT(c) FROM Comment c WHERE c.anime.id = :id)) "
             + "FROM Anime a WHERE a.id = :id")
     AnimeService.UserContent countUserContent(Long id);
+    record ExternalId(Long animeId, String externalId) {
+    }
+
+    @Query("SELECT new com.animelist.repository.AnimeRepository$ExternalId(a.id, VALUE(e)) "
+            + "FROM Anime a JOIN a.externalIds e WHERE KEY(e) = 'myanimelist'")
+    List<ExternalId> findMyAnimeListIds();
     @Query("SELECT DISTINCT a FROM Anime a JOIN a.authors aa WHERE aa.author.id = :id")
     List<Anime> findAllByAuthorId(Long id);
     @Query("SELECT a FROM Anime a JOIN a.heroes h WHERE h.hero.id = :id")

@@ -18,6 +18,9 @@ main.wide .entries h2, main.wide .rows h2, main.wide .studio h2 { padding: 0; bo
 .rows { list-style: none; margin: 0; padding: 0; }
 .rows li { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr) 190px 64px; gap: 18px; align-items: center; padding-block: 12px; border-top: 1px solid var(--line); }
 .rows.named li { grid-template-columns: 62px minmax(0, 1fr); }
+.rows.people li { grid-template-columns: 62px minmax(0, 1fr) auto; }
+main.wide .list-heading { border-bottom: 2px solid var(--ink); margin-bottom: 16px; }
+main.wide .list-heading h2 { border: 0; margin: 0; }
 .rows.logos li { grid-template-columns: 112px minmax(0, 1fr); }
 .rows li:hover { background: var(--surface); }
 main.wide .rows h2 { margin: 0; overflow-wrap: anywhere; }
@@ -64,6 +67,8 @@ aside button.main { width: 100%; }
     .best, .rows p, .rows .made-by { display: none; }
     .rows li { grid-template-columns: 52px minmax(0, 1fr) 56px; gap: 12px; }
     .rows.named li { grid-template-columns: 52px minmax(0, 1fr); }
+    .rows.people li { grid-template-columns: 52px minmax(0, 1fr); }
+    .rows .rights { grid-column: 2; }
     .rows.logos li { grid-template-columns: 88px minmax(0, 1fr); }
     .rows .average { grid-column: 3; min-width: 0; font-size: 24px; }
     .title-page { display: flex; flex-direction: column; align-items: stretch; gap: 20px; }

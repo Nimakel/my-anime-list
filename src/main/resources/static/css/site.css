@@ -129,6 +129,19 @@ a.mention:hover b { text-decoration: underline; }
 .rated li { display: flex; gap: 12px; align-items: center; break-inside: avoid; }
 .rated .mention { padding-block: 6px; }
 dt:has(+ dd > .mentions) { padding-top: 10px; }
+.by { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-bottom: 6px; }
+.who { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+.who h1 { margin: 0; overflow-wrap: anywhere; }
+.who .avatar { width: 72px; height: 72px; font-size: 28px; }
+.heading .buttons { justify-content: flex-end; }
+.rights { position: relative; z-index: 1; }
+.cards .rights { margin-top: 10px; }
+.list-heading { display: flex; flex-wrap: wrap; gap: 0 20px; justify-content: space-between; align-items: baseline; }
+.report { border-top: 1px solid var(--line); }
+.report ul { list-style: none; margin: 0 0 16px; padding: 0; }
+.report li { padding-block: 6px; overflow-wrap: anywhere; }
+.facts .mention { flex-wrap: wrap; gap: 4px 10px; }
+.facts .mention b { overflow-wrap: break-word; }
 .related { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-bottom: 16px; }
 .jobs { list-style: none; margin: 4px 0 0; padding: 0; font-size: 15px; font-weight: 500; }
 

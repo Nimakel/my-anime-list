@@ -38,7 +38,7 @@
     <ul class="comments reviews">
         <li th:each="view : ${reviews}" th:id="'review-' + ${view.review.id}">
             <h3 th:text="${view.review.title}"></h3>
-            <p><a th:href="@{/users/{login}(login=${view.review.user.login})}"><b th:text="${view.review.user.login}"></b></a> <span th:replace="~{reviews :: facts(${view})}"></span></p>
+            <div class="by"><a th:replace="~{layout :: user(${view.review.user})}"></a> <span th:replace="~{reviews :: facts(${view})}"></span></div>
             <div th:replace="~{reviews :: text(${view.review})}"></div>
             <form sec:authorize="hasAuthority('ADMIN')" th:action="@{/admin/reviews/{id}/hidden(id=${view.review.id})}" method="post">
                 <button class="link" name="hidden" th:value="${!view.review.hidden}" th:text="${view.review.hidden} ? 'Показать всем' : 'Скрыть'"></button>

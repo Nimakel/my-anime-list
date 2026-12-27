@@ -8,6 +8,7 @@ import com.animelist.model.Order;
 import com.animelist.service.FavoriteService;
 import com.animelist.service.PersonalListService;
 import com.animelist.service.ReviewService;
+import com.animelist.service.UserService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -27,6 +28,7 @@ public class PersonalListController {
     private final PersonalListService listService;
     private final FavoriteService favoriteService;
     private final ReviewService reviewService;
+    private final UserService userService;
 
     /** The owner can open the page with ?guest=true to see what others see. */
     @GetMapping("/users/{login}")
@@ -36,6 +38,7 @@ public class PersonalListController {
         boolean owner = login.equalsIgnoreCase(principal.getName());
         Profile profile = listService.getProfile(login, filter, owner && !guest);
         model.addAttribute("profile", profile);
+        model.addAttribute("account", userService.findByLogin(login).orElseThrow());
         model.addAttribute("favorites", favoriteService.getFavorites(profile.login()));
         model.addAttribute("reviews", reviewService.findAllByLogin(profile.login(),
                 !guest && (owner || Access.isAdmin(principal))));

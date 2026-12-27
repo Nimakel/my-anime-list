@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Пользователи')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wide">
+    <h1>Пользователи</h1>
+    <p th:replace="~{users :: result}"></p>
+    <p class="muted" th:text="'Всего: ' + ${result.totalElements}"></p>
+    <ul class="rows named people" th:unless="${appearance.shelves()}">
+        <li th:each="card : ${result.content}" th:with="item=${card.user}">
+            <div th:replace="~{layout :: portrait(${item}, false)}"></div>
+            <div>
+                <h2><a th:href="@{/users/{login}(login=${item.login})}" th:text="${item.login}"></a></h2>
+                <span class="muted" th:text="${item.roleLabel} + ', тайтлов в списке: ' + ${card.titles}"></span>
+            </div>
+            <form th:replace="~{users :: rights(${item})}"></form>
+        </li>
+    </ul>
+    <ul class="cards" th:if="${appearance.shelves()}">
+        <li th:each="card : ${result.content}" th:with="item=${card.user}">
+            <a class="card" th:href="@{/users/{login}(login=${item.login})}">
+                <div th:replace="~{layout :: portrait(${item}, false)}"></div>
+                <b th:text="${item.login}"></b>
+                <span class="muted" th:text="${item.roleLabel} + ', тайтлов в списке: ' + ${card.titles}"></span>
+            </a>
+            <form th:replace="~{users :: rights(${item})}"></form>
+        </li>
+    </ul>
+    <nav class="pages" aria-label="Страницы" th:if="${result.totalPages > 1}" th:with="current=${result.number + 1}">
+        <a class="button" rel="prev" th:if="${result.hasPrevious()}" th:href="@{/users(page=${current - 1})}">Назад</a>
+        <span th:text="|Страница ${current} из ${result.totalPages}|"></span>
+        <a class="button" rel="next" th:if="${result.hasNext()}" th:href="@{/users(page=${current + 1})}">Дальше</a>
+    </nav>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<!--/* Shown only to the main administrator, next to everyone else. */-->
+<th:block th:remove="all">
+<form th:fragment="rights(item)" class="rights" sec:authorize="hasAuthority('OWNER')" th:unless="${item.owner}" th:action="@{/admin/users/{id}/admin(id=${item.id})}" method="post">
+    <button name="value" th:value="${!item.admin}" th:text="${item.admin} ? 'Забрать админку' : 'Сделать админом'"></button>
+</form>
+<th:block th:fragment="result">
+    <p class="notice" role="status" th:if="${rightsMessage}" th:text="${rightsMessage}"></p>
+    <p class="notice bad" role="alert" th:if="${rightsError}" th:text="${rightsError}"></p>
+</th:block>
+</th:block>
+</body>
+</html>

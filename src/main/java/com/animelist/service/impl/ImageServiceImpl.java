@@ -12,6 +12,7 @@ import com.animelist.service.HeroService;
 import com.animelist.service.ImageService;
 import com.animelist.service.NewsService;
 import com.animelist.service.StudioService;
+import com.animelist.service.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.AllArgsConstructor;
@@ -26,6 +27,7 @@ public class ImageServiceImpl implements ImageService {
     private final HeroService heroService;
     private final StudioService studioService;
     private final NewsService newsService;
+    private final UserService userService;
 
     @Override
     @Transactional(readOnly = true)
@@ -86,6 +88,7 @@ public class ImageServiceImpl implements ImageService {
             case HEROES -> heroService.get(id);
             case STUDIOS -> studioService.get(id);
             case NEWS -> newsService.get(id);
+            case USERS -> userService.get(id);
         };
     }
 }

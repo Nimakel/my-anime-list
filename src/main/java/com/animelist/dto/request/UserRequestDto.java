@@ -27,6 +27,10 @@ public class UserRequestDto {
     /** BCrypt accepts at most 72 bytes, and a Cyrillic letter takes two. */
     @AssertTrue(message = "Пароль слишком длинный. Сократите его или используйте латиницу.")
     public boolean isPasswordEncodable() {
+        return isEncodable(password);
+    }
+
+    static boolean isEncodable(String password) {
         return password == null || password.getBytes(StandardCharsets.UTF_8).length <= 72;
     }
 }

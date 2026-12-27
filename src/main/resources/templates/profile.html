@@ -5,10 +5,24 @@
 <header th:replace="~{layout :: header}"></header>
 <main class="wide">
     <div class="heading">
-        <h1 th:text="${profile.login}"></h1>
+        <div class="who">
+            <span th:replace="~{layout :: avatar(${account}, false)}"></span>
+            <div>
+                <h1 th:text="${profile.login}"></h1>
+                <span class="muted" th:if="${account.admin}" th:text="${account.roleLabel}"></span>
+            </div>
+        </div>
+        <div class="buttons">
+        <a class="button" th:if="${editable}" th:href="@{/account}">Настройки</a>
+        <th:block th:unless="${owner}">
+            <form th:replace="~{users :: rights(${account})}"></form>
+            <form sec:authorize="hasAuthority('ADMIN')" th:if="${account.imageId}" th:action="@{/admin/users/{id}/photo/delete(id=${account.id})}" method="post"><button>Убрать фото</button></form>
+        </th:block>
         <a class="button" th:if="${editable}" th:href="@{/users/{login}(login=${profile.login},guest=true)}">Как видят другие</a>
         <a class="button" th:if="${owner and !editable}" th:href="@{/users/{login}(login=${profile.login})}">Вернуться к правке</a>
+        </div>
     </div>
+    <p th:replace="~{users :: result}"></p>
     <p class="notice" th:if="${owner and !editable}">Так ваш список видят другие: заметки показаны только те, которые вы открыли гостям.</p>
     <p class="muted"><span th:text="'Тайтлов: ' + ${profile.total}"></span>,
         <span th:text="'просмотрено серий: ' + ${profile.episodesWatched}"></span><th:block th:if="${profile.averageScore}">,
@@ -38,7 +52,10 @@
             </div>
         </div>
     </section>
-    <h2 th:text="${editable} ? 'Мой список' : 'Список'"></h2>
+    <div class="list-heading">
+        <h2 th:text="${editable} ? 'Мой список' : 'Список'"></h2>
+        <a th:if="${editable}" class="muted" th:href="@{/account/import}">Импортировать список</a>
+    </div>
     <nav class="tabs" aria-label="Статус">
         <a th:href="@{/users/{l}(l=${profile.login},sort=${filter.sort},q=${filter.q},guest=${owner and !editable})}" th:attr="aria-current=${filter.status == null ? 'page' : null}" th:text="'Все ' + ${profile.total}"></a>
         <a th:each="item : ${statuses}" th:href="@{/users/{l}(l=${profile.login},status=${item},sort=${filter.sort},q=${filter.q},guest=${owner and !editable})}"

@@ -22,6 +22,9 @@ public class Role {
     private RoleName roleName;
 
     public enum RoleName {
-        ADMIN, USER;
+        /** The main administrator, who also has the ADMIN role and gives it to others. */
+        OWNER,
+        ADMIN,
+        USER
     }
 }
