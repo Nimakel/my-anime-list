@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{layout :: head(${editable ? 'Мой список' : profile.login})}"></head>
+<head th:replace="~{layout :: head(${profile.login})}"></head>
 <body>
 <header th:replace="~{layout :: header}"></header>
 <main class="wide">
     <div class="heading">
-        <h1 th:text="${editable} ? 'Мой список' : ${profile.login}"></h1>
+        <h1 th:text="${profile.login}"></h1>
         <a class="button" th:if="${editable}" th:href="@{/users/{login}(login=${profile.login},guest=true)}">Посмотреть как гость</a>
         <a class="button" th:if="${owner and !editable}" th:href="@{/users/{login}(login=${profile.login})}">Вернуться к правке</a>
     </div>
@@ -14,6 +14,25 @@
         <span th:text="'просмотрено серий: ' + ${profile.episodesWatched}"></span><th:block th:if="${profile.averageScore}">,
         <span th:text="'средняя оценка: ' + ${#numbers.formatDecimal(profile.averageScore, 1, 'NONE', 1, 'COMMA')}"></span></th:block></p>
     <th:block th:if="${(problem != null or message != null) and !profile.contains(changedId)}"><p th:replace="~{entry :: result}"></p></th:block>
+    <section id="favorites" th:if="${editable or !favorites.isEmpty()}">
+        <h2>Избранное</h2>
+        <p class="muted" th:if="${favorites.isEmpty()}">Здесь появятся тайтлы и люди, на странице которых вы нажмёте «В избранное».</p>
+        <div class="favorites" th:unless="${favorites.isEmpty()}">
+            <div th:unless="${favorites.titles.isEmpty()}">
+                <h3>Тайтлы</h3>
+                <ul>
+                    <li th:each="item : ${favorites.titles}"><a th:href="@{/anime/{id}(id=${item.id})}" th:text="${item.title}"></a></li>
+                </ul>
+            </div>
+            <div th:unless="${favorites.people.isEmpty()}">
+                <h3>Люди</h3>
+                <ul>
+                    <li th:each="item : ${favorites.people}"><a th:href="@{/people/{id}(id=${item.id})}" th:text="${item.name}"></a></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+    <h2 th:text="${editable} ? 'Мой список' : 'Список'"></h2>
     <nav class="tabs" aria-label="Статус">
         <a th:href="@{/users/{l}(l=${profile.login},sort=${filter.sort},q=${filter.q},guest=${owner and !editable})}" th:attr="aria-current=${filter.status == null ? 'page' : null}" th:text="'Все ' + ${profile.total}"></a>
         <a th:each="item : ${statuses}" th:href="@{/users/{l}(l=${profile.login},status=${item},sort=${filter.sort},q=${filter.q},guest=${owner and !editable})}"

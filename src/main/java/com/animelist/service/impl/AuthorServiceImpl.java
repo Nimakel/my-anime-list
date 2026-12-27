@@ -6,6 +6,7 @@ import com.animelist.model.Author;
 import com.animelist.model.PartialDate;
 import com.animelist.repository.AuthorRepository;
 import com.animelist.repository.CommentRepository;
+import com.animelist.repository.FavoriteRepository;
 import com.animelist.service.AuthorService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,11 +22,14 @@ public class AuthorServiceImpl extends NamedEntityServiceImpl<Author, PersonForm
         implements AuthorService {
     private final AuthorRepository authorRepository;
     private final CommentRepository commentRepository;
+    private final FavoriteRepository favoriteRepository;
 
-    public AuthorServiceImpl(AuthorRepository repository, CommentRepository commentRepository) {
+    public AuthorServiceImpl(AuthorRepository repository, CommentRepository commentRepository,
+                             FavoriteRepository favoriteRepository) {
         super(repository, Author::new, PersonForm::new);
         this.authorRepository = repository;
         this.commentRepository = commentRepository;
+        this.favoriteRepository = favoriteRepository;
     }
 
     @Override
@@ -75,6 +79,7 @@ public class AuthorServiceImpl extends NamedEntityServiceImpl<Author, PersonForm
             main.setActiveTo(duplicate.getActiveTo());
         }
         commentRepository.movePersonComments(duplicate.getId(), main.getId());
+        favoriteRepository.copyPersonFavorites(duplicate.getId(), main.getId());
     }
 
     private <V> void fillGap(Author duplicate, Author main, Function<Author, V> getter,

@@ -8,6 +8,7 @@ import com.animelist.model.Studio;
 import com.animelist.repository.StudioRepository;
 import com.animelist.service.AnimeService;
 import com.animelist.service.CatalogueService;
+import com.animelist.service.FavoriteService;
 import com.animelist.service.PersonalListService;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
@@ -29,6 +30,7 @@ public class CatalogueController {
     private final CatalogueService catalogueService;
     private final AnimeService animeService;
     private final PersonalListService listService;
+    private final FavoriteService favoriteService;
     private final StudioRepository studioRepository;
 
     @GetMapping("/")
@@ -46,6 +48,8 @@ public class CatalogueController {
         model.addAttribute("rating", listService.getRatingSummary(id));
         model.addAttribute("score", listService.findScore(principal.getName(), id).orElse(null));
         model.addAttribute("entry", listService.findEntry(principal.getName(), id).orElse(null));
+        model.addAttribute("favorite",
+                favoriteService.isFavoriteTitle(principal.getName(), id));
         model.addAttribute("statuses", Order.ListStatus.values());
         model.addAttribute("maxNoteLength", PersonalListService.MAX_NOTE_LENGTH);
         model.addAttribute("anime", anime);

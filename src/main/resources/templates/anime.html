@@ -20,7 +20,10 @@
                 <th:block th:unless="${studios.isEmpty()}"><dt th:text="${studios.size() > 1} ? 'Студии' : 'Студия'"></dt>
                 <dd><th:block th:each="studio, i : ${studios}"><a th:href="@{/(studio=${studio.id})}" th:text="${studio.name}"></a><th:block th:unless="${i.last}">, </th:block></th:block></dd></th:block>
             </dl>
-            <p sec:authorize="hasAuthority('ADMIN')"><a class="button" th:href="@{/admin/anime/{id}(id=${anime.id})}">Изменить</a></p>
+            <div class="buttons">
+                <form th:replace="~{layout :: favorite('anime', ${anime.id})}"></form>
+                <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/anime/{id}(id=${anime.id})}">Изменить</a>
+            </div>
         </div>
     </div>
     <section id="my">

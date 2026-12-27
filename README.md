@@ -52,4 +52,4 @@
 Нужны Java 21 и PostgreSQL с базами `animelist` и `animelist_test`. Скопируйте `.env.example` в `.env`, впишите пароль от PostgreSQL и запустите `./mvnw spring-boot:run`.
 
 - `./mvnw verify` запускает тесты на базе `animelist_test`. GitHub Actions делает то же самое для каждого pull request.
-- Чтобы изменить таблицы, добавьте новый файл в `src/main/resources/db/migration` (`V8__...sql`). Уже применённые файлы не меняйте.
+- Чтобы изменить таблицы, добавьте новый файл в `src/main/resources/db/migration` (`V10__...sql`). Уже применённые файлы не меняйте.

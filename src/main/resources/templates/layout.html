@@ -13,10 +13,9 @@
     <nav sec:authorize="isAuthenticated()" aria-label="Сайт">
         <a th:href="@{/}">Каталог</a>
         <a th:href="@{/people}">Люди</a>
-        <a th:href="@{/users/{login}(login=${#authentication.name})}">Мой список</a>
         <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/studios}">Студии</a>
         <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/invitations}">Приглашения</a>
-        <span class="muted" sec:authentication="name"></span>
+        <a th:href="@{/users/{login}(login=${#authentication.name})}" title="Мой список и избранное" th:text="${#authentication.name}"></a>
         <form th:action="@{/logout}" method="post"><button class="link">Выйти</button></form>
     </nav>
 </header>
@@ -25,6 +24,9 @@
     (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>) и
     <a href="https://www.wikidata.org/">Wikidata</a> (CC0), с правками.
 </footer>
+<form th:fragment="favorite(path, id)" th:action="@{/{path}/{id}/favorite(path=${path},id=${id})}" method="post">
+    <button name="favorite" th:value="${!favorite}" th:text="${favorite} ? '★ Убрать из избранного' : '☆ В избранное'"></button>
+</form>
 <!--/* Stands in for a poster. Seasons of one series share a colour. */-->
 <div th:fragment="cover(anime)" class="cover" aria-hidden="true"
      th:classappend="${'c' + (anime.series != null ? anime.series.id * 5 + 3 : anime.id) % 8}">
