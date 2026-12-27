@@ -1,39 +1,68 @@
 package com.animelist.service.impl;
 
+import com.animelist.dto.request.PersonForm;
 import com.animelist.model.Author;
+import com.animelist.model.PartialDate;
 import com.animelist.repository.AuthorRepository;
+import com.animelist.repository.CommentRepository;
 import com.animelist.service.AuthorService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import lombok.AllArgsConstructor;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 
-@AllArgsConstructor
 @Service
 @Transactional
-public class AuthorServiceImpl implements AuthorService {
-    private final AuthorRepository authorRepository;
+public class AuthorServiceImpl extends NamedEntityServiceImpl<Author, PersonForm>
+        implements AuthorService {
+    private final CommentRepository commentRepository;
 
-    @Override
-    public Author add(Author author) {
-        return authorRepository.save(author);
+    public AuthorServiceImpl(AuthorRepository repository, CommentRepository commentRepository) {
+        super(repository, Author::new, PersonForm::new);
+        this.commentRepository = commentRepository;
     }
 
     @Override
-    public Author get(Long id) {
-        return authorRepository.findById(id).orElseThrow(() ->
-                new RuntimeException("Can't get Author from DB by ID: " + id));
+    protected void showDetails(Author person, PersonForm form) {
+        form.setDescription(person.getDescription());
+        form.setBirthDate(typed(person.getBirthDate()));
+        form.setDeathDate(typed(person.getDeathDate()));
+        form.setActiveFrom(person.getActiveFrom());
+        form.setActiveTo(person.getActiveTo());
     }
 
     @Override
-    public Author update(Long id, Author author) {
-        Author reference = authorRepository.findById(id).orElseThrow(() ->
-                new RuntimeException("Can't get Author from DB for update by ID: " + id));
-        reference.setName(author.getName());
-        return reference;
+    protected void saveDetails(PersonForm form, Author person) {
+        String description = form.getDescription();
+        person.setDescription(description == null || description.isBlank()
+                ? null : description.strip());
+        person.setBirthDate(form.parsedBirthDate());
+        person.setDeathDate(form.parsedDeathDate());
+        person.setActiveFrom(form.getActiveFrom());
+        person.setActiveTo(form.getActiveTo());
     }
 
     @Override
-    public void delete(Long id) {
-        authorRepository.deleteById(id);
+    protected void mergeDetails(Author duplicate, Author main) {
+        fillGap(duplicate, main, Author::getDescription, Author::setDescription);
+        fillGap(duplicate, main, Author::getBirthDate, Author::setBirthDate);
+        fillGap(duplicate, main, Author::getDeathDate, Author::setDeathDate);
+        // The years go together: mixed from two records they could end before they start.
+        if (main.getActiveFrom() == null && main.getActiveTo() == null) {
+            main.setActiveFrom(duplicate.getActiveFrom());
+            main.setActiveTo(duplicate.getActiveTo());
+        }
+        commentRepository.movePersonComments(duplicate.getId(), main.getId());
+    }
+
+    private <V> void fillGap(Author duplicate, Author main, Function<Author, V> getter,
+                             BiConsumer<Author, V> setter) {
+        if (getter.apply(main) == null) {
+            setter.accept(main, getter.apply(duplicate));
+        }
+    }
+
+    private String typed(PartialDate date) {
+        return date == null ? null : date.typed();
     }
 }

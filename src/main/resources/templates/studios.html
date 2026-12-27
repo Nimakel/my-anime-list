@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Студии')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wide">
+    <div class="heading">
+        <h1>Студии</h1>
+        <a class="button" th:href="@{/admin/studios/new}">Добавить студию</a>
+    </div>
+    <form class="search" method="get" th:action="@{/admin/studios}" role="search">
+        <input type="search" name="q" th:value="${q}" placeholder="Название в любом написании" aria-label="Название">
+        <button class="main">Найти</button>
+    </form>
+    <p class="muted" role="status" th:text="'Найдено: ' + ${studios.size()}"></p>
+    <ul class="names">
+        <li th:each="studio : ${studios}"><a th:href="@{/admin/studios/{id}(id=${studio.id})}" th:text="${studio.name}"></a></li>
+    </ul>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

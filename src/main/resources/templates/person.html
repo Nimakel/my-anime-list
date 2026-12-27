@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head(${person.name})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wide">
+    <div class="heading">
+        <h1 th:text="${person.name}"></h1>
+        <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/people/{id}(id=${person.id})}">Изменить</a>
+    </div>
+    <p class="muted" th:unless="${person.aliases.isEmpty()}" th:text="'Другие написания: ' + ${#strings.listJoin(person.aliases, ', ')}"></p>
+    <p class="description" th:if="${person.description}" th:text="${person.description}"></p>
+    <dl th:if="${person.birthDate != null or person.deathDate != null or person.activeFrom != null or person.activeTo != null}">
+        <th:block th:if="${person.birthDate}"><dt>Дата рождения</dt><dd th:text="${person.birthDate.label()}"></dd></th:block>
+        <th:block th:if="${person.deathDate}"><dt>Дата смерти</dt><dd th:text="${person.deathDate.label()}"></dd></th:block>
+        <th:block th:if="${person.activeFrom != null or person.activeTo != null}"><dt>Годы активности</dt>
+        <dd th:text="${(person.activeFrom != null ? 'с ' + person.activeFrom : '') + (person.activeTo != null ? ' по ' + person.activeTo : '')}"></dd></th:block>
+    </dl>
+    <h2>Работы</h2>
+    <p class="muted" th:if="${works.isEmpty()}">В каталоге пока нет работ этого человека.</p>
+    <ul class="cards">
+        <li th:each="work : ${works}">
+            <a th:replace="~{layout :: card(${work.anime}, null)}"></a>
+            <ul class="jobs"><li th:each="job : ${work.jobs}" th:text="${job.label}"></li></ul>
+        </li>
+    </ul>
+    <section id="news" th:if="${newsVisible or #authorization.expression('hasAuthority(''ADMIN'')')}">
+        <h2>Новости</h2>
+        <p class="muted">Новостей пока нет.</p>
+        <form sec:authorize="hasAuthority('ADMIN')" class="notice" th:action="@{/admin/settings/people-news}" method="post">
+            <p th:text="${newsVisible} ? 'Этот раздел видят все, на страницах всех людей.' : 'Этот раздел видят только администраторы.'"></p>
+            <input type="hidden" name="person" th:value="${person.id}">
+            <button name="visible" th:value="${!newsVisible}" th:text="${newsVisible} ? 'Скрыть у всех людей' : 'Показать у всех людей'"></button>
+        </form>
+    </section>
+    <section id="comments">
+        <h2>Комментарии</h2>
+        <form class="fields comment-form" th:action="@{/people/{id}/comments(id=${person.id})}" method="post">
+            <p class="bad" role="alert" th:if="${commentError}" th:text="${commentError}"></p>
+            <label for="text">Ваш комментарий</label>
+            <textarea id="text" name="text" rows="3" required th:maxlength="${maxCommentLength}" th:text="${commentText}"></textarea>
+            <label class="check"><input type="checkbox" name="spoiler" value="true"> <span>Есть спойлеры</span></label>
+            <button class="main">Отправить</button>
+        </form>
+        <p class="muted" th:if="${comments.isEmpty()}">Комментариев пока нет.</p>
+        <ul class="comments">
+            <li th:each="comment : ${comments}">
+                <p><b th:text="${comment.user.login}"></b> <span class="muted" th:text="${dates.format(comment.createdAt)}"></span>
+                    <span class="muted" th:if="${comment.hidden}">Скрыт, видят только администраторы</span></p>
+                <p class="text" th:unless="${comment.spoiler}" th:text="${comment.text}"></p>
+                <details th:if="${comment.spoiler}"><summary>Спойлер</summary><p class="text" th:text="${comment.text}"></p></details>
+                <div class="actions">
+                    <form th:if="${comment.user.login == #authentication.name}" th:action="@{/comments/{id}/delete(id=${comment.id})}" method="post"><button class="link">Удалить</button></form>
+                    <form sec:authorize="hasAuthority('ADMIN')" th:action="@{/admin/comments/{id}/hidden(id=${comment.id})}" method="post">
+                        <button class="link" name="hidden" th:value="${!comment.hidden}" th:text="${comment.hidden} ? 'Показать всем' : 'Скрыть'"></button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

@@ -37,17 +37,39 @@
         <datalist id="all-series"><option th:each="item : ${allSeries}" th:value="${item.name}"></option></datalist>
         <label for="seriesPosition">Номер в хронологии</label>
         <input id="seriesPosition" th:field="*{seriesPosition}" type="number" inputmode="numeric" min="1">
-        <label for="studios">Студии</label>
-        <textarea id="studios" th:field="*{studios}" rows="2" aria-describedby="names-hint"></textarea>
-        <p id="names-hint" class="muted">Каждую студию и каждого автора пишите с новой строки.</p>
+        <div class="picker" data-name="studios" th:data-url="@{/admin/studios}">
+            <label for="studios">Студии</label>
+            <ul class="chips">
+                <li th:each="item : ${form.studios}" th:if="${studios.containsKey(item)}">
+                    <span th:text="${studios.get(item)}"></span>
+                    <input type="hidden" name="studios" th:value="${item}">
+                    <button type="button" data-remove th:aria-label="'Убрать: ' + ${studios.get(item)}">×</button>
+                </li>
+            </ul>
+            <input id="studios" type="search" autocomplete="off" placeholder="Начните вводить">
+            <ul class="found"></ul>
+            <p class="muted" role="status"></p>
+        </div>
         <th:block th:each="job : ${jobs}">
-            <label th:for="${'authors-' + job}" th:text="${job.label}"></label>
-            <textarea th:id="${'authors-' + job}" th:name="${'authors[' + job + ']'}" th:text="${form.authors.get(job)}" rows="2"></textarea>
+            <div class="picker" th:data-name="${'authors[' + job + ']'}" th:data-url="@{/admin/people}">
+                <label th:for="${'authors-' + job}" th:text="${job.label}"></label>
+                <ul class="chips">
+                    <li th:each="item : ${form.authors.get(job)}" th:if="${people.containsKey(item)}">
+                        <span th:text="${people.get(item)}"></span>
+                        <input type="hidden" th:name="${'authors[' + job + ']'}" th:value="${item}">
+                        <button type="button" data-remove th:aria-label="'Убрать: ' + ${people.get(item)}">×</button>
+                    </li>
+                </ul>
+                <input th:id="${'authors-' + job}" type="search" autocomplete="off" placeholder="Начните вводить">
+                <ul class="found"></ul>
+                <p class="muted" role="status"></p>
+            </div>
         </th:block>
         <button class="main">Сохранить</button>
     </form>
     <p><a th:href="${id == null} ? @{/} : @{/anime/{id}(id=${id})}">Отменить</a></p>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
+<script th:src="@{/js/picker.js}"></script>
 </body>
 </html>

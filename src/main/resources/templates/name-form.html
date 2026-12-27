@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head(${id == null ? section.creating : section.editing})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <h1 th:text="${id == null ? section.creating : section.editing}"></h1>
+    <form th:action="${id == null} ? @{{path}/new(path=${section.path})} : @{{path}/{id}(path=${section.path},id=${id})}" th:object="${form}" method="post" class="fields">
+        <ul class="notice bad" role="alert" th:if="${#fields.hasAnyErrors()}">
+            <li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li>
+        </ul>
+        <div class="notice" role="alert" th:if="${similar}">
+            <p><b>Похожие записи уже есть.</b> Проверьте, не дубль ли это:</p>
+            <ul>
+                <li th:each="item : ${similar}"><a target="_blank" th:href="@{{path}/{id}(path=${section.path},id=${item.id})}" th:text="${item.name}"></a>
+                    <span class="muted" th:unless="${item.aliases.isEmpty()}" th:text="${#strings.listJoin(item.aliases, ', ')}"></span></li>
+            </ul>
+            <label class="check"><input type="checkbox" name="different" value="true" required> <span th:text="${section.different}"></span></label>
+        </div>
+        <label for="name" th:text="${section.nameLabel}"></label>
+        <input id="name" th:field="*{name}" required maxlength="255">
+        <label for="aliases">Другие написания</label>
+        <textarea id="aliases" th:field="*{aliases}" rows="4" aria-describedby="aliases-hint"></textarea>
+        <p id="aliases-hint" class="muted">Каждое с новой строки. По ним запись найдётся в поиске.</p>
+        <th:block th:if="${section.person}">
+            <label for="description">Описание</label>
+            <textarea id="description" th:field="*{description}" maxlength="5000" rows="5"></textarea>
+            <label for="birthDate">Дата рождения</label>
+            <input id="birthDate" th:field="*{birthDate}" autocomplete="off" aria-describedby="date-hint">
+            <p id="date-hint" class="muted">Например, 28.11.1984. Если известны только месяц и год или год: 11.1984 или 1984.</p>
+            <label for="deathDate">Дата смерти</label>
+            <input id="deathDate" th:field="*{deathDate}" autocomplete="off" aria-describedby="date-hint">
+            <label for="activeFrom">Начало активности, год</label>
+            <input id="activeFrom" th:field="*{activeFrom}" type="number" inputmode="numeric" min="1800" max="2100">
+            <label for="activeTo">Конец активности, год</label>
+            <input id="activeTo" th:field="*{activeTo}" type="number" inputmode="numeric" min="1800" max="2100" aria-describedby="active-hint">
+            <p id="active-hint" class="muted">Оставьте пустым, если человек ещё работает.</p>
+        </th:block>
+        <button class="main">Сохранить</button>
+    </form>
+    <section th:if="${id != null}">
+        <h2>Объединить с другой записью</h2>
+        <p>Если это дубль, выберите основную запись. К ней перейдут все работы и написания<th:block th:if="${section.person}">, комментарии и недостающие сведения</th:block>, а эта запись удалится. Отменить это нельзя.</p>
+        <form th:action="@{{path}/{id}/merge(path=${section.path},id=${id})}" method="post" class="fields">
+            <p class="bad" role="alert" th:if="${mergeError}" th:text="${mergeError}"></p>
+            <div class="picker" data-single data-name="into" th:data-url="@{{path}(path=${section.path})}">
+                <label for="into">Основная запись</label>
+                <ul class="chips"></ul>
+                <input id="into" type="search" autocomplete="off" placeholder="Начните вводить">
+                <ul class="found"></ul>
+                <p class="muted" role="status"></p>
+            </div>
+            <button>Объединить и удалить эту запись</button>
+        </form>
+    </section>
+    <section th:if="${id != null and !hasWorks}">
+        <h2>Удалить</h2>
+        <p>Эта запись не привязана ни к одному тайтлу.<th:block th:if="${section.person}"> Комментарии к ней тоже удалятся.</th:block></p>
+        <form th:action="@{{path}/{id}/delete(path=${section.path},id=${id})}" method="post"><button>Удалить запись</button></form>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script th:src="@{/js/picker.js}"></script>
+</body>
+</html>

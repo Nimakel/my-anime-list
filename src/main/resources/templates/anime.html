@@ -27,7 +27,7 @@
         <h2>Авторы</h2>
         <dl>
             <th:block th:each="job : ${authors}"><dt th:text="${job.key.label}"></dt>
-            <dd><th:block th:each="author, i : ${job.value}"><a th:href="@{/(author=${author.id})}" th:text="${author.name}"></a><th:block th:unless="${i.last}">, </th:block></th:block></dd></th:block>
+            <dd><th:block th:each="author, i : ${job.value}"><a th:href="@{/people/{id}(id=${author.id})}" th:text="${author.name}"></a><th:block th:unless="${i.last}">, </th:block></th:block></dd></th:block>
         </dl>
     </section>
     <section th:if="${seasons.size() > 1}">

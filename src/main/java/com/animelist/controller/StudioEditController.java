@@ -1,0 +1,29 @@
+package com.animelist.controller;
+
+import com.animelist.dto.request.NameForm;
+import com.animelist.model.Studio;
+import com.animelist.service.StudioService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+@RequestMapping("/admin/studios")
+public class StudioEditController extends NameEditController<Studio, NameForm> {
+    private final StudioService studioService;
+
+    public StudioEditController(StudioService studioService) {
+        super(studioService, new Section("/admin/studios", "/?studio=", "/admin/studios",
+                "Новая студия", "Изменить студию", "Название", "Это другая студия", false));
+        this.studioService = studioService;
+    }
+
+    @GetMapping
+    public String list(@RequestParam(required = false) String q, Model model) {
+        model.addAttribute("q", q);
+        model.addAttribute("studios", studioService.search(q));
+        return "studios";
+    }
+}

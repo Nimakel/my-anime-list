@@ -27,6 +27,10 @@ public class Comment {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "anime_id")
     private Anime anime;
+    /** The person the comment is about, when it isn't about a title. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "author_id")
+    private Author person;
     private String text;
     private boolean spoiler;
     private boolean hidden;

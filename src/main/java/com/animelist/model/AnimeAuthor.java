@@ -32,6 +32,7 @@ public class AnimeAuthor {
         ORIGINAL_CREATOR("Автор оригинала"),
         DIRECTOR("Режиссёр"),
         SCREENWRITER("Сценарий"),
+        STORYBOARD_ARTIST("Раскадровка"),
         CHARACTER_DESIGNER("Дизайн персонажей"),
         COMPOSER("Музыка");
 

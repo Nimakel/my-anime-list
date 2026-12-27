@@ -8,12 +8,14 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import lombok.Data;
 
 /**
- * The administrator's form. Studios and authors are typed as names, one per line.
+ * The administrator's form. Studios and authors are IDs of existing records.
  */
 @Data
 public class AnimeForm {
@@ -42,8 +44,8 @@ public class AnimeForm {
     private String series;
     @Min(value = 1, message = "Номер в серии: число от 1.")
     private Integer seriesPosition;
-    private String studios;
-    private Map<AnimeAuthor.Job, String> authors = new EnumMap<>(AnimeAuthor.Job.class);
+    private List<Long> studios = new ArrayList<>();
+    private Map<AnimeAuthor.Job, List<Long>> authors = new EnumMap<>(AnimeAuthor.Job.class);
 
     @AssertTrue(message = "Вышло серий не может быть больше, чем всего.")
     public boolean isEpisodeCountPossible() {
@@ -54,12 +56,5 @@ public class AnimeForm {
     @AssertTrue(message = "Чтобы тайтл попал в хронологию, укажите и серию, и номер в ней.")
     public boolean isSeriesComplete() {
         return (series == null || series.isBlank()) == (seriesPosition == null);
-    }
-
-    @AssertTrue(message = "Имя студии или автора: не больше 255 символов.")
-    public boolean isNamesShort() {
-        return (studios == null || studios.lines().allMatch(name -> name.length() <= 255))
-                && authors.values().stream().flatMap(String::lines)
-                .allMatch(name -> name.length() <= 255);
     }
 }
