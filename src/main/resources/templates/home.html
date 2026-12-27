@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Главная')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <h1>Каталог скоро появится</h1>
+    <p>Вы вошли как <b sec:authentication="name"></b>. Тайтлы, поиск и страницы сезонов добавятся на следующем этапе.</p>
+    <p sec:authorize="hasAuthority('ADMIN')"><a class="button main" th:href="@{/admin/invitations}">Пригласить людей</a></p>
+</main>
+</body>
+</html>

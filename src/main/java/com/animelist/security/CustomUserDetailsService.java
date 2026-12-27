@@ -22,7 +22,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         User user = userService.findByLogin(username).orElseThrow(() ->
                 new UsernameNotFoundException("Can't find user by login: " + username));
         org.springframework.security.core.userdetails.User.UserBuilder builder
-                = withUsername(username);
+                = withUsername(user.getLogin());
         builder.password(user.getPassword());
         builder.authorities(user.getRoles().stream()
                 .map(r -> r.getRoleName().name()).toArray(String[]::new));

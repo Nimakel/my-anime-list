@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Приглашение не действует')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+    <h1>Приглашение не действует</h1>
+    <p>Ссылка уже использована, отозвана или устарела. Попросите администратора прислать новую.</p>
+    <p><a th:href="@{/login}">Войти в существующий аккаунт</a></p>
+</main>
+</body>
+</html>

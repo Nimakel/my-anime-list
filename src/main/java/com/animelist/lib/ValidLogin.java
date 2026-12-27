@@ -13,7 +13,7 @@ import java.lang.annotation.Target;
 @Target({ElementType.FIELD, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidLogin {
-    String message() default "Invalid email";
+    String message() default "Логин: от 3 до 30 латинских букв, цифр и знаков . _ -";
 
     Class<?>[] groups() default {};
 

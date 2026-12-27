@@ -34,3 +34,15 @@ jobs:
           java-version: 21
           cache: maven
       - run: ./mvnw -B verify
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach
+      - name: Login page opens
+        run: curl --fail --silent --show-error --output /dev/null --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/login
+      - name: Administrator link is printed
+        run: docker compose logs site | grep '/register?code='
+      - if: failure()
+        run: docker compose logs
