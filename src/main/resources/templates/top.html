@@ -8,7 +8,7 @@
     <p class="muted">Место зависит от средней оценки и числа голосов. Чем меньше голосов, тем ближе рейтинг к средней оценке по всему сайту, поэтому одна десятка не выводит тайтл на первое место.</p>
     <p th:if="${top.isEmpty()}">Оценок пока нет. <a th:href="@{/}">Выберите тайтл в каталоге</a> и поставьте первую.</p>
     <ol class="entries top-list" th:unless="${top.isEmpty()}">
-        <li th:each="entry, place : ${top}">
+        <li th:each="entry, place : ${top}" th:id="'anime-' + ${entry.anime.id}">
             <span class="place" th:text="${place.count}"></span>
             <a th:href="@{/anime/{id}(id=${entry.anime.id})}" tabindex="-1" aria-hidden="true"><div th:replace="~{layout :: cover(${entry.anime})}"></div></a>
             <div>

@@ -91,6 +91,14 @@ public class PersonalListServiceImpl implements PersonalListService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Optional<Integer> findTopPlace(Long animeId) {
+        int index = getTop().stream().map(entry -> entry.anime().getId()).toList()
+                .indexOf(animeId);
+        return index < 0 ? Optional.empty() : Optional.of(index + 1);
+    }
+
+    @Override
     public void setStatus(String login, Long animeId, ListStatus status) {
         User user = lock(login);
         Anime anime = animeService.get(animeId);

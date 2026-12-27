@@ -32,6 +32,9 @@ public interface PersonalListService {
     /** The best rated titles, taking the number of votes into account. */
     List<TopEntry> getTop();
 
+    /** Starts with 1. Empty when the title is not in the top. */
+    Optional<Integer> findTopPlace(Long animeId);
+
     /** Adds the title to the list when it isn't there. Completed marks all episodes. */
     void setStatus(String login, Long animeId, Order.ListStatus status);
 

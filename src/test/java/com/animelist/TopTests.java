@@ -3,6 +3,7 @@ package com.animelist;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -51,9 +52,9 @@ class TopTests {
     @Test
     void manyGoodScoresBeatOnePerfectScore() throws Exception {
         rate("Одна десятка", 1, 10);
-        rate("Много девяток", 10, 9);
+        Long best = rate("Много девяток", 10, 9);
         rate("Слабый тайтл", 5, 3);
-        anime("Без оценок");
+        Long unrated = anime("Без оценок");
 
         List<TopEntry> top = listService.getTop();
         assertThat(top).extracting(entry -> entry.anime().getTitle())
@@ -65,6 +66,10 @@ class TopTests {
         mvc.perform(get("/top").with(user("fan").authorities(() -> "USER")))
                 .andExpect(content().string(containsString("Много девяток")))
                 .andExpect(content().string(containsString("голосов: 10")));
+        mvc.perform(get("/anime/" + best).with(user("fan").authorities(() -> "USER")))
+                .andExpect(content().string(containsString(">1 место</a>")));
+        mvc.perform(get("/anime/" + unrated).with(user("fan").authorities(() -> "USER")))
+                .andExpect(content().string(not(containsString(" место</a>"))));
     }
 
     @Test
@@ -77,12 +82,13 @@ class TopTests {
         assertThat(listService.getTop()).hasSize(PersonalListService.TOP_SIZE);
     }
 
-    private void rate(String title, int voters, int score) {
+    private Long rate(String title, int voters, int score) {
         Long id = anime(title);
         for (int i = 0; i < voters; i++) {
             listService.rate("voter" + i, id, score);
         }
         entityManager.flush();
+        return id;
     }
 
     private Long anime(String title) {
