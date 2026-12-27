@@ -13,6 +13,7 @@
     <nav sec:authorize="isAuthenticated()" aria-label="Сайт">
         <a th:href="@{/}">Каталог</a>
         <a th:href="@{/people}">Люди</a>
+        <a th:href="@{/users/{login}(login=${#authentication.name})}">Мой список</a>
         <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/studios}">Студии</a>
         <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/invitations}">Приглашения</a>
         <span class="muted" sec:authentication="name"></span>

@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.UpdateTimestamp;
 import java.time.Instant;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 /**
@@ -40,7 +41,15 @@ public class Order {
     @UpdateTimestamp
     private Instant changesDate;
 
+    @Getter
+    @RequiredArgsConstructor
     public enum ListStatus {
-        WATCHING, PLANNED, ON_HOLD, COMPLETED, DROPPED
+        WATCHING("Смотрю сейчас"),
+        PLANNED("Запланировано"),
+        ON_HOLD("Отложено"),
+        COMPLETED("Просмотрено"),
+        DROPPED("Брошено");
+
+        private final String label;
     }
 }

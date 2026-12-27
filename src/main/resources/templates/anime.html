@@ -23,6 +23,25 @@
             <p sec:authorize="hasAuthority('ADMIN')"><a class="button" th:href="@{/admin/anime/{id}(id=${anime.id})}">Изменить</a></p>
         </div>
     </div>
+    <section id="my">
+        <h2>Оценка и мой список</h2>
+        <th:block th:if="${problem != null or message != null}"><p th:replace="~{entry :: result}"></p></th:block>
+        <p th:if="${rating.votes > 0}">Средняя оценка <b th:text="${#numbers.formatDecimal(rating.average, 1, 'NONE', 1, 'COMMA')}"></b>
+            <span class="muted" th:text="'голосов: ' + ${rating.votes}"></span></p>
+        <p class="muted" th:unless="${rating.votes > 0}">Оценок пока нет.</p>
+        <form th:if="${anime.out}" class="scores" th:action="@{/anime/{id}/rating(id=${anime.id})}" method="post" role="group" aria-label="Ваша оценка">
+            <button th:each="i : ${#numbers.sequence(1, 10)}" name="score" th:value="${i}" th:text="${i}" th:aria-pressed="${i == score}"></button>
+            <button th:if="${score}" class="link" name="score" value="">Снять оценку</button>
+        </form>
+        <p class="muted" th:unless="${anime.out}">Оценить можно после выхода первой серии.</p>
+        <div class="entry">
+            <form th:replace="~{entry :: status(${anime}, ${entry?.status}, null)}"></form>
+            <th:block th:if="${entry}">
+                <th:block th:replace="~{entry :: episodes(${entry}, null)}"></th:block>
+                <div th:replace="~{entry :: note(${entry}, null)}"></div>
+            </th:block>
+        </div>
+    </section>
     <section th:unless="${authors.isEmpty()}">
         <h2>Авторы</h2>
         <dl>
@@ -38,5 +57,6 @@
     </section>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
+<script th:src="@{/js/personal-list.js}"></script>
 </body>
 </html>

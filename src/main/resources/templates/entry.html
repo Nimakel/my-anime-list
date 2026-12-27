@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Forms with data-auto are sent by personal-list.js as soon as the value changes. */-->
+<form th:fragment="status(anime, current, back)" th:action="@{/anime/{id}/list/status(id=${anime.id})}" method="post" class="inline" th:attr="data-auto=${current != null ? 'true' : null}">
+    <input type="hidden" name="back" th:if="${back}" th:value="${back}">
+    <select name="status" th:aria-label="'Статус: ' + ${anime.title}">
+        <option th:each="item : ${statuses}" th:if="${item.name() != 'COMPLETED' or anime.finished}" th:value="${item}" th:text="${item.label}"
+                th:selected="${current != null ? item == current : item.name() == 'PLANNED'}"></option>
+    </select>
+    <button th:if="${current == null}" class="main">Добавить в список</button>
+    <noscript th:if="${current != null}"><button>Сохранить</button></noscript>
+</form>
+<th:block th:fragment="episodes(entry, back)">
+    <div class="inline episodes" th:with="most=${entry.anime.watchableEpisodes}">
+        <form class="inline" data-auto th:action="@{/anime/{id}/list/episodes(id=${entry.anime.id})}" method="post">
+            <input type="hidden" name="back" th:if="${back}" th:value="${back}">
+            <input type="number" inputmode="numeric" name="episodes" min="0" th:max="${most}" required th:value="${entry.episodesWatched}" th:aria-label="'Просмотрено серий: ' + ${entry.anime.title}">
+            <span th:if="${entry.anime.releasedEpisodes > 0}" th:text="'из ' + ${entry.anime.releasedEpisodes}"></span>
+            <noscript><button>Сохранить</button></noscript>
+        </form>
+        <form th:if="${entry.episodesWatched < most}" th:action="@{/anime/{id}/list/episodes(id=${entry.anime.id})}" method="post">
+            <input type="hidden" name="back" th:if="${back}" th:value="${back}">
+            <button name="episodes" th:value="${entry.episodesWatched + 1}" th:aria-label="'Следующая серия просмотрена: ' + ${entry.anime.title}">+1</button>
+        </form>
+    </div>
+</th:block>
+<form th:fragment="score(anime, current, back)" class="inline" data-auto th:action="@{/anime/{id}/rating(id=${anime.id})}" method="post">
+    <input type="hidden" name="back" th:value="${back}">
+    <select name="score" th:aria-label="'Оценка: ' + ${anime.title}">
+        <option value="">Без оценки</option>
+        <option th:each="i : ${#numbers.sequence(10, 1, -1)}" th:value="${i}" th:text="${i}" th:selected="${i == current}"></option>
+    </select>
+    <noscript><button>Сохранить</button></noscript>
+</form>
+<div th:fragment="note(entry, back)" class="note">
+    <p class="text" th:if="${entry.note}"><span th:text="${entry.note}"></span>
+        <span class="muted" th:text="${entry.notePublic} ? '(видна гостям)' : '(видна только вам)'"></span></p>
+    <details>
+        <summary th:text="${entry.note != null} ? 'Изменить заметку' : 'Добавить заметку'"></summary>
+        <form th:action="@{/anime/{id}/list/note(id=${entry.anime.id})}" method="post" class="fields">
+            <input type="hidden" name="back" th:if="${back}" th:value="${back}">
+            <textarea name="note" rows="3" th:maxlength="${maxNoteLength}" th:text="${entry.note}" th:aria-label="'Заметка: ' + ${entry.anime.title}"></textarea>
+            <label class="check"><input type="checkbox" name="visible" value="true" th:checked="${entry.notePublic}"> <span>Видна гостям</span></label>
+            <button>Сохранить заметку</button>
+        </form>
+    </details>
+    <details>
+        <summary>Убрать из списка</summary>
+        <form th:action="@{/anime/{id}/list/remove(id=${entry.anime.id})}" method="post">
+            <input type="hidden" name="back" th:if="${back}" th:value="${back}">
+            <p>Статус, серии и заметка удалятся. Оценка останется.</p>
+            <button>Убрать</button>
+        </form>
+    </details>
+</div>
+<p th:fragment="result" class="notice" role="status" th:classappend="${problem} ? 'bad'" th:text="${problem ?: message}"></p>
+</body>
+</html>
