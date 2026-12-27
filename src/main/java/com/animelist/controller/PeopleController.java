@@ -20,6 +20,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -32,9 +33,15 @@ public class PeopleController {
     private final SiteSettingsRepository settingsRepository;
 
     @GetMapping
-    public String list(@RequestParam(required = false) String q, Model model) {
+    public String list(@RequestParam(required = false) String q,
+                       @RequestParam(required = false) AnimeAuthor.Job job, Model model) {
+        Map<Long, AnimeAuthor.Job> mainJobs = authorService.getMainJobs();
         model.addAttribute("q", q);
-        model.addAttribute("people", authorService.search(q));
+        model.addAttribute("job", job);
+        model.addAttribute("jobs", AnimeAuthor.Job.values());
+        model.addAttribute("mainJobs", mainJobs);
+        model.addAttribute("people", authorService.search(q).stream()
+                .filter(person -> job == null || mainJobs.get(person.getId()) == job).toList());
         return "people";
     }
 
@@ -49,6 +56,7 @@ public class PeopleController {
         model.addAttribute("dates", DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm")
                 .withZone(ZoneId.systemDefault()));
         model.addAttribute("person", authorService.get(id));
+        model.addAttribute("mainJob", authorService.getMainJobs().get(id));
         model.addAttribute("works", animeService.findAllByAuthorId(id).stream()
                 .sorted(Comparator.comparing(Anime::getReleaseYear,
                                 Comparator.nullsLast(Comparator.reverseOrder()))

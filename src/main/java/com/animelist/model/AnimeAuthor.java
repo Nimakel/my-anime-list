@@ -29,13 +29,15 @@ public class AnimeAuthor {
     @Getter
     @RequiredArgsConstructor
     public enum Job {
-        ORIGINAL_CREATOR("Автор оригинала"),
-        DIRECTOR("Режиссёр"),
-        SCREENWRITER("Сценарий"),
-        STORYBOARD_ARTIST("Раскадровка"),
-        CHARACTER_DESIGNER("Дизайн персонажей"),
-        COMPOSER("Музыка");
+        ORIGINAL_CREATOR("Автор оригинала", "Автор оригинала"),
+        DIRECTOR("Режиссёр", "Режиссёр"),
+        SCREENWRITER("Сценарий", "Сценарист"),
+        STORYBOARD_ARTIST("Раскадровка", "Раскадровщик"),
+        CHARACTER_DESIGNER("Дизайн персонажей", "Дизайнер персонажей"),
+        COMPOSER("Музыка", "Композитор");
 
         private final String label;
+        /** What a person with this job is called. */
+        private final String profession;
     }
 }

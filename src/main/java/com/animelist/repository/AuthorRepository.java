@@ -1,12 +1,24 @@
 package com.animelist.repository;
 
+import com.animelist.model.AnimeAuthor;
 import com.animelist.model.Author;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import java.util.List;
 
 @Repository
 public interface AuthorRepository extends NamedEntityRepository<Author> {
+    record JobCount(Long authorId, AnimeAuthor.Job job, long works) {
+    }
+
+    @Query("SELECT new com.animelist.repository.AuthorRepository$JobCount("
+            + "aa.author.id, aa.job, COUNT(a)) "
+            + "FROM Anime a JOIN a.authors aa GROUP BY aa.author.id, aa.job")
+    List<JobCount> countJobs();
+
+    List<Author> findAllByMainJobIsNotNull();
+
     @Override
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(nativeQuery = true, value = """

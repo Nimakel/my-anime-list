@@ -1,6 +1,7 @@
 package com.animelist.service.impl;
 
 import com.animelist.dto.request.PersonForm;
+import com.animelist.model.AnimeAuthor;
 import com.animelist.model.Author;
 import com.animelist.model.PartialDate;
 import com.animelist.repository.AuthorRepository;
@@ -8,6 +9,9 @@ import com.animelist.repository.CommentRepository;
 import com.animelist.service.AuthorService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
@@ -15,16 +19,32 @@ import java.util.function.Function;
 @Transactional
 public class AuthorServiceImpl extends NamedEntityServiceImpl<Author, PersonForm>
         implements AuthorService {
+    private final AuthorRepository authorRepository;
     private final CommentRepository commentRepository;
 
     public AuthorServiceImpl(AuthorRepository repository, CommentRepository commentRepository) {
         super(repository, Author::new, PersonForm::new);
+        this.authorRepository = repository;
         this.commentRepository = commentRepository;
+    }
+
+    @Override
+    public Map<Long, AnimeAuthor.Job> getMainJobs() {
+        Map<Long, AnimeAuthor.Job> result = new HashMap<>();
+        // Ascending, so the most frequent job is put last. A tie goes to the job listed first.
+        authorRepository.countJobs().stream()
+                .sorted(Comparator.comparingLong(AuthorRepository.JobCount::works)
+                        .thenComparing(AuthorRepository.JobCount::job, Comparator.reverseOrder()))
+                .forEach(count -> result.put(count.authorId(), count.job()));
+        authorRepository.findAllByMainJobIsNotNull()
+                .forEach(person -> result.put(person.getId(), person.getMainJob()));
+        return result;
     }
 
     @Override
     protected void showDetails(Author person, PersonForm form) {
         form.setDescription(person.getDescription());
+        form.setMainJob(person.getMainJob());
         form.setBirthDate(typed(person.getBirthDate()));
         form.setDeathDate(typed(person.getDeathDate()));
         form.setActiveFrom(person.getActiveFrom());
@@ -36,6 +56,7 @@ public class AuthorServiceImpl extends NamedEntityServiceImpl<Author, PersonForm
         String description = form.getDescription();
         person.setDescription(description == null || description.isBlank()
                 ? null : description.strip());
+        person.setMainJob(form.getMainJob());
         person.setBirthDate(form.parsedBirthDate());
         person.setDeathDate(form.parsedDeathDate());
         person.setActiveFrom(form.getActiveFrom());
@@ -45,6 +66,7 @@ public class AuthorServiceImpl extends NamedEntityServiceImpl<Author, PersonForm
     @Override
     protected void mergeDetails(Author duplicate, Author main) {
         fillGap(duplicate, main, Author::getDescription, Author::setDescription);
+        fillGap(duplicate, main, Author::getMainJob, Author::setMainJob);
         fillGap(duplicate, main, Author::getBirthDate, Author::setBirthDate);
         fillGap(duplicate, main, Author::getDeathDate, Author::setDeathDate);
         // The years go together: mixed from two records they could end before they start.
