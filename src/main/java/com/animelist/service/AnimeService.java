@@ -1,7 +1,13 @@
 package com.animelist.service;
 
 import com.animelist.model.Anime;
+import com.animelist.model.AnimeAuthor;
+import com.animelist.model.AnimeHero;
+import com.animelist.model.Author;
+import com.animelist.model.Hero;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface AnimeService {
@@ -29,4 +35,16 @@ public interface AnimeService {
     List<Anime> findAllWithHeroes();
 
     List<Anime> findAllBySeriesId(Long id);
+
+    /** Best matches first. Understands other spellings, for example "РеЗеро" for "Re:Zero". */
+    List<Anime> search(String query);
+
+    /** Titles by ID, for showing their names. */
+    Map<Long, String> getNames(Collection<Long> ids);
+
+    /** Links the person to these titles and only to them. */
+    void setWorks(Author person, Map<AnimeAuthor.Job, List<Long>> works);
+
+    /** Links the hero to these titles and only to them, in one role per title. */
+    void setWorks(Hero hero, Map<AnimeHero.HeroRole, List<Long>> works);
 }

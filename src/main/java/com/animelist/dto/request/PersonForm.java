@@ -7,6 +7,9 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import java.time.DateTimeException;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -25,6 +28,8 @@ public class PersonForm extends NameForm {
     @Min(value = 1800, message = "Годы активности: от 1800 до 2100.")
     @Max(value = 2100, message = "Годы активности: от 1800 до 2100.")
     private Integer activeTo;
+    /** IDs of titles. */
+    private Map<AnimeAuthor.Job, List<Long>> works = new EnumMap<>(AnimeAuthor.Job.class);
 
     public PartialDate parsedBirthDate() {
         return parse(birthDate);

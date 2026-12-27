@@ -1,6 +1,6 @@
-// Picks existing people, heroes or studios by name. New ones are created on their own page.
+// Picks existing people, heroes, studios or titles by name. New ones are created on their own page.
 document.querySelectorAll('.picker').forEach(picker => {
-    const {name, url, single} = picker.dataset;
+    const {name, url, single, keep, exclusive} = picker.dataset;
     const input = picker.querySelector('input[type=search]');
     const chips = picker.querySelector('.chips');
     const found = picker.querySelector('.found');
@@ -31,12 +31,14 @@ document.querySelectorAll('.picker').forEach(picker => {
         status.textContent = '';
     };
 
-    const choose = option => {
-        if (single !== undefined) {
-            chips.replaceChildren();
-        }
+    const add = option => {
         const chosen = [...chips.querySelectorAll('input')].some(i => i.value === String(option.id));
         if (!chosen) {
+            if (exclusive !== undefined) {
+                // The new role replaces the one from another list.
+                document.querySelectorAll('.picker[data-exclusive] .chips input').forEach(i =>
+                    i.value === String(option.id) && i.closest('li').remove());
+            }
             const label = document.createElement('span');
             label.textContent = option.name;
             const id = Object.assign(document.createElement('input'),
@@ -46,7 +48,20 @@ document.querySelectorAll('.picker').forEach(picker => {
             remove.setAttribute('aria-label', `Убрать: ${option.name}`);
             row(chips, label, id, remove);
         }
-        clear();
+    };
+
+    // An option with items is a whole series.
+    const choose = option => {
+        if (single !== undefined) {
+            chips.replaceChildren();
+        }
+        (option.items ?? [option]).forEach(add);
+        if (keep === undefined) {
+            clear();
+        } else {
+            // Several titles are often chosen from one search.
+            input.setCustomValidity('');
+        }
         status.textContent = `Выбрано: ${option.name}`;
         input.focus();
     };
