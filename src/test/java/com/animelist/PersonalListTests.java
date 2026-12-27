@@ -20,11 +20,16 @@ import com.animelist.dto.response.ListEntry;
 import com.animelist.dto.response.Profile;
 import com.animelist.exception.ListRuleException;
 import com.animelist.model.Anime;
+import com.animelist.model.AnimeAuthor.Job;
+import com.animelist.model.Author;
 import com.animelist.model.Order.ListStatus;
 import com.animelist.model.User;
+import com.animelist.service.AuthorService;
 import com.animelist.service.CatalogueService;
+import com.animelist.service.FavoriteService;
 import com.animelist.service.PersonalListService;
 import jakarta.persistence.EntityManager;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +54,10 @@ class PersonalListTests {
     private PersonalListService listService;
     @Autowired
     private CatalogueService catalogueService;
+    @Autowired
+    private FavoriteService favoriteService;
+    @Autowired
+    private AuthorService authorService;
 
     @BeforeEach
     void createUsers() {
@@ -198,6 +207,40 @@ class PersonalListTests {
         mvc.perform(post(title + "/list/remove").with(csrf()).with(OWNER));
         assertThat(listService.findEntry("owner", id)).isEmpty();
         assertThat(listService.findScore("owner", id)).contains(7);
+    }
+
+    @Test
+    void favoritesAreShownInProfile() throws Exception {
+        Author author = person("Автор Оригинала", Job.ORIGINAL_CREATOR);
+        Author voice = person("Известный Сэйю", Job.VOICE_ACTOR);
+        Long title = anime("Любимый тайтл", Anime.ReleaseStatus.FINISHED, 1, 1);
+        for (String url : List.of("/people/" + author.getId(), "/people/" + voice.getId(),
+                "/anime/" + title, "/anime/" + title)) {
+            mvc.perform(post(url + "/favorite").with(csrf()).with(OWNER).param("favorite", "true"))
+                    .andExpect(redirectedUrl(url));
+        }
+        flushAndClear();
+
+        assertThat(favoriteService.getFavorites("owner")).satisfies(favorites -> {
+            assertThat(favorites.titles()).extracting(Anime::getId).containsExactly(title);
+            assertThat(favorites.people()).extracting(Author::getId)
+                    .containsExactly(voice.getId(), author.getId());
+        });
+        assertThat(favoriteService.getFavorites("friend").isEmpty()).isTrue();
+        mvc.perform(get("/users/owner").with(FRIEND))
+                .andExpect(content().string(containsString("Любимый тайтл")))
+                .andExpect(content().string(containsString("Автор Оригинала")));
+
+        mvc.perform(post("/anime/" + title + "/favorite").with(csrf()).with(OWNER)
+                .param("favorite", "false"));
+        assertThat(favoriteService.isFavoriteTitle("owner", title)).isFalse();
+    }
+
+    private Author person(String name, Job mainJob) {
+        Author person = new Author();
+        person.setName(name);
+        person.setMainJob(mainJob);
+        return authorService.add(person);
     }
 
     private ListEntry entry(Long animeId) {

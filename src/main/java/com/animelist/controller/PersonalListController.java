@@ -1,8 +1,10 @@
 package com.animelist.controller;
 
 import com.animelist.dto.request.ListFilter;
+import com.animelist.dto.response.Profile;
 import com.animelist.exception.ListRuleException;
 import com.animelist.model.Order;
+import com.animelist.service.FavoriteService;
 import com.animelist.service.PersonalListService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 @Controller
 public class PersonalListController {
     private final PersonalListService listService;
+    private final FavoriteService favoriteService;
 
     /** The owner can open the page with ?guest=true to see what others see. */
     @GetMapping("/users/{login}")
@@ -27,8 +30,9 @@ public class PersonalListController {
                           @RequestParam(defaultValue = "false") boolean guest,
                           Principal principal, Model model) {
         boolean owner = login.equalsIgnoreCase(principal.getName());
-        model.addAttribute("profile",
-                listService.getProfile(login, filter, owner && !guest));
+        Profile profile = listService.getProfile(login, filter, owner && !guest);
+        model.addAttribute("profile", profile);
+        model.addAttribute("favorites", favoriteService.getFavorites(profile.login()));
         model.addAttribute("owner", owner);
         model.addAttribute("editable", owner && !guest);
         model.addAttribute("statuses", Order.ListStatus.values());

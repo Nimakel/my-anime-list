@@ -34,7 +34,8 @@ public class AnimeAuthor {
         SCREENWRITER("Сценарий", "Сценарист"),
         STORYBOARD_ARTIST("Раскадровка", "Раскадровщик"),
         CHARACTER_DESIGNER("Дизайн персонажей", "Дизайнер персонажей"),
-        COMPOSER("Музыка", "Композитор");
+        COMPOSER("Музыка", "Композитор"),
+        VOICE_ACTOR("Озвучка", "Сэйю");
 
         private final String label;
         /** What a person with this job is called. */

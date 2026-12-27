@@ -22,6 +22,7 @@ import com.animelist.service.AnimeService;
 import com.animelist.service.AuthorService;
 import com.animelist.service.CatalogueService;
 import com.animelist.service.CommentService;
+import com.animelist.service.FavoriteService;
 import com.animelist.service.StudioService;
 import jakarta.persistence.EntityManager;
 import java.util.List;
@@ -55,6 +56,8 @@ class PeopleTests {
     private AnimeService animeService;
     @Autowired
     private CommentService commentService;
+    @Autowired
+    private FavoriteService favoriteService;
 
     @Test
     void onePersonIsFoundByAnySpelling() {
@@ -253,6 +256,8 @@ class PeopleTests {
         duplicate.setBirthDate(new PartialDate(1990, 1, 1));
         duplicate.setDescription("Описание дубля");
         commentService.addToPerson(duplicate.getId(), "friend", "Комментарий", false);
+        favoriteService.setFavoritePerson("friend", main.getId(), true);
+        favoriteService.setFavoritePerson("friend", duplicate.getId(), true);
 
         authorService.merge(duplicate.getId(), main.getId());
         flushAndClear();
@@ -261,6 +266,7 @@ class PeopleTests {
         assertThat(merged.getBirthDate()).isEqualTo(new PartialDate(1984, null, null));
         assertThat(merged.getDescription()).isEqualTo("Описание дубля");
         assertThat(commentService.findAllByPersonId(main.getId(), false)).hasSize(1);
+        assertThat(favoriteService.getFavorites("friend").people()).containsExactly(merged);
     }
 
     @Test

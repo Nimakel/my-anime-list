@@ -6,7 +6,10 @@
 <main class="wide">
     <div class="heading">
         <h1 th:text="${person.name}"></h1>
-        <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/people/{id}(id=${person.id})}">Изменить</a>
+        <div class="buttons">
+            <form th:replace="~{layout :: favorite('people', ${person.id})}"></form>
+            <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/people/{id}(id=${person.id})}">Изменить</a>
+        </div>
     </div>
     <p class="muted" th:unless="${person.aliases.isEmpty()}" th:text="'Другие написания: ' + ${#strings.listJoin(person.aliases, ', ')}"></p>
     <p class="description" th:if="${person.description}" th:text="${person.description}"></p>

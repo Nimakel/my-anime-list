@@ -8,6 +8,7 @@ import com.animelist.repository.SiteSettingsRepository;
 import com.animelist.service.AnimeService;
 import com.animelist.service.AuthorService;
 import com.animelist.service.CommentService;
+import com.animelist.service.FavoriteService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -30,6 +31,7 @@ public class PeopleController {
     private final AuthorService authorService;
     private final AnimeService animeService;
     private final CommentService commentService;
+    private final FavoriteService favoriteService;
     private final SiteSettingsRepository settingsRepository;
 
     @GetMapping
@@ -51,6 +53,7 @@ public class PeopleController {
                 .anyMatch(a -> Role.RoleName.ADMIN.name().equals(a.getAuthority()));
         model.addAttribute("newsVisible",
                 settingsRepository.findById(SiteSettings.ID).orElseThrow().isPeopleNewsVisible());
+        model.addAttribute("favorite", favoriteService.isFavoritePerson(user.getName(), id));
         model.addAttribute("comments", commentService.findAllByPersonId(id, admin));
         model.addAttribute("maxCommentLength", CommentService.MAX_LENGTH);
         model.addAttribute("dates", DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm")
