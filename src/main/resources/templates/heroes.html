@@ -1,22 +1,26 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{layout :: head('Герои')}"></head>
+<head th:replace="~{layout :: head('Персонажи')}"></head>
 <body>
 <header th:replace="~{layout :: header}"></header>
 <main class="wide">
     <div class="heading">
-        <h1>Герои</h1>
-        <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/heroes/new}">Добавить героя</a>
+        <h1>Персонажи</h1>
+        <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/heroes/new}">Добавить персонажа</a>
     </div>
     <form class="search" method="get" th:action="@{/heroes}" role="search">
         <input type="search" name="q" th:value="${q}" placeholder="Имя в любом написании" aria-label="Имя">
+        <select name="anime" aria-label="Тайтл">
+            <option value="">Все тайтлы</option>
+            <option th:each="item : ${allTitles}" th:value="${item.id}" th:text="${item.title}" th:selected="${item.id == anime}"></option>
+        </select>
         <button class="main">Найти</button>
     </form>
     <p class="muted" role="status" th:text="'Найдено: ' + ${heroes.size()}"></p>
-    <p th:if="${heroes.isEmpty() and q != null and !q.isBlank()}">Никого не нашлось. <a th:href="@{/heroes}">Показать всех</a></p>
-    <p th:if="${heroes.isEmpty() and (q == null or q.isBlank())}">Героев пока нет.</p>
+    <p th:if="${heroes.isEmpty() and (anime != null or (q != null and !q.isBlank()))}">Никого не нашлось. <a th:href="@{/heroes}">Показать всех</a></p>
+    <p th:if="${heroes.isEmpty() and anime == null and (q == null or q.isBlank())}">Персонажей пока нет.</p>
     <ul class="cards heroes">
-        <li th:each="hero : ${heroes}"><a th:replace="~{layout :: hero(${hero}, ${titles.get(hero.id)})}"></a></li>
+        <li th:each="hero : ${heroes}"><a th:replace="~{layout :: hero(${hero}, ${notes.get(hero.id)})}"></a></li>
     </ul>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>

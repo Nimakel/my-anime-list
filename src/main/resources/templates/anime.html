@@ -56,7 +56,7 @@
         </dl>
     </section>
     <section id="heroes" th:unless="${heroes.isEmpty()}">
-        <h2>Герои</h2>
+        <h2>Персонажи</h2>
         <th:block th:each="role : ${heroes}">
             <h3 th:text="${role.value.size() > 1 ? role.key.plural : role.key.label}"></h3>
             <ul class="cards heroes">

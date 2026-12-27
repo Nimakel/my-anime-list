@@ -16,7 +16,7 @@
     <th:block th:if="${(problem != null or message != null) and !profile.contains(changedId)}"><p th:replace="~{entry :: result}"></p></th:block>
     <section id="favorites" th:if="${editable or !favorites.isEmpty()}">
         <h2>Избранное</h2>
-        <p class="muted" th:if="${favorites.isEmpty()}">Здесь появятся тайтлы, люди и герои, на странице которых вы нажмёте «В избранное».</p>
+        <p class="muted" th:if="${favorites.isEmpty()}">Здесь появятся тайтлы, люди и персонажи, на странице которых вы нажмёте «В избранное».</p>
         <div class="favorites" th:unless="${favorites.isEmpty()}">
             <div th:unless="${favorites.titles.isEmpty()}">
                 <h3>Тайтлы</h3>
@@ -31,7 +31,7 @@
                 </ul>
             </div>
             <div th:unless="${favorites.heroes.isEmpty()}">
-                <h3>Герои</h3>
+                <h3>Персонажи</h3>
                 <ul>
                     <li th:each="item : ${favorites.heroes}"><a th:href="@{/heroes/{id}(id=${item.id})}" th:text="${item.name}"></a></li>
                 </ul>

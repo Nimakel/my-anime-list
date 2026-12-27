@@ -84,6 +84,11 @@ public class AnimeServiceImpl implements AnimeService {
     }
 
     @Override
+    public List<Anime> findAllWithHeroes() {
+        return animeRepository.findAllByHeroesIsNotEmptyOrderByTitleAscIdAsc();
+    }
+
+    @Override
     public List<Anime> findAllBySeriesId(Long id) {
         return animeRepository.findAllBySeriesIdOrderBySeriesPosition(id);
     }
