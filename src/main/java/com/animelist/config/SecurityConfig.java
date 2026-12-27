@@ -3,6 +3,8 @@ package com.animelist.config;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 import com.animelist.model.Role;
+import com.animelist.security.LoginAttempts;
+import com.animelist.security.LoginLimitFilter;
 import com.animelist.security.ViewMode;
 import com.animelist.security.ViewModeFilter;
 import jakarta.servlet.DispatcherType;
@@ -12,6 +14,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.header.writers.StaticHeadersWriter;
@@ -24,7 +27,9 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
 public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
-                                                   SessionRegistry sessions) throws Exception {
+                                                   SessionRegistry sessions,
+                                                   LoginAttempts attempts) throws Exception {
+        LoginLimitFilter loginLimit = new LoginLimitFilter(attempts);
         return http
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR)
@@ -37,7 +42,9 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**", ViewMode.PATH).hasAuthority(Role.RoleName.ADMIN.name())
                         .anyRequest().authenticated())
                 .addFilterAfter(new ViewModeFilter(), CsrfFilter.class)
-                .formLogin(form -> form.loginPage("/login"))
+                .addFilterBefore(loginLimit, UsernamePasswordAuthenticationFilter.class)
+                .formLogin(form -> form.loginPage("/login")
+                        .successHandler(loginLimit.successHandler()))
                 .logout(withDefaults())
                 // Lets the site end sessions after a change of password or rights.
                 .sessionManagement(management -> management.sessionConcurrency(concurrency ->
