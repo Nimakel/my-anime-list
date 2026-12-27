@@ -69,7 +69,7 @@
         <button class="main">Показать</button>
     </form>
     <p th:if="${profile.total == 0}"><span th:text="${editable} ? 'Список пока пуст.' : 'Здесь пока ничего нет.'"></span>
-        <a th:if="${editable}" th:href="@{/}">Выберите тайтл в каталоге</a></p>
+        <a th:if="${editable}" th:href="@{/catalogue}">Выберите тайтл в каталоге</a></p>
     <p th:if="${profile.total > 0 and profile.entries.isEmpty()}">По этим условиям ничего не нашлось.</p>
     <ul class="entries">
         <li th:each="entry : ${profile.entries}" th:id="'anime-' + ${entry.anime.id}">

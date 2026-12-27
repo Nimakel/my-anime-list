@@ -27,6 +27,9 @@ nav { display: flex; flex-wrap: wrap; gap: 0 4px; align-items: center; }
 .menu > div { position: absolute; z-index: 2; left: 0; width: max-content; display: grid; padding: 8px; background: var(--bg); border: 2px solid var(--ink); border-radius: 12px; }
 .menu form { display: grid; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); }
 .menu form p { margin: 0; }
+@media (max-width: 1360px) {
+    .palette { font-size: 0; gap: 0; }
+}
 @media (max-width: 760px) {
     .brand { flex: 1; font-size: 18px; white-space: nowrap; }
     .top nav { order: 3; flex-basis: 100%; margin-inline: -8px; }
@@ -296,3 +299,31 @@ main.wide .hidden-list h2 { margin: 0; padding: 0; border: 0; font-size: 19px; o
 .hidden-list .actions a { min-height: 44px; display: inline-flex; align-items: center; }
 .notice .buttons { margin: 0; }
 #hiding form + h2 { margin-top: 32px; }
+
+/* Rows that scroll sideways */
+.shelf { margin: 0 0 40px; }
+.row { list-style: none; margin: 0 -6px; padding: 6px 6px 14px; display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 6px; }
+.row li { position: relative; flex: 0 0 170px; scroll-snap-align: start; }
+.row .place { position: absolute; top: 10px; left: 10px; min-width: 40px; padding: 8px; border-radius: 99px; background: var(--ink); color: var(--bg); line-height: 1.5; text-align: center; }
+.slides { list-style: none; margin: 0; padding: 4px; display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 4px; scrollbar-width: thin; }
+.slides li { position: relative; flex: 0 0 min(100%, 640px); display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 18px; align-items: start; scroll-snap-align: start; }
+.slides h3 { margin: 0 0 6px; color: inherit; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+.slides p { margin: 0 0 6px; font-size: 15px; line-height: 1.4; }
+.slides .about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.slides a { text-decoration: none; }
+.slides a::after { content: ""; position: absolute; inset: 0; }
+.airing .heading h2 { margin-bottom: 0; }
+.airing .buttons button { width: 44px; padding: 0; justify-content: center; }
+.search { align-items: flex-start; }
+.search .genres { flex: 1 1 100%; }
+.checks { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 16px; }
+.genre-list { list-style: none; margin: 0; padding: 0; }
+.genre-list li { display: inline; }
+.genre-list li:not(:last-child)::after { content: ", "; }
+.years { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.years input { width: 110px; }
+@media (max-width: 760px) {
+    .row li { flex-basis: 140px; }
+    .slides li { grid-template-columns: 110px minmax(0, 1fr); }
+    .checks { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}

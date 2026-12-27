@@ -62,6 +62,7 @@ public class AnimeServiceImpl implements AnimeService {
         reference.setKind(anime.getKind());
         reference.setReleaseYear(anime.getReleaseYear());
         reference.setReleaseSeason(anime.getReleaseSeason());
+        reference.setGenres(anime.getGenres());
         reference.setStudios(anime.getStudios());
         reference.setAuthors(anime.getAuthors());
         reference.setHeroes(anime.getHeroes());

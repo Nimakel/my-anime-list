@@ -20,7 +20,8 @@
     <div class="top">
         <a class="brand" th:href="@{/}">Вики аниме</a>
         <nav sec:authorize="isAuthenticated()" aria-label="Сайт">
-            <a th:href="@{/}" th:attr="aria-current=${currentPath == '/' or #strings.startsWith(currentPath, '/anime/') ? 'page' : null}">Каталог</a>
+            <a th:href="@{/}" th:attr="aria-current=${currentPath == '/' ? 'page' : null}">Главная</a>
+            <a th:href="@{/catalogue}" th:attr="aria-current=${#strings.startsWith(currentPath, '/catalogue') or #strings.startsWith(currentPath, '/anime/') ? 'page' : null}">Каталог</a>
             <a th:href="@{/top}" th:attr="aria-current=${#strings.startsWith(currentPath, '/top') ? 'page' : null}">Топ 100</a>
             <a th:href="@{/news}" th:attr="aria-current=${#strings.startsWith(currentPath, '/news') ? 'page' : null}">Новости</a>
             <a th:href="@{/people}" th:attr="aria-current=${#strings.startsWith(currentPath, '/people') ? 'page' : null}">Люди</a>
@@ -82,8 +83,11 @@
 <a th:fragment="person(item)" class="mention" th:href="@{/people/{id}(id=${item.id})}"><span th:replace="~{layout :: avatar(${item}, false)}"></span><b th:text="${item.name}"></b></a>
 <a th:fragment="user(item)" class="mention" th:href="@{/users/{login}(login=${item.login})}"><span th:replace="~{layout :: avatar(${item}, false)}"></span><b th:text="${item.login}"></b></a>
 <a th:fragment="heroName(item)" class="mention" th:href="@{/heroes/{id}(id=${item.id})}"><span th:replace="~{layout :: avatar(${item}, false)}"></span><b th:text="${item.name}"></b></a>
-<a th:fragment="studio(item)" class="mention" th:href="@{/(studio=${item.id})}"><span th:replace="~{layout :: avatar(${item}, true)}"></span><b th:text="${item.name}"></b></a>
+<a th:fragment="studio(item)" class="mention" th:href="@{/catalogue(studio=${item.id})}"><span th:replace="~{layout :: avatar(${item}, true)}"></span><b th:text="${item.name}"></b></a>
 <a th:fragment="titleName(anime)" class="mention" th:href="@{/anime/{id}(id=${anime.id})}"><div th:replace="~{layout :: cover(${anime})}"></div><b th:text="${anime.title}"></b></a>
+<div th:fragment="genres(name, chosen)" class="checks">
+    <label class="check" th:each="genre : ${genres}"><input type="checkbox" th:name="${name}" th:value="${genre}" th:checked="${chosen.contains(genre)}"> <span th:text="${genre.label}"></span></label>
+</div>
 <!--/* The picture, or a drawing from site.css when there is none. Seasons of one series share a drawing. */-->
 <div th:fragment="cover(anime)" class="cover" aria-hidden="true"
      th:classappend="${'c' + (anime.series != null ? anime.series.id * 5 + 3 : anime.id) % 8}">

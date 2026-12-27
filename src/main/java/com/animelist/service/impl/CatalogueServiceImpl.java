@@ -2,9 +2,11 @@ package com.animelist.service.impl;
 
 import com.animelist.dto.request.AnimeForm;
 import com.animelist.dto.request.CatalogueFilter;
+import com.animelist.dto.request.RandomFilter;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
 import com.animelist.model.AnimeHero;
+import com.animelist.model.Genre;
 import com.animelist.model.Series;
 import com.animelist.model.Studio;
 import com.animelist.repository.AnimeRepository;
@@ -18,6 +20,7 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -25,13 +28,17 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 
@@ -61,6 +68,47 @@ public class CatalogueServiceImpl implements CatalogueService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Anime> findAiring(int limit) {
+        return animeRepository.findAll((anime, query, builder) -> builder.and(
+                builder.isFalse(anime.get("hidden")),
+                builder.equal(anime.get("status"), Anime.ReleaseStatus.AIRING),
+                notForAdults(anime, builder)),
+                PageRequest.of(0, limit, NEW_FIRST)).getContent();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Anime> findRandom(RandomFilter filter) {
+        Specification<Anime> matching = (anime, query, builder) -> {
+            List<Predicate> conditions = new ArrayList<>(
+                    genres(filter.getGenre(), anime, builder));
+            conditions.add(builder.isFalse(anime.get("hidden")));
+            if (!filter.getGenre().contains(Genre.HENTAI)) {
+                conditions.add(notForAdults(anime, builder));
+            }
+            if (filter.getFrom() != null) {
+                conditions.add(builder.greaterThanOrEqualTo(
+                        anime.get("releaseYear"), filter.getFrom()));
+            }
+            if (filter.getTo() != null) {
+                conditions.add(builder.lessThanOrEqualTo(
+                        anime.get("releaseYear"), filter.getTo()));
+            }
+            return builder.and(conditions.toArray(Predicate[]::new));
+        };
+        long count = animeRepository.count(matching);
+        return count == 0 ? Optional.empty() : animeRepository.findAll(matching, PageRequest.of(
+                ThreadLocalRandom.current().nextInt((int) count), 1, Sort.by("id")))
+                .stream().findFirst();
+    }
+
+    /** Such titles are shown only to those who look for them. */
+    private Predicate notForAdults(Root<Anime> anime, CriteriaBuilder builder) {
+        return builder.isNotMember(Genre.HENTAI, anime.<Collection<Genre>>get("genres"));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public AnimeForm getForm(Long id) {
         Anime anime = animeService.get(id);
         AnimeForm form = new AnimeForm();
@@ -68,6 +116,7 @@ public class CatalogueServiceImpl implements CatalogueService {
         form.setTitleOriginal(anime.getTitleOriginal());
         form.setDescription(anime.getDescription());
         form.setKind(anime.getKind());
+        form.getGenres().addAll(anime.getGenres());
         form.setStatus(anime.getStatus());
         form.setTotalEpisodes(anime.getTotalEpisodes());
         form.setReleasedEpisodes(anime.getReleasedEpisodes());
@@ -98,6 +147,7 @@ public class CatalogueServiceImpl implements CatalogueService {
         anime.setTitleOriginal(blankToNull(form.getTitleOriginal()));
         anime.setDescription(blankToNull(form.getDescription()));
         anime.setKind(form.getKind());
+        anime.setGenres(new HashSet<>(form.getGenres()));
         anime.setStatus(form.getStatus());
         anime.setTotalEpisodes(form.getTotalEpisodes());
         anime.setReleasedEpisodes(releasedEpisodes(form));
@@ -141,8 +191,15 @@ public class CatalogueServiceImpl implements CatalogueService {
                 conditions.add(builder.equal(
                         anime.join("studios").get("id"), filter.getStudio()));
             }
+            conditions.addAll(genres(filter.getGenre(), anime, builder));
             return builder.and(conditions.toArray(Predicate[]::new));
         };
+    }
+
+    private List<Predicate> genres(List<Genre> genres, Root<Anime> anime,
+                                   CriteriaBuilder builder) {
+        return genres.stream().filter(Objects::nonNull).map(genre -> builder.isMember(
+                genre, anime.<Collection<Genre>>get("genres"))).toList();
     }
 
     private Predicate contains(CriteriaBuilder builder, Expression<String> field, String pattern) {

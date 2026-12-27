@@ -58,7 +58,7 @@ public class HiddenController {
         ANIME("Аниме", "Тайтл", "anime", "/anime/"),
         PEOPLE("Люди", "Человек", "people", "/people/"),
         HEROES("Персонажи", "Персонаж", "heroes", "/heroes/"),
-        STUDIOS("Студии", "Студия", "studios", "/?studio=");
+        STUDIOS("Студии", "Студия", "studios", "/catalogue?studio=");
 
         private final String plural;
         private final String label;

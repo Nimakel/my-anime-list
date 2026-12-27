@@ -133,8 +133,8 @@ class HiddenTests {
 
     @Test
     void hiddenTitleDisappearsEverywhereAndComesBackWithItsData() throws Exception {
-        String[] pages = {"/?q=Прячущийся", "/top", "/anime/" + season, "/people/" + person,
-                "/heroes/" + hero, "/heroes", "/users/fan", "/?studio=" + studio};
+        String[] pages = {"/catalogue?q=Прячущийся", "/top", "/anime/" + season, "/people/" + person,
+                "/heroes/" + hero, "/heroes", "/users/fan", "/catalogue?studio=" + studio};
         for (String page : pages) {
             see(page, USER, TITLE);
         }
@@ -178,26 +178,26 @@ class HiddenTests {
         String[] people = {"/people?q=Прячущийся", "/anime/" + title, "/users/fan", news};
         String[] heroes = {"/heroes?q=Прячущийся", "/anime/" + title, "/users/fan",
                 "/heroes?anime=" + title};
-        String[] studios = {"/", "/?q=Прячущийся", "/anime/" + title, news};
+        String[] studios = {"/catalogue", "/catalogue?q=Прячущийся", "/anime/" + title, news};
 
         hide("/admin/people/" + person, true, "/people/" + person);
         hide("/admin/heroes/" + hero, true, "/heroes/" + hero);
-        hide("/admin/studios/" + studio, true, "/?studio=" + studio);
+        hide("/admin/studios/" + studio, true, "/catalogue?studio=" + studio);
         assertGone(people, PERSON);
         assertGone(heroes, HERO);
         assertGone(studios, STUDIO);
         miss("/admin/studios?q=Прячущаяся", ADMIN, "/admin/studios/" + studio);
-        mvc.perform(get("/?studio=" + studio).with(USER)).andExpect(status().isNotFound());
+        mvc.perform(get("/catalogue?studio=" + studio).with(USER)).andExpect(status().isNotFound());
         mvc.perform(get("/news?person=" + person).with(USER)).andExpect(status().isNotFound());
         mvc.perform(get("/news?studio=" + studio).with(USER)).andExpect(status().isNotFound());
-        see("/?studio=" + studio, ADMIN, "Скрыто.");
+        see("/catalogue?studio=" + studio, ADMIN, "Скрыто.");
 
         // Saving a title or an article must not lose the hidden links.
         catalogueService.save(title, catalogueService.getForm(title));
         flushAndClear();
         hide("/admin/people/" + person, false, "/people/" + person);
         hide("/admin/heroes/" + hero, false, "/heroes/" + hero);
-        hide("/admin/studios/" + studio, false, "/?studio=" + studio);
+        hide("/admin/studios/" + studio, false, "/catalogue?studio=" + studio);
         for (String page : people) {
             see(page, USER, PERSON);
         }

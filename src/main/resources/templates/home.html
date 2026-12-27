@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Главная')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wide home">
+    <h1 class="visually-hidden">Вики аниме</h1>
+    <div class="shelf airing" role="region" aria-labelledby="airing-title" th:unless="${airing.isEmpty()}">
+        <div class="heading">
+            <h2 id="airing-title">Сейчас выходят</h2>
+            <div class="buttons" data-controls hidden>
+                <button type="button" data-step="-1" aria-label="Назад">←</button>
+                <button type="button" data-pause aria-label="Остановить прокрутку">❚❚</button>
+                <button type="button" data-step="1" aria-label="Дальше">→</button>
+            </div>
+        </div>
+        <ul class="slides" tabindex="0" aria-label="Сейчас выходят, можно прокрутить вбок">
+            <li th:each="anime : ${airing}">
+                <div th:replace="~{layout :: cover(${anime})}"></div>
+                <div>
+                    <h3><a th:href="@{/anime/{id}(id=${anime.id})}" th:text="${anime.title}"></a></h3>
+                    <p class="muted" th:text="${#strings.listJoin(anime.sortedGenres.![label], ', ')}"></p>
+                    <p th:if="${anime.releasedEpisodes > 0}" th:text="'Вышло серий: ' + ${anime.releasedEpisodes} + ${anime.totalEpisodes != null ? ' из ' + anime.totalEpisodes : ''}"></p>
+                    <p class="about" th:if="${anime.description}" th:text="${anime.description}"></p>
+                </div>
+            </li>
+        </ul>
+    </div>
+    <div class="shelf" th:if="${watching != null and !watching.isEmpty()}">
+        <h2>Смотрю сейчас</h2>
+        <ul class="watching">
+            <li th:each="entry : ${watching}" th:with="anime=${entry.anime}">
+                <div th:replace="~{layout :: cover(${anime})}"></div>
+                <div>
+                    <h3><a th:href="@{/anime/{id}(id=${anime.id})}" th:text="${anime.title}"></a></h3>
+                    <span class="muted" th:text="'Серии: ' + ${entry.episodesWatched} + ${anime.releasedEpisodes > 0 ? ' из ' + anime.releasedEpisodes : ''}"></span>
+                    <progress th:if="${anime.releasedEpisodes > 0}" aria-hidden="true" th:value="${entry.episodesWatched}" th:max="${anime.releasedEpisodes}"></progress>
+                </div>
+            </li>
+        </ul>
+    </div>
+    <div class="shelf">
+        <h2>Топ аниме</h2>
+        <p class="muted" th:if="${top.isEmpty()}">Оценок пока нет. <a th:href="@{/catalogue}">Выберите тайтл в каталоге</a> и поставьте первую.</p>
+        <th:block th:unless="${top.isEmpty()}">
+        <ol class="row" tabindex="0" aria-label="Топ аниме, можно прокрутить вбок">
+            <li th:each="entry, place : ${top}"><a th:replace="~{layout :: card(${entry.anime}, null)}"></a><span class="place" th:text="${place.count}"></span></li>
+        </ol>
+        <p><a th:href="@{/top}">Весь топ 100</a></p>
+        </th:block>
+    </div>
+    <section id="random">
+        <h2>Случайное аниме</h2>
+        <p class="bad" role="alert" th:if="${randomProblem}" th:text="${randomProblem}"></p>
+        <a class="button main" th:href="@{/random}" rel="nofollow">Случайное аниме</a>
+        <details class="genres" th:open="${randomProblem != null}">
+            <summary>Выбрать жанры или годы</summary>
+            <form method="get" th:action="@{/random}">
+                <div th:replace="~{layout :: genres('genre', ${random.genre})}"></div>
+                <p class="muted">Попадётся тайтл, где есть все выбранные жанры.</p>
+                <div class="years">
+                    <label>Год выпуска с <input type="number" name="from" inputmode="numeric" min="1900" max="2100" th:value="${random.from}"></label>
+                    <label>по <input type="number" name="to" inputmode="numeric" min="1900" max="2100" th:value="${random.to}"></label>
+                </div>
+                <button>Найти случайное по выбору</button>
+            </form>
+        </details>
+    </section>
+    <section>
+        <h2>Свежие новости</h2>
+        <p class="muted" th:if="${news.totalElements == 0}">Новостей пока нет.</p>
+        <ul class="news">
+            <li th:each="item : ${news.content}"><article th:replace="~{layout :: news(${item})}"></article></li>
+        </ul>
+        <p th:if="${news.hasNext()}"><a th:href="@{/news}">Все новости</a></p>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script th:src="@{/js/slides.js}"></script>
+</body>
+</html>
