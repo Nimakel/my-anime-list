@@ -3,6 +3,8 @@
 <body>
 <section th:fragment="reviews(anime)" id="reviews">
     <h2>Рецензии</h2>
+    <p class="muted" sec:authorize="!hasAnyAuthority('USER', 'ADMIN')"><a th:href="@{/login}">Войдите</a>, чтобы написать рецензию.</p>
+    <th:block sec:authorize="hasAnyAuthority('USER', 'ADMIN')">
     <p class="muted" th:unless="${anime.out or ownReview != null}">Рецензию можно написать после выхода первой серии.</p>
     <p class="notice" th:if="${ownReview != null and ownReview.hidden}">Вашу рецензию скрыл администратор, другие её не видят.</p>
     <details class="review-form" th:if="${anime.out or ownReview != null}" th:open="${reviewError != null}">
@@ -26,6 +28,7 @@
             <form th:action="@{/anime/{id}/review/delete(id=${anime.id})}" method="post"><button>Да, удалить навсегда</button></form>
         </details>
     </details>
+    </th:block>
     <nav class="tabs" aria-label="Тип рецензий" th:if="${reviewTotal > 0}">
         <a th:href="@{/anime/{id}(id=${anime.id})} + '#reviews'" th:attr="aria-current=${reviewType == null ? 'page' : null}" th:text="'Все ' + ${reviewTotal}"></a>
         <a th:each="item : ${reviewTypes}" th:href="@{/anime/{id}(id=${anime.id},reviews=${item})} + '#reviews'"

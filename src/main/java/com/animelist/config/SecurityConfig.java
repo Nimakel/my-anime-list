@@ -3,11 +3,14 @@ package com.animelist.config;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 import com.animelist.model.Role;
+import com.animelist.security.ViewMode;
+import com.animelist.security.ViewModeFilter;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.header.writers.StaticHeadersWriter;
 
@@ -23,8 +26,9 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR)
                         .permitAll()
                         .requestMatchers("/login", "/register", "/css/**", "/js/**").permitAll()
-                        .requestMatchers("/admin/**").hasAuthority(Role.RoleName.ADMIN.name())
+                        .requestMatchers("/admin/**", ViewMode.PATH).hasAuthority(Role.RoleName.ADMIN.name())
                         .anyRequest().authenticated())
+                .addFilterAfter(new ViewModeFilter(), CsrfFilter.class)
                 .formLogin(form -> form.loginPage("/login"))
                 .logout(withDefaults())
                 .headers(headers -> headers

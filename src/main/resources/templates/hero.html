@@ -13,7 +13,7 @@
             <div class="heading">
                 <h1 th:text="${hero.name}"></h1>
                 <div class="buttons">
-                    <form th:replace="~{layout :: favorite('heroes', ${hero.id})}"></form>
+                    <th:block sec:authorize="hasAnyAuthority('USER', 'ADMIN')"><form th:replace="~{layout :: favorite('heroes', ${hero.id})}"></form></th:block>
                     <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/heroes/{id}(id=${hero.id})}">Изменить</a>
                 </div>
             </div>

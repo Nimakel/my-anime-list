@@ -6,7 +6,7 @@
 <main class="wide">
     <div class="heading">
         <h1 th:text="${profile.login}"></h1>
-        <a class="button" th:if="${editable}" th:href="@{/users/{login}(login=${profile.login},guest=true)}">Посмотреть как гость</a>
+        <a class="button" th:if="${editable}" th:href="@{/users/{login}(login=${profile.login},guest=true)}">Как видят другие</a>
         <a class="button" th:if="${owner and !editable}" th:href="@{/users/{login}(login=${profile.login})}">Вернуться к правке</a>
     </div>
     <p class="notice" th:if="${owner and !editable}">Так ваш список видят другие: заметки показаны только те, которые вы открыли гостям.</p>
