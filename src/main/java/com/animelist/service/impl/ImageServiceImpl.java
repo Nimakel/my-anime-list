@@ -51,27 +51,44 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     public void save(Subject subject, Long id, byte[] file, String source) {
-        Illustrated owner = owner(subject, id);
-        String cleanSource = source == null || source.isBlank() ? null : source.strip();
-        if (cleanSource != null && cleanSource.length() > MAX_SOURCE_LENGTH) {
-            throw new ImageException("Источник: не больше " + MAX_SOURCE_LENGTH + " символов.");
-        }
-        if (file.length == 0) {
-            if (owner.getImageId() == null) {
-                throw new ImageException("Выберите файл.");
-            }
-            get(owner.getImageId()).setSource(cleanSource);
+        if (file.length > 0) {
+            save(subject, id, read(file, source));
             return;
         }
+        String cleanSource = cleanSource(source);
+        Illustrated owner = owner(subject, id);
+        if (owner.getImageId() == null) {
+            throw new ImageException("Выберите файл.");
+        }
+        get(owner.getImageId()).setSource(cleanSource);
+    }
+
+    @Override
+    public void save(Subject subject, Long id, Picture picture) {
+        Image image = new Image();
+        image.setContentType(picture.contentType());
+        image.setData(picture.data());
+        image.setSource(picture.source());
+        replace(owner(subject, id), imageRepository.save(image).getId());
+    }
+
+    @Override
+    public Picture read(byte[] file, String source) {
+        String cleanSource = cleanSource(source);
         if (file.length > MAX_BYTES) {
             throw new ImageException("Файл слишком большой, можно до 10 МБ.");
         }
         PictureReader.Picture picture = PictureReader.read(file);
-        Image image = new Image();
-        image.setContentType(picture.contentType());
-        image.setData(picture.data());
-        image.setSource(cleanSource);
-        replace(owner, imageRepository.save(image).getId());
+        return new Picture(picture.contentType(), picture.data(), cleanSource);
+    }
+
+    @Override
+    public String cleanSource(String source) {
+        String result = source == null || source.isBlank() ? null : source.strip();
+        if (result != null && result.length() > MAX_SOURCE_LENGTH) {
+            throw new ImageException("Источник: не больше " + MAX_SOURCE_LENGTH + " символов.");
+        }
+        return result;
     }
 
     @Override

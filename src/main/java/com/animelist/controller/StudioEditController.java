@@ -16,8 +16,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class StudioEditController extends NameEditController<Studio, NameForm> {
     private final StudioService studioService;
 
-    public StudioEditController(StudioService studioService, ImageService imageService) {
-        super(studioService, imageService, new Section("/admin/studios", "/?studio=",
+    public StudioEditController(StudioService studioService, ImageService imageService,
+                                PictureDrafts drafts) {
+        super(studioService, imageService, drafts, new Section("/admin/studios", "/?studio=",
                 "Новая студия", "Изменить студию", "Название", "Это другая студия", "studios"));
         this.studioService = studioService;
     }
