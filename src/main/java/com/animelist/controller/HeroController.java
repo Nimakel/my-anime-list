@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import java.util.Comparator;
+import java.util.Map;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -30,10 +32,18 @@ public class HeroController {
     private final ImageService imageService;
 
     @GetMapping
-    public String list(@RequestParam(required = false) String q, Model model) {
+    public String list(@RequestParam(required = false) String q,
+                       @RequestParam(required = false) Long anime, Model model) {
+        // In a chosen title the role says more than the name of the title.
+        Map<Long, String> notes = anime == null ? heroService.getTitles()
+                : heroService.getRoles(anime).entrySet().stream().collect(
+                        Collectors.toMap(Map.Entry::getKey, role -> role.getValue().getLabel()));
         model.addAttribute("q", q);
-        model.addAttribute("heroes", heroService.search(q));
-        model.addAttribute("titles", heroService.getTitles());
+        model.addAttribute("anime", anime);
+        model.addAttribute("allTitles", animeService.findAllWithHeroes());
+        model.addAttribute("notes", notes);
+        model.addAttribute("heroes", heroService.search(q).stream()
+                .filter(hero -> anime == null || notes.containsKey(hero.getId())).toList());
         return "heroes";
     }
 

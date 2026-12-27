@@ -1,6 +1,7 @@
 package com.animelist.service.impl;
 
 import com.animelist.dto.request.HeroForm;
+import com.animelist.model.AnimeHero;
 import com.animelist.model.Hero;
 import com.animelist.repository.CommentRepository;
 import com.animelist.repository.FavoriteRepository;
@@ -33,6 +34,12 @@ public class HeroServiceImpl extends NamedEntityServiceImpl<Hero, HeroForm>
     public Map<Long, String> getTitles() {
         return heroRepository.findTitles().stream().collect(Collectors.toMap(
                 HeroRepository.HeroTitle::heroId, HeroRepository.HeroTitle::title));
+    }
+
+    @Override
+    public Map<Long, AnimeHero.HeroRole> getRoles(Long animeId) {
+        return heroRepository.findRoles(animeId).stream().collect(Collectors.toMap(
+                HeroRepository.RoleInTitle::heroId, HeroRepository.RoleInTitle::role));
     }
 
     @Override

@@ -25,5 +25,8 @@ public interface AnimeService {
 
     List<Anime> findAllByHeroId(Long id);
 
+    /** Alphabetically, only titles with at least one hero. */
+    List<Anime> findAllWithHeroes();
+
     List<Anime> findAllBySeriesId(Long id);
 }

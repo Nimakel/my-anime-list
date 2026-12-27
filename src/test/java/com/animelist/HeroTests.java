@@ -91,6 +91,16 @@ class HeroTests {
         mvc.perform(get("/heroes/" + hero).with(USER))
                 .andExpect(content().string(containsString("Главный герой")))
                 .andExpect(content().string(containsString("Эпизодический персонаж")));
+        Hero other = hero("Чужой Персонаж");
+        title("Третий тайтл", HeroRole.MAIN, other.getId());
+        entityManager.flush();
+        mvc.perform(get("/heroes?anime=" + second).with(USER))
+                .andExpect(content().string(containsString("Меняющий Роль")))
+                .andExpect(content().string(containsString("Эпизодический персонаж")))
+                .andExpect(content().string(containsString("Найдено: 1")))
+                .andExpect(content().string(not(containsString("Чужой Персонаж"))));
+        mvc.perform(get("/heroes?q=чужой&anime=" + second).with(USER))
+                .andExpect(content().string(containsString("Никого не нашлось")));
         mvc.perform(get("/anime/" + second).with(USER))
                 .andExpect(content().string(containsString("Меняющий Роль")));
 

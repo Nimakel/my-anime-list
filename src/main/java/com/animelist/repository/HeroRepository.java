@@ -1,5 +1,6 @@
 package com.animelist.repository;
 
+import com.animelist.model.AnimeHero;
 import com.animelist.model.Hero;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -14,6 +15,13 @@ public interface HeroRepository extends NamedEntityRepository<Hero> {
     @Query("SELECT new com.animelist.repository.HeroRepository$HeroTitle(h.hero.id, MIN(a.title)) "
             + "FROM Anime a JOIN a.heroes h GROUP BY h.hero.id")
     List<HeroTitle> findTitles();
+
+    record RoleInTitle(Long heroId, AnimeHero.HeroRole role) {
+    }
+
+    @Query("SELECT new com.animelist.repository.HeroRepository$RoleInTitle(h.hero.id, h.role) "
+            + "FROM Anime a JOIN a.heroes h WHERE a.id = :animeId")
+    List<RoleInTitle> findRoles(Long animeId);
 
     @Override
     @Modifying(flushAutomatically = true, clearAutomatically = true)
