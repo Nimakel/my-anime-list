@@ -3,80 +3,46 @@
 <head th:replace="~{layout :: head(${anime.title})}"></head>
 <body>
 <header th:replace="~{layout :: header}"></header>
-<main class="wide">
-    <div class="title">
-        <div>
-            <div th:replace="~{layout :: cover(${anime})}"></div>
-            <p th:replace="~{image :: source}"></p>
+<main class="wide title-page">
+    <th:block th:unless="${appearance.shelves()}">
+        <div class="side">
+            <div th:replace="~{title :: poster}"></div>
+            <section th:replace="~{title :: facts}"></section>
         </div>
-        <div>
-            <h1 th:text="${anime.title}"></h1>
-            <p class="muted" lang="ja-Latn" th:if="${anime.titleOriginal}" th:text="${anime.titleOriginal}"></p>
-            <p class="description" th:if="${anime.description}" th:text="${anime.description}"></p>
-            <p class="muted" th:unless="${anime.description}">Описания пока нет.</p>
-            <dl>
-                <th:block th:if="${topPlace}"><dt>Топ 100</dt><dd><a th:href="@{/top} + '#anime-' + ${anime.id}" th:text="|${topPlace} место|"></a></dd></th:block>
-                <dt>Тип</dt><dd th:text="${anime.kind.label}"></dd>
-                <dt>Статус</dt><dd th:text="${anime.status.label}"></dd>
-                <th:block th:if="${anime.releaseYear}"><dt>Премьера</dt><dd th:text="${anime.releaseSeason != null ? anime.releaseSeason.label + ' ' : ''} + ${anime.releaseYear}"></dd></th:block>
-                <th:block th:if="${anime.kind.name() != 'MOVIE' and (anime.totalEpisodes != null or anime.releasedEpisodes > 0)}"><dt>Серии</dt><dd th:text="${anime.totalEpisodes == null ? 'вышло ' + anime.releasedEpisodes : (anime.releasedEpisodes == anime.totalEpisodes ? anime.totalEpisodes : 'вышло ' + anime.releasedEpisodes + ' из ' + anime.totalEpisodes)}"></dd></th:block>
-                <th:block th:if="${anime.episodeMinutes}"><dt th:text="${anime.kind.name() == 'MOVIE'} ? 'Длительность' : 'Серия длится'"></dt><dd th:text="${anime.episodeMinutes} + ' мин.'"></dd></th:block>
-                <th:block th:unless="${studios.isEmpty()}"><dt th:text="${studios.size() > 1} ? 'Студии' : 'Студия'"></dt>
-                <dd><th:block th:each="studio, i : ${studios}"><a th:href="@{/(studio=${studio.id})}" th:text="${studio.name}"></a><th:block th:unless="${i.last}">, </th:block></th:block></dd></th:block>
-            </dl>
-            <div class="buttons">
-                <th:block sec:authorize="hasAnyAuthority('USER', 'ADMIN')"><form th:replace="~{layout :: favorite('anime', ${anime.id})}"></form></th:block>
-                <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/anime/{id}(id=${anime.id})}">Изменить</a>
+        <div class="body">
+            <div th:replace="~{title :: intro}"></div>
+            <section th:replace="~{title :: seasons}"></section>
+            <section th:replace="~{title :: authors}"></section>
+            <section th:replace="~{title :: heroes}"></section>
+            <section th:replace="~{reviews :: reviews(${anime})}"></section>
+            <section th:replace="~{comments :: comments('anime', ${anime.id})}"></section>
+        </div>
+        <aside>
+            <p th:replace="~{title :: score}"></p>
+            <section th:replace="~{title :: my}"></section>
+            <div th:replace="~{title :: buttons}"></div>
+        </aside>
+    </th:block>
+    <th:block th:if="${appearance.shelves()}">
+        <div class="banner" aria-hidden="true"><div th:replace="~{layout :: cover(${anime})}"></div></div>
+        <div class="sheet">
+            <div th:replace="~{title :: poster}"></div>
+            <div>
+                <div th:replace="~{title :: intro}"></div>
+                <p th:replace="~{title :: score}"></p>
+                <div th:replace="~{title :: buttons}"></div>
             </div>
         </div>
-    </div>
-    <section id="my">
-        <h2 sec:authorize="hasAnyAuthority('USER', 'ADMIN')">Оценка и мой список</h2>
-        <h2 sec:authorize="!hasAnyAuthority('USER', 'ADMIN')">Оценка</h2>
-        <th:block th:if="${problem != null or message != null}"><p th:replace="~{entry :: result}"></p></th:block>
-        <p th:if="${rating.votes > 0}">Средняя оценка <b th:text="${#numbers.formatDecimal(rating.average, 1, 'NONE', 1, 'COMMA')}"></b>
-            <span class="muted" th:text="'голосов: ' + ${rating.votes}"></span></p>
-        <p class="muted" th:unless="${rating.votes > 0}">Оценок пока нет.</p>
-        <p class="muted" sec:authorize="!hasAnyAuthority('USER', 'ADMIN')"><a th:href="@{/login}">Войдите</a>, чтобы оценить тайтл и вести свой список.</p>
-        <th:block sec:authorize="hasAnyAuthority('USER', 'ADMIN')">
-        <form th:if="${anime.out}" class="scores" th:action="@{/anime/{id}/rating(id=${anime.id})}" method="post" role="group" aria-label="Ваша оценка">
-            <button th:each="i : ${#numbers.sequence(1, 10)}" name="score" th:value="${i}" th:text="${i}" th:aria-pressed="${i == score}"></button>
-            <button th:if="${score}" class="link" name="score" value="">Снять оценку</button>
-        </form>
-        <p class="muted" th:unless="${anime.out}">Оценить можно после выхода первой серии.</p>
-        <div class="entry">
-            <form th:replace="~{entry :: status(${anime}, ${entry?.status}, null)}"></form>
-            <th:block th:if="${entry}">
-                <th:block th:replace="~{entry :: episodes(${entry}, null)}"></th:block>
-                <div th:replace="~{entry :: note(${entry}, null)}"></div>
-            </th:block>
+        <div class="cells">
+            <section th:replace="~{title :: my}"></section>
+            <section th:replace="~{title :: facts}"></section>
+            <section th:replace="~{title :: authors}"></section>
+            <section th:replace="~{title :: seasons}"></section>
+            <section th:replace="~{title :: heroes}"></section>
+            <section th:replace="~{reviews :: reviews(${anime})}"></section>
+            <section th:replace="~{comments :: comments('anime', ${anime.id})}"></section>
         </div>
-        </th:block>
-    </section>
-    <section th:unless="${authors.isEmpty()}">
-        <h2>Авторы</h2>
-        <dl>
-            <th:block th:each="job : ${authors}"><dt th:text="${job.key.label}"></dt>
-            <dd><th:block th:each="author, i : ${job.value}"><a th:href="@{/people/{id}(id=${author.id})}" th:text="${author.name}"></a><th:block th:unless="${i.last}">, </th:block></th:block></dd></th:block>
-        </dl>
-    </section>
-    <section id="heroes" th:unless="${heroes.isEmpty()}">
-        <h2>Персонажи</h2>
-        <th:block th:each="role : ${heroes}">
-            <h3 th:text="${role.value.size() > 1 ? role.key.plural : role.key.label}"></h3>
-            <ul class="cards heroes">
-                <li th:each="hero : ${role.value}"><a th:replace="~{layout :: hero(${hero}, null)}"></a></li>
-            </ul>
-        </th:block>
-    </section>
-    <section th:if="${seasons.size() > 1}">
-        <h2>Хронология</h2>
-        <ol class="cards">
-            <li th:each="season : ${seasons}"><a th:replace="~{layout :: card(${season}, ${anime.id})}"></a></li>
-        </ol>
-    </section>
-    <section th:replace="~{reviews :: reviews(${anime})}"></section>
-    <section th:replace="~{comments :: comments('anime', ${anime.id})}"></section>
+    </th:block>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 <script th:src="@{/js/personal-list.js}"></script>

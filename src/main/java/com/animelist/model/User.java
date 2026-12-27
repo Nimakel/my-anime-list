@@ -2,6 +2,8 @@ package com.animelist.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -24,6 +26,12 @@ public class User {
     @Column(unique = true)
     private String login;
     private String password;
+    @Enumerated(EnumType.STRING)
+    private Look look = Look.DEFAULT;
+    /** Null while the user keeps the look's own palette. */
+    private Integer palette;
+    /** Null while the user keeps the look's own background. */
+    private Boolean dark;
     @ManyToMany
     @JoinTable(name = "users_roles",
             joinColumns = @JoinColumn(name = "user_id"),

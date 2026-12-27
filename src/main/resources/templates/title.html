@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!--/* Parts of the title page. anime.html puts them together, each look in its own way. */-->
+<div th:fragment="poster" class="poster">
+    <div th:replace="~{layout :: cover(${anime})}"></div>
+    <p th:replace="~{image :: source}"></p>
+</div>
+<div th:fragment="intro" class="intro">
+    <h1 th:text="${anime.title}"></h1>
+    <p class="muted" lang="ja-Latn" th:if="${anime.titleOriginal}" th:text="${anime.titleOriginal}"></p>
+    <p class="description" th:if="${anime.description}" th:text="${anime.description}"></p>
+    <p class="muted" th:unless="${anime.description}">Описания пока нет.</p>
+</div>
+<p th:fragment="score" class="score">
+    <th:block th:if="${rating.votes > 0}"><b class="average" th:text="${#numbers.formatDecimal(rating.average, 1, 'NONE', 1, 'COMMA')}"></b>
+    <span><span class="visually-hidden">Средняя оценка,</span> <span class="muted" th:text="'голосов: ' + ${rating.votes}"></span>
+    <span th:if="${topPlace}">Топ 100: <a th:href="@{/top} + '#anime-' + ${anime.id}" th:text="|${topPlace} место|"></a></span></span></th:block>
+    <span class="muted" th:unless="${rating.votes > 0}">Оценок пока нет.</span>
+</p>
+<div th:fragment="buttons" class="buttons">
+    <th:block sec:authorize="hasAnyAuthority('USER', 'ADMIN')"><form th:replace="~{layout :: favorite('anime', ${anime.id})}"></form></th:block>
+    <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/anime/{id}(id=${anime.id})}">Изменить</a>
+</div>
+<section th:fragment="facts" class="facts">
+    <h2>О тайтле</h2>
+    <dl>
+        <dt>Тип</dt><dd th:text="${anime.kind.label}"></dd>
+        <dt>Статус</dt><dd th:text="${anime.status.label}"></dd>
+        <th:block th:if="${anime.releaseYear}"><dt>Премьера</dt><dd th:text="${anime.releaseSeason != null ? anime.releaseSeason.label + ' ' : ''} + ${anime.releaseYear}"></dd></th:block>
+        <th:block th:if="${anime.kind.name() != 'MOVIE' and (anime.totalEpisodes != null or anime.releasedEpisodes > 0)}"><dt>Серии</dt><dd th:text="${anime.totalEpisodes == null ? 'вышло ' + anime.releasedEpisodes : (anime.releasedEpisodes == anime.totalEpisodes ? anime.totalEpisodes : 'вышло ' + anime.releasedEpisodes + ' из ' + anime.totalEpisodes)}"></dd></th:block>
+        <th:block th:if="${anime.episodeMinutes}"><dt th:text="${anime.kind.name() == 'MOVIE'} ? 'Длительность' : 'Серия длится'"></dt><dd th:text="${anime.episodeMinutes} + ' мин.'"></dd></th:block>
+        <th:block th:unless="${studios.isEmpty()}"><dt th:text="${studios.size() > 1} ? 'Студии' : 'Студия'"></dt>
+        <dd><th:block th:each="studio, i : ${studios}"><a th:href="@{/(studio=${studio.id})}" th:text="${studio.name}"></a><th:block th:unless="${i.last}">, </th:block></th:block></dd></th:block>
+    </dl>
+</section>
+<section th:fragment="my" id="my">
+    <h2 sec:authorize="hasAnyAuthority('USER', 'ADMIN')">Оценка и мой список</h2>
+    <h2 sec:authorize="!hasAnyAuthority('USER', 'ADMIN')">Оценка</h2>
+    <th:block th:if="${problem != null or message != null}"><p th:replace="~{entry :: result}"></p></th:block>
+    <p class="muted" sec:authorize="!hasAnyAuthority('USER', 'ADMIN')"><a th:href="@{/login}">Войдите</a>, чтобы оценить тайтл и вести свой список.</p>
+    <th:block sec:authorize="hasAnyAuthority('USER', 'ADMIN')">
+    <form th:if="${anime.out}" class="scores" th:action="@{/anime/{id}/rating(id=${anime.id})}" method="post" role="group" aria-label="Ваша оценка">
+        <button th:each="i : ${#numbers.sequence(1, 10)}" name="score" th:value="${i}" th:text="${i}" th:aria-pressed="${i == score}"></button>
+        <button th:if="${score}" class="link" name="score" value="">Снять оценку</button>
+    </form>
+    <p class="muted" th:unless="${anime.out}">Оценить можно после выхода первой серии.</p>
+    <div class="entry">
+        <form th:replace="~{entry :: status(${anime}, ${entry?.status}, null)}"></form>
+        <th:block th:if="${entry}">
+            <th:block th:replace="~{entry :: episodes(${entry}, null)}"></th:block>
+            <div th:replace="~{entry :: note(${entry}, null)}"></div>
+        </th:block>
+    </div>
+    </th:block>
+</section>
+<section th:fragment="authors" class="authors" th:unless="${authors.isEmpty()}">
+    <h2>Авторы</h2>
+    <dl>
+        <th:block th:each="job : ${authors}"><dt th:text="${job.key.label}"></dt>
+        <dd><th:block th:each="author, i : ${job.value}"><a th:href="@{/people/{id}(id=${author.id})}" th:text="${author.name}"></a><th:block th:unless="${i.last}">, </th:block></th:block></dd></th:block>
+    </dl>
+</section>
+<section th:fragment="heroes" id="heroes" th:unless="${heroes.isEmpty()}">
+    <h2>Персонажи</h2>
+    <th:block th:each="role : ${heroes}">
+        <h3 th:text="${role.value.size() > 1 ? role.key.plural : role.key.label}"></h3>
+        <ul class="cards heroes">
+            <li th:each="hero : ${role.value}"><a th:replace="~{layout :: hero(${hero}, null)}"></a></li>
+        </ul>
+    </th:block>
+</section>
+<section th:fragment="seasons" class="seasons" th:if="${seasons.size() > 1}">
+    <h2>Хронология</h2>
+    <ol class="cards">
+        <li th:each="season : ${seasons}"><a th:replace="~{layout :: card(${season}, ${anime.id})}"></a></li>
+    </ol>
+</section>
+</body>
+</html>

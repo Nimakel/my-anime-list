@@ -12,6 +12,7 @@ import com.animelist.model.Review;
 import com.animelist.model.Studio;
 import com.animelist.repository.StudioRepository;
 import com.animelist.service.AnimeService;
+import com.animelist.service.AppearanceService;
 import com.animelist.service.CatalogueService;
 import com.animelist.service.CommentService;
 import com.animelist.service.FavoriteService;
@@ -19,6 +20,7 @@ import com.animelist.service.ImageService;
 import com.animelist.service.NewsService;
 import com.animelist.service.PersonalListService;
 import com.animelist.service.ReviewService;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import java.security.Principal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.TreeMap;
@@ -36,6 +39,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Controller
 public class CatalogueController {
+    private static final int SHORT_TOP_SIZE = 5;
+    private static final int SHELF_SIZE = 12;
+    private static final int WATCHING_SIZE = 3;
+
+    private final AppearanceService appearanceService;
     private final CatalogueService catalogueService;
     private final AnimeService animeService;
     private final PersonalListService listService;
@@ -48,8 +56,22 @@ public class CatalogueController {
 
     @GetMapping("/")
     public String catalogue(@ModelAttribute("filter") CatalogueFilter filter,
-                            @RequestParam(defaultValue = "1") int page, Model model) {
-        model.addAttribute("result", catalogueService.find(filter, page));
+                            @RequestParam(defaultValue = "1") int page, Principal principal,
+                            Model model) {
+        Page<Anime> result = catalogueService.find(filter, page);
+        model.addAttribute("result", result);
+        if (appearanceService.get(principal.getName()).shelves()) {
+            // Shelves are for looking around, so a search goes without them.
+            if (page <= 1 && filter.isEmpty()) {
+                model.addAttribute("watching",
+                        listService.getWatching(principal.getName(), WATCHING_SIZE));
+                model.addAttribute("top", listService.getTop(SHELF_SIZE));
+            }
+        } else {
+            model.addAttribute("averages", listService.getAverages(
+                    result.map(Anime::getId).getContent()));
+            model.addAttribute("top", listService.getTop(SHORT_TOP_SIZE));
+        }
         model.addAttribute("kinds", Anime.Kind.values());
         List<Studio> studios = studioRepository.findAll(Sort.by("name"));
         model.addAttribute("studios", studios);
