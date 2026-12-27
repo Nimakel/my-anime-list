@@ -85,14 +85,7 @@
     <p><a th:href="${id == null} ? @{/} : @{/anime/{id}(id=${id})}">Отменить</a></p>
     <th:block th:if="${id != null}">
         <section th:replace="~{image :: edit('anime')}"></section>
-        <section>
-            <h2>Удалить тайтл</h2>
-            <p>Вместе с ним удалятся оценки (<b th:text="${userContent.ratings}"></b>), записи в личных списках (<b th:text="${userContent.listEntries}"></b>), рецензии (<b th:text="${userContent.reviews}"></b>) и комментарии (<b th:text="${userContent.comments}"></b>). Отменить это нельзя.</p>
-            <details>
-                <summary>Удалить тайтл</summary>
-                <form th:action="@{/admin/anime/{id}/delete(id=${id})}" method="post"><button>Да, удалить навсегда</button></form>
-            </details>
-        </section>
+        <section th:replace="~{hiding :: edit('anime', ~{::losses})}"><p th:fragment="losses">Вместе с ним удалятся оценки (<b th:text="${userContent.ratings}"></b>), записи в личных списках (<b th:text="${userContent.listEntries}"></b>), рецензии (<b th:text="${userContent.reviews}"></b>) и комментарии (<b th:text="${userContent.comments}"></b>). Отменить это нельзя.</p></section>
     </th:block>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>

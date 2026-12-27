@@ -35,6 +35,10 @@ public class NewsController {
                        @RequestParam(required = false) Long studio,
                        @RequestParam(defaultValue = "1") int page,
                        Authentication user, Model model) {
+        if (!Access.isAdmin(user) && (person != null && authorService.isHidden(person)
+                || studio != null && studioService.isHidden(studio))) {
+            throw new NotFoundException("News about a hidden record");
+        }
         model.addAttribute("person", person == null ? null : authorService.get(person));
         model.addAttribute("studio", studio == null ? null : studioService.get(studio));
         model.addAttribute("result",
@@ -56,6 +60,7 @@ public class NewsController {
     }
 
     private List<? extends NamedEntity> byName(Collection<? extends NamedEntity> entities) {
-        return entities.stream().sorted(Comparator.comparing(NamedEntity::getName)).toList();
+        return entities.stream().filter(entity -> !entity.isHidden())
+                .sorted(Comparator.comparing(NamedEntity::getName)).toList();
     }
 }

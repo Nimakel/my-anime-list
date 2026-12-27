@@ -1,5 +1,6 @@
 package com.animelist.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -25,6 +26,9 @@ public abstract class NamedEntity implements Illustrated {
     /** Other spellings of the name. */
     private List<String> aliases = new ArrayList<>();
     private Long imageId;
+    /** Only administrators see a hidden record. */
+    @Column(name = "is_hidden")
+    private boolean hidden;
 
     /** Shown when there is no picture. */
     public String getInitials() {

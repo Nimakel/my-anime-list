@@ -13,6 +13,7 @@
             <p><b>Похожие записи уже есть.</b> Проверьте, не дубль ли это:</p>
             <ul>
                 <li th:each="item : ${similar}"><a target="_blank" th:href="@{{path}/{id}(path=${section.path},id=${item.id})}" th:text="${item.name}"></a>
+                    <span class="muted" th:if="${item.hidden}">скрыто</span>
                     <span class="muted" th:unless="${item.aliases.isEmpty()}" th:text="${#strings.listJoin(item.aliases, ', ')}"></span></li>
             </ul>
             <label class="check"><input type="checkbox" name="different" value="true" required> <span th:text="${section.different}"></span></label>
@@ -89,11 +90,7 @@
             <button>Объединить и удалить эту запись</button>
         </form>
     </section>
-    <section th:if="${id != null and !hasWorks}">
-        <h2>Удалить</h2>
-        <p>Эта запись не привязана ни к одному тайтлу.<th:block th:if="${section.kind != 'studios'}"> Комментарии к ней тоже удалятся.</th:block></p>
-        <form th:action="@{{path}/{id}/delete(path=${section.path},id=${id})}" method="post"><button>Удалить запись</button></form>
-    </section>
+    <th:block th:if="${id != null}"><section th:replace="~{hiding :: edit(${section.kind}, ~{::losses})}"><p th:fragment="losses">Запись пропадёт со страниц всех тайтлов<th:block th:if="${section.kind != 'heroes'}"> и новостей</th:block>.<th:block th:if="${section.kind != 'studios'}"> Комментарии к ней и отметки «Избранное» тоже удалятся.</th:block> Отменить это нельзя.</p></section></th:block>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 <script th:src="@{/js/picker.js}"></script>

@@ -69,8 +69,28 @@ public class AnimeServiceImpl implements AnimeService {
     }
 
     @Override
+    public void setHidden(Long id, boolean hidden) {
+        get(id).setHidden(hidden);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Anime> findHidden() {
+        return animeRepository.findAllByHiddenTrueOrderByTitleAscIdAsc();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isHidden(Long id) {
+        return animeRepository.existsByIdAndHiddenTrue(id);
+    }
+
+    @Override
     public void delete(Long id) {
         Anime anime = get(id);
+        if (!anime.isHidden()) {
+            throw new NotFoundException("Only a hidden record can be deleted, ID: " + id);
+        }
         animeRepository.delete(anime);
         animeRepository.flush();
         if (anime.getImageId() != null) {
@@ -101,7 +121,7 @@ public class AnimeServiceImpl implements AnimeService {
 
     @Override
     public List<Anime> findAllWithHeroes() {
-        return animeRepository.findAllByHeroesIsNotEmptyOrderByTitleAscIdAsc();
+        return animeRepository.findAllWithHeroes();
     }
 
     @Override

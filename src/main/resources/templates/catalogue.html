@@ -56,6 +56,7 @@
                 <h1>Каталог</h1>
                 <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/anime/new}">Добавить тайтл</a>
             </div>
+            <th:block th:if="${chosenStudio?.hidden}"><div th:replace="~{hiding :: notice('studios', ${chosenStudio.id})}"></div></th:block>
             <div class="studio" th:if="${chosenStudio}">
                 <img th:if="${chosenStudio.imageId}" th:src="@{/images/{id}(id=${chosenStudio.imageId})}" alt="">
                 <div>
@@ -75,7 +76,7 @@
                         <span class="muted" th:replace="~{layout :: about(${anime})}"></span>
                         <p th:if="${anime.description}" th:text="${anime.description}"></p>
                     </div>
-                    <span class="muted made-by"><span class="mention" th:each="studio : ${anime.studios}"><span th:replace="~{layout :: avatar(${studio}, true)}"></span><span th:text="${studio.name}"></span></span></span>
+                    <span class="muted made-by"><span class="mention" th:each="studio : ${anime.studios}" th:unless="${studio.hidden}"><span th:replace="~{layout :: avatar(${studio}, true)}"></span><span th:text="${studio.name}"></span></span></span>
                     <span class="average" th:if="${averages.containsKey(anime.id)}" th:text="${#numbers.formatDecimal(averages.get(anime.id), 1, 'NONE', 1, 'COMMA')}" title="Средняя оценка"></span>
                 </li>
             </ul>

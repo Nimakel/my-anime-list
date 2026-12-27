@@ -1,12 +1,15 @@
 package com.animelist.controller;
 
 import com.animelist.exception.ImageException;
+import com.animelist.exception.NotFoundException;
+import com.animelist.lib.Access;
 import com.animelist.model.Image;
 import com.animelist.service.ImageService;
 import com.animelist.service.ImageService.Subject;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,7 +28,10 @@ public class ImageController {
     private final ImageService imageService;
 
     @GetMapping("/images/{id}")
-    public ResponseEntity<byte[]> image(@PathVariable Long id) {
+    public ResponseEntity<byte[]> image(@PathVariable Long id, Authentication user) {
+        if (!Access.isAdmin(user) && imageService.isOfHidden(id)) {
+            throw new NotFoundException("The image belongs to a hidden record: " + id);
+        }
         Image image = imageService.get(id);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(image.getContentType()))

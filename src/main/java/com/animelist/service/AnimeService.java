@@ -20,7 +20,17 @@ public interface AnimeService {
 
     Anime update(Long id, Anime anime);
 
-    /** Also deletes the ratings, reviews, comments and list entries of the title. */
+    /** Only administrators see a hidden title. Everything about it stays for its return. */
+    void setHidden(Long id, boolean hidden);
+
+    List<Anime> findHidden();
+
+    boolean isHidden(Long id);
+
+    /**
+     * Deletes a hidden title with its ratings, reviews, comments and list entries.
+     * A title that is not hidden can't be deleted.
+     */
     void delete(Long id);
 
     UserContent countUserContent(Long id);
@@ -31,7 +41,7 @@ public interface AnimeService {
 
     List<Anime> findAllByHeroId(Long id);
 
-    /** Alphabetically, only titles with at least one hero. */
+    /** Alphabetically, only visible titles with at least one visible hero. */
     List<Anime> findAllWithHeroes();
 
     List<Anime> findAllBySeriesId(Long id);

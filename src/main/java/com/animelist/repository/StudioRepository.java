@@ -9,7 +9,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface StudioRepository extends NamedEntityRepository<Studio> {
     @Query("SELECT new com.animelist.repository.NamedEntityRepository$TitleCount("
-            + "s.id, COUNT(DISTINCT a)) FROM Anime a JOIN a.studios s GROUP BY s.id")
+            + "s.id, COUNT(DISTINCT a)) FROM Anime a JOIN a.studios s "
+            + "WHERE a.hidden = FALSE GROUP BY s.id")
     List<TitleCount> countTitles();
 
     @Override
@@ -24,9 +25,4 @@ public interface StudioRepository extends NamedEntityRepository<Studio> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(nativeQuery = true, value = "DELETE FROM animes_studios WHERE studio_id = :id")
     void deleteWorks(Long id);
-
-    @Override
-    @Query(nativeQuery = true,
-            value = "SELECT EXISTS (SELECT 1 FROM animes_studios WHERE studio_id = :id)")
-    boolean hasWorks(Long id);
 }

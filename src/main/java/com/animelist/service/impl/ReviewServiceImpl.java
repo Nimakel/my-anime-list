@@ -47,7 +47,8 @@ public class ReviewServiceImpl implements ReviewService {
     @Transactional(readOnly = true)
     public List<ReviewView> findAllByLogin(String login, boolean withHidden) {
         List<Review> reviews = visible(
-                reviewRepository.findAllByUserLoginOrderByCreatedAtDescIdDesc(login), withHidden);
+                reviewRepository.findAllByUserLoginOrderByCreatedAtDescIdDesc(login), withHidden)
+                .stream().filter(review -> !review.getAnime().isHidden()).toList();
         Map<Long, Integer> scores = ratingRepository.findAllByUserLoginAndAnimeIdIn(login,
                         reviews.stream().map(review -> review.getAnime().getId()).toList()).stream()
                 .collect(Collectors.toMap(rating -> rating.getAnime().getId(), Rating::getScore));

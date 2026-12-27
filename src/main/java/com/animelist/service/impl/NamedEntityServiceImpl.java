@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import lombok.AllArgsConstructor;
@@ -40,6 +41,11 @@ public abstract class NamedEntityServiceImpl<T extends NamedEntity, F extends Na
     public T get(Long id) {
         return repository.findById(id).orElseThrow(() ->
                 new NotFoundException("No person or studio with ID: " + id));
+    }
+
+    @Override
+    public Optional<T> find(Long id) {
+        return repository.findById(id);
     }
 
     @Override
@@ -119,16 +125,38 @@ public abstract class NamedEntityServiceImpl<T extends NamedEntity, F extends Na
         }
         mergeDetails(duplicate, main);
         repository.copyWorks(duplicateId, mainId);
-        delete(duplicateId);
+        remove(duplicateId);
     }
 
     @Override
-    public boolean hasWorks(Long id) {
-        return repository.hasWorks(id);
+    public void setHidden(Long id, boolean hidden) {
+        get(id).setHidden(hidden);
+    }
+
+    @Override
+    public List<T> findVisible() {
+        return repository.findAllByHiddenFalseOrderByNameAscIdAsc();
+    }
+
+    @Override
+    public List<T> findHidden() {
+        return repository.findAllByHiddenTrueOrderByNameAscIdAsc();
+    }
+
+    @Override
+    public boolean isHidden(Long id) {
+        return repository.existsByIdAndHiddenTrue(id);
     }
 
     @Override
     public void delete(Long id) {
+        if (!get(id).isHidden()) {
+            throw new NotFoundException("Only a hidden record can be deleted, ID: " + id);
+        }
+        remove(id);
+    }
+
+    private void remove(Long id) {
         Long imageId = get(id).getImageId();
         repository.deleteWorks(id);
         repository.deleteById(id);

@@ -194,7 +194,14 @@ class ManagementTests {
         mvc.perform(post("/admin/anime/" + id + "/delete").with(csrf()).with(USER))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/admin/anime/" + id + "/delete").with(csrf()).with(ADMIN))
-                .andExpect(redirectedUrl("/"));
+                .andExpect(status().isNotFound());
+        assertThat(animeService.get(id)).isNotNull();
+        animeService.setHidden(id, true);
+        flushAndClear();
+        mvc.perform(get("/admin/anime/" + id).with(ADMIN))
+                .andExpect(content().string(containsString("Да, удалить навсегда")));
+        mvc.perform(post("/admin/anime/" + id + "/delete").with(csrf()).with(ADMIN))
+                .andExpect(redirectedUrl("/admin/hidden"));
         flushAndClear();
         assertThatThrownBy(() -> animeService.get(id)).isInstanceOf(NotFoundException.class);
         assertThat(imageRepository.existsById(image)).isFalse();

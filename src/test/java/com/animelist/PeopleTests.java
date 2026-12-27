@@ -199,7 +199,10 @@ class PeopleTests {
                     .containsExactly("Дубль Вне Транзакции");
         } finally {
             authorService.search("Вне Транзакции")
-                    .forEach(person -> authorService.delete(person.getId()));
+                    .forEach(person -> {
+                        authorService.setHidden(person.getId(), true);
+                        authorService.delete(person.getId());
+                    });
         }
     }
 
@@ -217,15 +220,23 @@ class PeopleTests {
     }
 
     @Test
-    void onlyAdminEditsAndUsedRecordsAreNotDeleted() throws Exception {
+    void onlyAdminEditsAndOnlyHiddenRecordsAreDeleted() throws Exception {
         Author person = person("Нужный Человек");
         anime("Работа", person, Job.DIRECTOR);
         flushAndClear();
         String url = "/admin/people/" + person.getId();
         mvc.perform(get(url).with(USER)).andExpect(status().isForbidden());
         mvc.perform(get("/admin/people/search?q=a").with(USER)).andExpect(status().isForbidden());
-        mvc.perform(post(url + "/delete").with(csrf()).with(ADMIN)).andExpect(status().isOk());
+        mvc.perform(post(url + "/delete").with(csrf()).with(ADMIN))
+                .andExpect(status().isNotFound());
         assertThat(authorService.get(person.getId())).isNotNull();
+
+        authorService.setHidden(person.getId(), true);
+        mvc.perform(post(url + "/delete").with(csrf()).with(ADMIN))
+                .andExpect(redirectedUrl("/admin/hidden"));
+        flushAndClear();
+        assertThat(authorService.find(person.getId())).isEmpty();
+        assertThat(animeService.search("Работа").getFirst().getAuthors()).isEmpty();
     }
 
     @Test

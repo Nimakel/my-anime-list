@@ -38,6 +38,12 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     @Transactional(readOnly = true)
+    public boolean isOfHidden(Long id) {
+        return imageRepository.isOfHidden(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public String getSource(Illustrated owner) {
         return owner.getImageId() == null ? null
                 : imageRepository.findSource(owner.getImageId()).orElse(null);

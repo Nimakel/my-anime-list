@@ -13,14 +13,14 @@ public interface HeroRepository extends NamedEntityRepository<Hero> {
     }
 
     @Query("SELECT new com.animelist.repository.HeroRepository$HeroTitle(h.hero.id, MIN(a.title)) "
-            + "FROM Anime a JOIN a.heroes h GROUP BY h.hero.id")
+            + "FROM Anime a JOIN a.heroes h WHERE a.hidden = FALSE GROUP BY h.hero.id")
     List<HeroTitle> findTitles();
 
     record RoleInTitle(Long heroId, AnimeHero.HeroRole role) {
     }
 
     @Query("SELECT new com.animelist.repository.HeroRepository$RoleInTitle(h.hero.id, h.role) "
-            + "FROM Anime a JOIN a.heroes h WHERE a.id = :animeId")
+            + "FROM Anime a JOIN a.heroes h WHERE a.id = :animeId AND a.hidden = FALSE")
     List<RoleInTitle> findRoles(Long animeId);
 
     @Override
@@ -35,9 +35,4 @@ public interface HeroRepository extends NamedEntityRepository<Hero> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(nativeQuery = true, value = "DELETE FROM animes_heroes WHERE hero_id = :id")
     void deleteWorks(Long id);
-
-    @Override
-    @Query(nativeQuery = true,
-            value = "SELECT EXISTS (SELECT 1 FROM animes_heroes WHERE hero_id = :id)")
-    boolean hasWorks(Long id);
 }

@@ -151,17 +151,22 @@ public class ListImportServiceImpl implements ListImportService {
         ratingRepository.save(rating);
     }
 
-    /** Finds titles by the number on MyAnimeList, and by name when a number is not known. */
+    /**
+     * Finds titles by the number on MyAnimeList, and by name when a number is not known.
+     * Hidden titles are not found.
+     */
     private class Titles {
         private final Map<Long, Anime> byId = animeRepository.findAll().stream()
+                .filter(anime -> !anime.isHidden())
                 .collect(Collectors.toMap(Anime::getId, Function.identity()));
         private final Map<String, Anime> byNumber = new HashMap<>();
         private final Map<String, List<Anime>> byName;
         private final Set<Anime> numbered;
 
         Titles() {
-            animeRepository.findMyAnimeListIds().forEach(link ->
-                    byNumber.put(link.externalId(), byId.get(link.animeId())));
+            animeRepository.findMyAnimeListIds().stream()
+                    .filter(link -> byId.containsKey(link.animeId())).forEach(link ->
+                            byNumber.put(link.externalId(), byId.get(link.animeId())));
             numbered = new HashSet<>(byNumber.values());
             byName = new HashMap<>();
             byId.values().forEach(anime -> Stream.of(anime.getTitle(), anime.getTitleOriginal())

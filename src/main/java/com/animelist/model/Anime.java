@@ -43,6 +43,9 @@ public class Anime implements Illustrated {
     private String titleOriginal;
     private String description;
     private Long imageId;
+    /** Only administrators see a hidden record. */
+    @Column(name = "is_hidden")
+    private boolean hidden;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "series_id")
     private Series series;

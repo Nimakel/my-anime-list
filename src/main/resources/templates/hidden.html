@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Скрытые элементы')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wide">
+    <h1>Скрытые элементы</h1>
+    <p>Их видят только администраторы. Оценки, рецензии, комментарии и записи в списках сохраняются и вернутся вместе с элементом.</p>
+    <nav class="tabs" aria-label="Что показать">
+        <a th:href="@{/admin/hidden}" th:attr="aria-current=${kind == null ? 'page' : null}" th:text="'Все ' + ${total}"></a>
+        <a th:each="group : ${all}" th:href="@{/admin/hidden(kind=${group.key})}" th:attr="aria-current=${group.key == kind ? 'page' : null}" th:text="${group.key.plural} + ' ' + ${group.value.size()}"></a>
+    </nav>
+    <p class="muted" th:if="${kind == null ? total == 0 : all.get(kind).isEmpty()}">Здесь ничего нет. Скрыть элемент можно внизу страницы «Изменить».</p>
+    <ul class="hidden-list">
+        <th:block th:each="group : ${all}" th:if="${kind == null or group.key == kind}">
+        <li th:each="item : ${group.value}">
+            <th:block th:if="${group.key.name() == 'ANIME'}"><div th:replace="~{layout :: cover(${item.entity})}"></div></th:block>
+            <th:block th:unless="${group.key.name() == 'ANIME'}"><div th:replace="~{layout :: portrait(${item.entity}, ${group.key.name() == 'STUDIOS'})}"></div></th:block>
+            <div>
+                <h2><a th:href="@{${group.key.publicPath + item.id}}" th:text="${item.name}"></a></h2>
+                <span class="muted" th:text="${group.key.label}"></span>
+                <div class="actions">
+                    <form th:action="@{/admin/{path}/{id}/hidden(path=${group.key.path},id=${item.id})}" method="post">
+                        <input type="hidden" name="list" value="true">
+                        <button class="link" name="hidden" value="false">Вернуть на сайт</button>
+                    </form>
+                    <a th:href="@{/admin/{path}/{id}(path=${group.key.path},id=${item.id})}">Изменить</a>
+                    <a th:href="@{/admin/{path}/{id}(path=${group.key.path},id=${item.id})} + '#hiding'">Удалить навсегда</a>
+                </div>
+            </div>
+        </li>
+        </th:block>
+    </ul>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
