@@ -205,3 +205,10 @@ main.article { width: min(100% - 32px, 760px); }
 .article .picture { max-width: 100%; }
 .linked { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .studio a + a { margin-left: 14px; }
+
+.top-list > li { grid-template-columns: 44px 84px minmax(0, 1fr); }
+.top-list .place { font-size: 22px; font-weight: 600; text-align: right; }
+@media (max-width: 600px) {
+    .top-list > li { grid-template-columns: 34px 64px minmax(0, 1fr); gap: 12px; }
+    .top-list .place { font-size: 18px; }
+}

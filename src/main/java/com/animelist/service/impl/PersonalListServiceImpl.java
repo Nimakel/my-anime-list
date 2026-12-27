@@ -4,6 +4,7 @@ import com.animelist.dto.request.ListFilter;
 import com.animelist.dto.response.ListEntry;
 import com.animelist.dto.response.Profile;
 import com.animelist.dto.response.RatingSummary;
+import com.animelist.dto.response.TopEntry;
 import com.animelist.exception.ListRuleException;
 import com.animelist.exception.NotFoundException;
 import com.animelist.model.Anime;
@@ -16,6 +17,7 @@ import com.animelist.repository.RatingRepository;
 import com.animelist.repository.UserRepository;
 import com.animelist.service.AnimeService;
 import com.animelist.service.PersonalListService;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Comparator;
@@ -80,6 +82,12 @@ public class PersonalListServiceImpl implements PersonalListService {
     @Transactional(readOnly = true)
     public RatingSummary getRatingSummary(Long animeId) {
         return ratingRepository.getSummary(animeId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TopEntry> getTop() {
+        return ratingRepository.findTop(TOP_EXTRA_VOTES, Limit.of(TOP_SIZE));
     }
 
     @Override

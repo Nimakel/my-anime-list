@@ -1,7 +1,9 @@
 package com.animelist.repository;
 
 import com.animelist.dto.response.RatingSummary;
+import com.animelist.dto.response.TopEntry;
 import com.animelist.model.Rating;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -24,4 +26,16 @@ public interface RatingRepository extends JpaRepository<Rating, Long> {
     @Query("SELECT new com.animelist.dto.response.RatingSummary(AVG(r.score), COUNT(r)) "
             + "FROM Rating r WHERE r.anime.id = :animeId")
     RatingSummary getSummary(Long animeId);
+
+    /**
+     * Every title gets extraVotes imaginary votes equal to the average of the whole site,
+     * so a single high score doesn't beat many good ones.
+     */
+    @Query("SELECT new com.animelist.dto.response.TopEntry(a, AVG(r.score), COUNT(r), "
+            + "(SUM(r.score) + :extraVotes * (SELECT AVG(x.score) FROM Rating x)) "
+            + "/ (COUNT(r) + :extraVotes)) "
+            + "FROM Rating r JOIN r.anime a GROUP BY a "
+            + "ORDER BY (SUM(r.score) + :extraVotes * (SELECT AVG(x.score) FROM Rating x)) "
+            + "/ (COUNT(r) + :extraVotes) DESC, COUNT(r) DESC, a.title, a.id")
+    List<TopEntry> findTop(double extraVotes, Limit limit);
 }
