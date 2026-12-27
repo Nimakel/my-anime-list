@@ -12,9 +12,9 @@
     <dl th:unless="${people.isEmpty() and studios.isEmpty()}">
         <dt>Связано с</dt>
         <dd>
-            <ul class="linked">
-                <li th:each="person : ${people}"><a th:href="@{/people/{id}(id=${person.id})}" th:text="${person.name}"></a></li>
-                <li th:each="studio : ${studios}"><a th:href="@{/(studio=${studio.id})}" th:text="${studio.name}"></a></li>
+            <ul class="mentions">
+                <li th:each="person : ${people}"><a th:replace="~{layout :: person(${person})}"></a></li>
+                <li th:each="studio : ${studios}"><a th:replace="~{layout :: studio(${studio})}"></a></li>
             </ul>
         </dd>
     </dl>

@@ -1,5 +1,5 @@
 /* «Полки»: big covers in rows, everything else on rounded cards. */
-:root { --font: "Onest"; --heading-font: "Onest"; --cover-radius: 18px; }
+:root { --font: "Onest"; --heading-font: "Onest"; --cover-radius: 18px; --avatar-radius: 50%; --thumb-radius: 8px; }
 h1 { font-size: clamp(32px, 5vw, 58px); line-height: 1.05; letter-spacing: -.02em; }
 h2 { font-size: 26px; font-weight: 700; }
 button, .button, input, select, .average { border-radius: 99px; }

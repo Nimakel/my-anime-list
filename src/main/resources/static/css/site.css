@@ -16,6 +16,8 @@ nav { display: flex; flex-wrap: wrap; gap: 0 4px; align-items: center; }
 .top nav a, .menu summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 500; text-decoration: none; }
 .top nav a:hover, .menu summary:hover { text-decoration: underline; text-underline-offset: 6px; }
 .account { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: center; }
+.theme button { width: 44px; padding: 0; justify-content: center; }
+.account .theme { margin-right: -8px; }
 .palette { gap: 10px; }
 .palette i { width: 40px; height: 18px; border-radius: 4px; background: var(--strip); }
 .menu { position: relative; }
@@ -26,10 +28,11 @@ nav { display: flex; flex-wrap: wrap; gap: 0 4px; align-items: center; }
 .menu form { display: grid; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); }
 .menu form p { margin: 0; }
 @media (max-width: 760px) {
-    .brand { flex: 1; }
+    .brand { flex: 1; font-size: 18px; white-space: nowrap; }
     .top nav { order: 3; flex-basis: 100%; margin-inline: -8px; }
     .top nav a, .menu summary { padding: 0 8px; }
-    .account { gap: 0 12px; }
+    .account { gap: 0 10px; }
+    .palette i { width: 26px; }
     .palette { font-size: 0; gap: 0; padding: 8px 12px; }
 }
 
@@ -103,6 +106,30 @@ dd { margin: 0; font-weight: 500; }
 
 .names { list-style: none; margin: 0; padding: 0; columns: 260px; column-gap: 32px; }
 .names a { display: block; padding-block: 8px; break-inside: avoid; }
+.mentions { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.mention { display: flex; gap: 10px; align-items: center; min-height: 44px; line-height: 1.25; text-decoration: none; }
+.mention b { font-weight: 500; overflow-wrap: anywhere; }
+a.mention:hover b { text-decoration: underline; }
+.mention .cover { flex: none; width: 34px; border-radius: var(--thumb-radius); }
+.avatar { flex: none; width: 44px; height: 44px; display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; border-radius: var(--avatar-radius); font-weight: 700; line-height: 1; }
+.avatar.logo { width: 60px; height: 38px; border-radius: var(--thumb-radius); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.tint0 { background: var(--c1); color: var(--on1); }
+.tint1 { background: var(--c2); color: var(--on2); }
+.tint2 { background: var(--c3); color: var(--on3); }
+.tint3 { background: var(--c4); color: var(--on4); }
+.cover[class*=tint] { display: grid; grid-template: 100% / 100%; place-items: center; container-type: inline-size; font-weight: 700; }
+.cover[class*=tint] span { font-size: 34cqw; }
+.cover[class*=tint] img { object-position: 50% 20%; }
+.cover.logo { aspect-ratio: 8 / 5; }
+/* Logos are drawn for a white page. */
+.logo.filled { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.logo img, .cover.logo img { padding: 8%; object-fit: contain; object-position: center; }
+.cards.logos { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(150px, 14vw)), 1fr)); }
+.rated li { display: flex; gap: 12px; align-items: center; break-inside: avoid; }
+.rated .mention { padding-block: 6px; }
+dt:has(+ dd > .mentions) { padding-top: 10px; }
+.related { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-bottom: 16px; }
 .jobs { list-style: none; margin: 4px 0 0; padding: 0; font-size: 15px; font-weight: 500; }
 
 .picker { display: grid; gap: 6px; }
@@ -151,7 +178,7 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
 .favorites { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px 32px; }
 .favorites ul { list-style: none; margin: 0; padding: 0; }
-.favorites a { display: block; padding-block: 8px; overflow-wrap: anywhere; }
+.favorites a { padding-block: 6px; }
 #favorites { margin-block: 32px 40px; }
 h3 { font-size: 16px; margin: 0; color: var(--muted); font-weight: 500; }
 
@@ -206,7 +233,6 @@ input[type=file]::file-selector-button { font: inherit; font-weight: 600; color:
 main.article { width: min(100% - 32px, 760px); }
 .article h1, .article .description { overflow-wrap: anywhere; }
 .article .picture { max-width: 100%; }
-.linked { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .studio a + a { margin-left: 14px; }
 
 .top-list > li { grid-template-columns: 44px 84px minmax(0, 1fr); }

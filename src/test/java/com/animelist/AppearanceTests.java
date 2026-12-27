@@ -101,6 +101,19 @@ class AppearanceTests {
     }
 
     @Test
+    void headerSwitchReturnsToTheSamePage() throws Exception {
+        mvc.perform(post("/appearance").with(csrf()).with(PAINTER).param("dark", "true")
+                        .param("back", "true").header("Referer", "http://localhost/top?x=1"))
+                .andExpect(redirectedUrl("/top?x=1"));
+        mvc.perform(get("/top").with(PAINTER))
+                .andExpect(content().string(containsString("/css/palette/227-dark.css")))
+                .andExpect(content().string(containsString("Включить светлую тему")));
+        mvc.perform(post("/appearance").with(csrf()).with(PAINTER).param("dark", "false")
+                        .param("back", "true").header("Referer", "https://evil.example//x.example"))
+                .andExpect(redirectedUrl("/"));
+    }
+
+    @Test
     void pageListsPalettesOfOneSize() throws Exception {
         mvc.perform(get("/appearance").with(PAINTER))
                 .andExpect(content().string(containsString("value=\"227\"")))

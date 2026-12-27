@@ -41,6 +41,15 @@
         </nav>
         <div class="account" sec:authorize="isAuthenticated()">
             <th:block sec:authorize="hasAnyAuthority('USER', 'ADMIN')">
+                <form class="theme" th:action="@{/appearance}" method="post">
+                    <button name="dark" th:value="${!appearance.dark()}" th:title="${appearance.dark()} ? 'Включить светлую тему' : 'Включить тёмную тему'" th:aria-label="${appearance.dark()} ? 'Включить светлую тему' : 'Включить тёмную тему'">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path th:unless="${appearance.dark()}" d="M17 12.2A7.5 7.5 0 0 1 7.8 3a7.5 7.5 0 1 0 9.2 9.2Z"></path>
+                            <path th:if="${appearance.dark()}" d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6 16 16M4 16l1.4-1.4M14.6 5.4 16 4M13.5 10a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z"></path>
+                        </svg>
+                    </button>
+                    <input type="hidden" name="back" value="true">
+                </form>
                 <a class="button palette" th:href="@{/appearance}" data-appearance><i aria-hidden="true"></i>Внешний вид</a>
                 <a th:href="@{/users/{login}(login=${#authentication.name})}" title="Мой список и избранное" th:text="${#authentication.name}"></a>
                 <form th:action="@{/logout}" method="post"><button class="link">Выйти</button></form>
@@ -53,21 +62,32 @@
     Данные каталога: <a href="https://github.com/manami-project/anime-offline-database">anime-offline-database</a>
     (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>) и
     <a href="https://www.wikidata.org/">Wikidata</a> (CC0), с правками.
+    Фотографии людей и логотипы студий: <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>,
+    автор и лицензия указаны под изображением на странице человека или студии.
     Палитры: Санзо Вада, «Словарь сочетаний цветов»
     (<a href="https://github.com/mattdesl/dictionary-of-colour-combinations">набор данных</a>, MIT).
 </footer>
 <form th:fragment="favorite(path, id)" th:action="@{/{path}/{id}/favorite(path=${path},id=${id})}" method="post">
     <button name="favorite" th:value="${!favorite}" th:text="${favorite} ? '★ Убрать из избранного' : '☆ В избранное'"></button>
 </form>
+<!--/* People, characters and studios: the picture, or the first letters of the name when there is none. */-->
+<div th:fragment="portrait(item, logo)" class="cover" aria-hidden="true" th:classappend="'tint' + ${item.id % 4} + ${logo ? ' logo' : ''} + ${item.imageId != null ? ' filled' : ''}">
+    <img th:if="${item.imageId}" th:src="@{/images/{id}(id=${item.imageId})}" loading="lazy" alt="">
+    <span th:unless="${item.imageId}" th:text="${item.initials}"></span>
+</div>
+<span th:fragment="avatar(item, logo)" class="avatar" aria-hidden="true" th:classappend="'tint' + ${item.id % 4} + ${logo ? ' logo' : ''} + ${item.imageId != null ? ' filled' : ''}"><img th:if="${item.imageId}" th:src="@{/images/{id}(id=${item.imageId})}" loading="lazy" alt=""><th:block th:unless="${item.imageId}" th:text="${item.initials}"></th:block></span>
+<!--/* A name with its picture, wherever a page refers to someone or something. */-->
+<a th:fragment="person(item)" class="mention" th:href="@{/people/{id}(id=${item.id})}"><span th:replace="~{layout :: avatar(${item}, false)}"></span><b th:text="${item.name}"></b></a>
+<a th:fragment="heroName(item)" class="mention" th:href="@{/heroes/{id}(id=${item.id})}"><span th:replace="~{layout :: avatar(${item}, false)}"></span><b th:text="${item.name}"></b></a>
+<a th:fragment="studio(item)" class="mention" th:href="@{/(studio=${item.id})}"><span th:replace="~{layout :: avatar(${item}, true)}"></span><b th:text="${item.name}"></b></a>
+<a th:fragment="titleName(anime)" class="mention" th:href="@{/anime/{id}(id=${anime.id})}"><div th:replace="~{layout :: cover(${anime})}"></div><b th:text="${anime.title}"></b></a>
 <!--/* The picture, or a drawing from site.css when there is none. Seasons of one series share a drawing. */-->
 <div th:fragment="cover(anime)" class="cover" aria-hidden="true"
      th:classappend="${'c' + (anime.series != null ? anime.series.id * 5 + 3 : anime.id) % 8}">
     <img th:if="${anime.imageId}" th:src="@{/images/{id}(id=${anime.imageId})}" loading="lazy" alt="">
 </div>
 <a th:fragment="hero(hero, note)" class="card" th:href="@{/heroes/{id}(id=${hero.id})}">
-    <div class="cover" aria-hidden="true" th:classappend="${'c' + hero.id % 8}">
-        <img th:if="${hero.imageId}" th:src="@{/images/{id}(id=${hero.imageId})}" loading="lazy" alt="">
-    </div>
+    <div th:replace="~{layout :: portrait(${hero}, false)}"></div>
     <b th:text="${hero.name}"></b>
     <span class="muted" th:if="${note}" th:text="${note}"></span>
 </a>

@@ -23,8 +23,19 @@
             [...content().querySelectorAll(`[name="${name}"]`)]
                 .find(button => button.value === value)?.focus({preventScroll: true});
         }
-        document.getElementById('colours').href = page.getElementById('colours').href;
+        applyColours(page);
         prepare();
+    }
+
+    function applyColours(page) {
+        document.getElementById('colours').href = page.getElementById('colours').href;
+        const old = document.querySelector('.theme');
+        const focused = old.contains(document.activeElement);
+        const fresh = document.adoptNode(page.querySelector('.theme'));
+        old.replaceWith(fresh);
+        if (focused) {
+            fresh.querySelector('button').focus();
+        }
     }
 
     function prepare() {
@@ -86,12 +97,19 @@
     document.addEventListener('submit', event => {
         const form = event.target;
         const button = event.submitter;
-        if (!form.closest('#appearance') || !button) {
+        const quick = form.matches('.theme');
+        if (!quick && !form.closest('#appearance') || !button) {
             return;
         }
         event.preventDefault();
-        load(form.action, {method: 'POST', body: new URLSearchParams(new FormData(form, button))})
+        const data = new URLSearchParams(new FormData(form, button));
+        data.delete('back');
+        load(form.action, {method: 'POST', body: data})
             .then(page => {
+                if (quick && !content()) {
+                    applyColours(page);
+                    return;
+                }
                 // Another look has other page markup, so the page is needed again.
                 if (button.name === 'look') {
                     sessionStorage.setItem(REOPEN, panel?.open ? 'yes' : '');
@@ -101,6 +119,10 @@
                 }
             })
             .catch(() => {
+                if (!content()) {
+                    form.submit();
+                    return;
+                }
                 const problem = document.createElement('p');
                 problem.className = 'bad';
                 problem.setAttribute('role', 'alert');

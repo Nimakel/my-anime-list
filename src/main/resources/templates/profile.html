@@ -21,19 +21,19 @@
             <div th:unless="${favorites.titles.isEmpty()}">
                 <h3>Тайтлы</h3>
                 <ul>
-                    <li th:each="item : ${favorites.titles}"><a th:href="@{/anime/{id}(id=${item.id})}" th:text="${item.title}"></a></li>
+                    <li th:each="item : ${favorites.titles}"><a th:replace="~{layout :: titleName(${item})}"></a></li>
                 </ul>
             </div>
             <div th:unless="${favorites.people.isEmpty()}">
                 <h3>Люди</h3>
                 <ul>
-                    <li th:each="item : ${favorites.people}"><a th:href="@{/people/{id}(id=${item.id})}" th:text="${item.name}"></a></li>
+                    <li th:each="item : ${favorites.people}"><a th:replace="~{layout :: person(${item})}"></a></li>
                 </ul>
             </div>
             <div th:unless="${favorites.heroes.isEmpty()}">
                 <h3>Персонажи</h3>
                 <ul>
-                    <li th:each="item : ${favorites.heroes}"><a th:href="@{/heroes/{id}(id=${item.id})}" th:text="${item.name}"></a></li>
+                    <li th:each="item : ${favorites.heroes}"><a th:replace="~{layout :: heroName(${item})}"></a></li>
                 </ul>
             </div>
         </div>
@@ -77,8 +77,8 @@
     </ul>
     <section th:unless="${profile.otherRatings.isEmpty()}">
         <h2>Оценки вне списка</h2>
-        <ul class="names">
-            <li th:each="rating : ${profile.otherRatings}"><a th:href="@{/anime/{id}(id=${rating.anime.id})}"><span th:text="${rating.anime.title}"></span> <b th:text="${rating.score}"></b></a></li>
+        <ul class="names rated">
+            <li th:each="rating : ${profile.otherRatings}"><a th:replace="~{layout :: titleName(${rating.anime})}"></a> <b class="mark" th:text="${rating.score}"></b></li>
         </ul>
     </section>
     <section id="reviews" th:unless="${reviews.isEmpty()}">
