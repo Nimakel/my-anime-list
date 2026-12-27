@@ -4,7 +4,9 @@ import com.animelist.dto.request.ListFilter;
 import com.animelist.dto.response.ListEntry;
 import com.animelist.dto.response.Profile;
 import com.animelist.dto.response.RatingSummary;
+import com.animelist.dto.response.TopEntry;
 import com.animelist.model.Order;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -12,6 +14,9 @@ import java.util.Optional;
  * {@link com.animelist.exception.ListRuleException}.
  */
 public interface PersonalListService {
+    int TOP_SIZE = 100;
+    /** How many votes a title needs for its own average to weigh half of its place in the top. */
+    int TOP_EXTRA_VOTES = 5;
     int MAX_NOTE_LENGTH = 2000;
 
     /** Private notes are included only when withPrivateNotes is true. */
@@ -23,6 +28,9 @@ public interface PersonalListService {
     Optional<Integer> findScore(String login, Long animeId);
 
     RatingSummary getRatingSummary(Long animeId);
+
+    /** The best rated titles, taking the number of votes into account. */
+    List<TopEntry> getTop();
 
     /** Adds the title to the list when it isn't there. Completed marks all episodes. */
     void setStatus(String login, Long animeId, Order.ListStatus status);

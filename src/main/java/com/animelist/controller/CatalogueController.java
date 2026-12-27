@@ -63,6 +63,12 @@ public class CatalogueController {
         return "catalogue";
     }
 
+    @GetMapping("/top")
+    public String top(Model model) {
+        model.addAttribute("top", listService.getTop());
+        return "top";
+    }
+
     @GetMapping("/anime/{id}")
     public String title(@PathVariable Long id,
                         @RequestParam(required = false) Review.ReviewType reviews,

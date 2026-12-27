@@ -17,6 +17,7 @@
         <a class="brand" th:href="@{/}">Вики аниме</a>
         <nav sec:authorize="isAuthenticated()" aria-label="Сайт">
             <a th:href="@{/}">Каталог</a>
+            <a th:href="@{/top}">Топ 100</a>
             <a th:href="@{/news}">Новости</a>
             <a th:href="@{/people}">Люди</a>
             <a th:href="@{/heroes}">Персонажи</a>
