@@ -27,10 +27,12 @@ public interface Post {
 
     Instant getCreatedAt();
 
-    /** Null when the comment is about a person. */
+    /** One of the three IDs is set: what the post is about. */
     Long getAnimeId();
 
     Long getPersonId();
+
+    Long getHeroId();
 
     String getSubject();
 }

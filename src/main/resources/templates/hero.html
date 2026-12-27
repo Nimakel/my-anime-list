@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head(${hero.name})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wide">
+    <div th:class="${hero.imageId} ? 'title'">
+        <div th:if="${hero.imageId}">
+            <img class="picture" th:src="@{/images/{id}(id=${hero.imageId})}" th:alt="${hero.name}">
+            <p th:replace="~{image :: source}"></p>
+        </div>
+        <div>
+            <div class="heading">
+                <h1 th:text="${hero.name}"></h1>
+                <div class="buttons">
+                    <form th:replace="~{layout :: favorite('heroes', ${hero.id})}"></form>
+                    <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/heroes/{id}(id=${hero.id})}">Изменить</a>
+                </div>
+            </div>
+            <p class="muted" th:unless="${hero.aliases.isEmpty()}" th:text="'Другие написания: ' + ${#strings.listJoin(hero.aliases, ', ')}"></p>
+            <p class="description" th:if="${hero.description}" th:text="${hero.description}"></p>
+            <div class="life" th:if="${hero.lifeStatus}">
+                <p>Жив или мёртв?</p>
+                <details><summary class="button">Спойлер</summary><p><b th:text="${hero.lifeStatus.label}"></b></p></details>
+            </div>
+        </div>
+    </div>
+    <h2>Появляется в тайтлах</h2>
+    <p class="muted" th:if="${appearances.isEmpty()}">Герой пока не привязан ни к одному тайтлу.</p>
+    <ul class="cards">
+        <li th:each="item : ${appearances}">
+            <a th:replace="~{layout :: card(${item.anime}, null)}"></a>
+            <p class="jobs" th:text="${item.role.label}"></p>
+        </li>
+    </ul>
+    <section th:replace="~{comments :: comments('heroes', ${hero.id})}"></section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class PeopleEditController extends NameEditController<Author, PersonForm> {
     public PeopleEditController(AuthorService authorService, ImageService imageService) {
         super(authorService, imageService, new Section("/admin/people", "/people/", "/people", "Новый человек",
-                "Изменить страницу человека", "Имя", "Это другой человек", true));
+                "Изменить страницу человека", "Имя", "Это другой человек", "people"));
     }
 
     @ModelAttribute("jobs")

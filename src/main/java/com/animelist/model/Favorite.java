@@ -14,7 +14,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Something a user marked as a favorite: exactly one of the title and the person is set.
+ * Something a user marked as a favorite: exactly one of the title, the person and the hero is set.
  */
 @Entity
 @Getter
@@ -33,6 +33,9 @@ public class Favorite {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "author_id")
     private Author person;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hero_id")
+    private Hero hero;
     @CreationTimestamp
     private Instant createdAt;
 }

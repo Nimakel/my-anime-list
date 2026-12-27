@@ -6,6 +6,7 @@ import com.animelist.dto.response.ReviewView;
 import com.animelist.lib.Access;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
+import com.animelist.model.AnimeHero;
 import com.animelist.model.Order;
 import com.animelist.model.Review;
 import com.animelist.model.Studio;
@@ -81,6 +82,10 @@ public class CatalogueController {
                 .sorted(Comparator.comparing(a -> a.getAuthor().getName()))
                 .collect(Collectors.groupingBy(AnimeAuthor::getJob, TreeMap::new,
                         Collectors.mapping(AnimeAuthor::getAuthor, Collectors.toList()))));
+        model.addAttribute("heroes", anime.getHeroes().stream()
+                .sorted(Comparator.comparing(h -> h.getHero().getName()))
+                .collect(Collectors.groupingBy(AnimeHero::getRole, TreeMap::new,
+                        Collectors.mapping(AnimeHero::getHero, Collectors.toList()))));
         model.addAttribute("seasons", anime.getSeries() == null ? List.of()
                 : animeService.findAllBySeriesId(anime.getSeries().getId()));
         return "anime";

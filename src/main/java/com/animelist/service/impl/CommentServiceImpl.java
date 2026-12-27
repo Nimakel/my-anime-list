@@ -7,6 +7,7 @@ import com.animelist.repository.UserRepository;
 import com.animelist.service.AnimeService;
 import com.animelist.service.AuthorService;
 import com.animelist.service.CommentService;
+import com.animelist.service.HeroService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -20,10 +21,17 @@ public class CommentServiceImpl implements CommentService {
     private final UserRepository userRepository;
     private final AuthorService authorService;
     private final AnimeService animeService;
+    private final HeroService heroService;
 
     @Override
     public List<Comment> findAllByPersonId(Long personId, boolean withHidden) {
         return visible(commentRepository.findAllByPersonIdOrderByCreatedAtDescIdDesc(personId),
+                withHidden);
+    }
+
+    @Override
+    public List<Comment> findAllByHeroId(Long heroId, boolean withHidden) {
+        return visible(commentRepository.findAllByHeroIdOrderByCreatedAtDescIdDesc(heroId),
                 withHidden);
     }
 
@@ -37,6 +45,13 @@ public class CommentServiceImpl implements CommentService {
     public Comment addToPerson(Long personId, String login, String text, boolean spoiler) {
         Comment comment = new Comment();
         comment.setPerson(authorService.get(personId));
+        return add(comment, login, text, spoiler);
+    }
+
+    @Override
+    public Comment addToHero(Long heroId, String login, String text, boolean spoiler) {
+        Comment comment = new Comment();
+        comment.setHero(heroService.get(heroId));
         return add(comment, login, text, spoiler);
     }
 

@@ -48,6 +48,7 @@ public class AnimeServiceImpl implements AnimeService {
         reference.setReleaseSeason(anime.getReleaseSeason());
         reference.setStudios(anime.getStudios());
         reference.setAuthors(anime.getAuthors());
+        reference.setHeroes(anime.getHeroes());
         return animeRepository.save(reference);
     }
 
@@ -75,6 +76,11 @@ public class AnimeServiceImpl implements AnimeService {
     @Override
     public List<Anime> findAllByAuthorId(Long id) {
         return animeRepository.findAllByAuthorId(id);
+    }
+
+    @Override
+    public List<Anime> findAllByHeroId(Long id) {
+        return animeRepository.findAllByHeroId(id);
     }
 
     @Override

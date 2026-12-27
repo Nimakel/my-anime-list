@@ -55,6 +55,15 @@
             <dd><th:block th:each="author, i : ${job.value}"><a th:href="@{/people/{id}(id=${author.id})}" th:text="${author.name}"></a><th:block th:unless="${i.last}">, </th:block></th:block></dd></th:block>
         </dl>
     </section>
+    <section id="heroes" th:unless="${heroes.isEmpty()}">
+        <h2>Герои</h2>
+        <th:block th:each="role : ${heroes}">
+            <h3 th:text="${role.value.size() > 1 ? role.key.plural : role.key.label}"></h3>
+            <ul class="cards heroes">
+                <li th:each="hero : ${role.value}"><a th:replace="~{layout :: hero(${hero}, null)}"></a></li>
+            </ul>
+        </th:block>
+    </section>
     <section th:if="${seasons.size() > 1}">
         <h2>Хронология</h2>
         <ol class="cards">

@@ -26,4 +26,11 @@ public class FavoriteController {
         favoriteService.setFavoritePerson(principal.getName(), id, favorite);
         return "redirect:/people/" + id;
     }
+
+    @PostMapping("/heroes/{id}/favorite")
+    public String hero(@PathVariable Long id, @RequestParam boolean favorite,
+                       Principal principal) {
+        favoriteService.setFavoriteHero(principal.getName(), id, favorite);
+        return "redirect:/heroes/" + id;
+    }
 }

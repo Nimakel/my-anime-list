@@ -59,6 +59,9 @@ public class Anime implements Illustrated {
     @ElementCollection
     @CollectionTable(name = "animes_authors", joinColumns = @JoinColumn(name = "anime_id"))
     private Set<AnimeAuthor> authors = new HashSet<>();
+    @ElementCollection
+    @CollectionTable(name = "animes_heroes", joinColumns = @JoinColumn(name = "anime_id"))
+    private Set<AnimeHero> heroes = new HashSet<>();
     @ManyToMany
     @JoinTable(name = "animes_studios",
             joinColumns = @JoinColumn(name = "anime_id"),

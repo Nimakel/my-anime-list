@@ -65,6 +65,21 @@
                 <p class="muted" role="status"></p>
             </div>
         </th:block>
+        <th:block th:each="role : ${roles}">
+            <div class="picker" th:data-name="${'heroes[' + role + ']'}" th:data-url="@{/admin/heroes}">
+                <label th:for="${'heroes-' + role}" th:text="${role.plural}"></label>
+                <ul class="chips">
+                    <li th:each="item : ${form.heroes.get(role)}" th:if="${heroes.containsKey(item)}">
+                        <span th:text="${heroes.get(item)}"></span>
+                        <input type="hidden" th:name="${'heroes[' + role + ']'}" th:value="${item}">
+                        <button type="button" data-remove th:aria-label="'Убрать: ' + ${heroes.get(item)}">×</button>
+                    </li>
+                </ul>
+                <input th:id="${'heroes-' + role}" type="search" autocomplete="off" placeholder="Начните вводить">
+                <ul class="found"></ul>
+                <p class="muted" role="status"></p>
+            </div>
+        </th:block>
         <button class="main">Сохранить</button>
     </form>
     <p><a th:href="${id == null} ? @{/} : @{/anime/{id}(id=${id})}">Отменить</a></p>

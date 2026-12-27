@@ -1,4 +1,4 @@
-// Picks existing people or studios by name. New ones are created on their own page.
+// Picks existing people, heroes or studios by name. New ones are created on their own page.
 document.querySelectorAll('.picker').forEach(picker => {
     const {name, url, single} = picker.dataset;
     const input = picker.querySelector('input[type=search]');
