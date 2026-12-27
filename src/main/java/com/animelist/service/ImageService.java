@@ -9,7 +9,7 @@ public interface ImageService {
 
     /** What can have a picture. The names are parts of page addresses. */
     enum Subject {
-        ANIME, PEOPLE, STUDIOS
+        ANIME, PEOPLE, HEROES, STUDIOS
     }
 
     Image get(Long id);

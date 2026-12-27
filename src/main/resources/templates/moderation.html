@@ -20,7 +20,7 @@
         <li th:each="post : ${result.content}">
             <p><a th:href="@{/users/{login}(login=${post.login})}"><b th:text="${post.login}"></b></a>,
                 <span th:text="${post.kind == 'REVIEW'} ? 'рецензия' : 'комментарий'"></span>:
-                <a th:href="${post.animeId != null} ? @{/anime/{id}(id=${post.animeId})} + ${post.kind == 'REVIEW' ? '#reviews' : '#comments'} : @{/people/{id}(id=${post.personId})} + '#comments'" th:text="${post.subject}"></a>
+                <a th:href="${post.animeId != null} ? @{/anime/{id}(id=${post.animeId})} + ${post.kind == 'REVIEW' ? '#reviews' : '#comments'} : (${post.heroId != null} ? @{/heroes/{id}(id=${post.heroId})} : @{/people/{id}(id=${post.personId})}) + '#comments'" th:text="${post.subject}"></a>
                 <span class="muted" th:text="${dates.format(post.createdAt)}"></span></p>
             <p th:if="${post.type != null or post.spoiler or post.hidden}"><span class="type" th:if="${post.type}" th:classappend="${#strings.toLowerCase(post.type)}" th:text="${post.type.label}"></span>
                 <span class="muted" th:if="${post.spoiler}">Спойлер</span>

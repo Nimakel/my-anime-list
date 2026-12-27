@@ -9,6 +9,7 @@ import com.animelist.repository.UserRepository;
 import com.animelist.service.AnimeService;
 import com.animelist.service.AuthorService;
 import com.animelist.service.FavoriteService;
+import com.animelist.service.HeroService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -25,6 +26,7 @@ public class FavoriteServiceImpl implements FavoriteService {
     private final UserRepository userRepository;
     private final AnimeService animeService;
     private final AuthorService authorService;
+    private final HeroService heroService;
 
     @Override
     @Transactional(readOnly = true)
@@ -32,7 +34,8 @@ public class FavoriteServiceImpl implements FavoriteService {
         List<Favorite> all = favoriteRepository.findAllByUserLoginOrderByCreatedAtDescIdDesc(login);
         return new Favorites(
                 all.stream().map(Favorite::getAnime).filter(Objects::nonNull).toList(),
-                all.stream().map(Favorite::getPerson).filter(Objects::nonNull).toList());
+                all.stream().map(Favorite::getPerson).filter(Objects::nonNull).toList(),
+                all.stream().map(Favorite::getHero).filter(Objects::nonNull).toList());
     }
 
     @Override
@@ -48,6 +51,12 @@ public class FavoriteServiceImpl implements FavoriteService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean isFavoriteHero(String login, Long heroId) {
+        return favoriteRepository.findByUserLoginAndHeroId(login, heroId).isPresent();
+    }
+
+    @Override
     public void setFavoriteTitle(String login, Long animeId, boolean favorite) {
         User user = lock(login);
         change(user, favoriteRepository.findByUserLoginAndAnimeId(login, animeId), favorite,
@@ -59,6 +68,13 @@ public class FavoriteServiceImpl implements FavoriteService {
         User user = lock(login);
         change(user, favoriteRepository.findByUserLoginAndPersonId(login, personId), favorite,
                 created -> created.setPerson(authorService.get(personId)));
+    }
+
+    @Override
+    public void setFavoriteHero(String login, Long heroId, boolean favorite) {
+        User user = lock(login);
+        change(user, favoriteRepository.findByUserLoginAndHeroId(login, heroId), favorite,
+                created -> created.setHero(heroService.get(heroId)));
     }
 
     private void change(User user, Optional<Favorite> existing, boolean favorite,

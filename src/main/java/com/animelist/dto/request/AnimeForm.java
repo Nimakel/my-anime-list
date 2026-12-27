@@ -2,6 +2,7 @@ package com.animelist.dto.request;
 
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
+import com.animelist.model.AnimeHero;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -15,7 +16,7 @@ import java.util.Map;
 import lombok.Data;
 
 /**
- * The administrator's form. Studios and authors are IDs of existing records.
+ * The administrator's form. Studios, authors and heroes are IDs of existing records.
  */
 @Data
 public class AnimeForm {
@@ -46,6 +47,7 @@ public class AnimeForm {
     private Integer seriesPosition;
     private List<Long> studios = new ArrayList<>();
     private Map<AnimeAuthor.Job, List<Long>> authors = new EnumMap<>(AnimeAuthor.Job.class);
+    private Map<AnimeHero.HeroRole, List<Long>> heroes = new EnumMap<>(AnimeHero.HeroRole.class);
 
     @AssertTrue(message = "Вышло серий не может быть больше, чем всего.")
     public boolean isEpisodeCountPossible() {

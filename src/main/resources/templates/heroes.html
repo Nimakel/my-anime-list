@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Герои')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wide">
+    <div class="heading">
+        <h1>Герои</h1>
+        <a sec:authorize="hasAuthority('ADMIN')" class="button" th:href="@{/admin/heroes/new}">Добавить героя</a>
+    </div>
+    <form class="search" method="get" th:action="@{/heroes}" role="search">
+        <input type="search" name="q" th:value="${q}" placeholder="Имя в любом написании" aria-label="Имя">
+        <button class="main">Найти</button>
+    </form>
+    <p class="muted" role="status" th:text="'Найдено: ' + ${heroes.size()}"></p>
+    <p th:if="${heroes.isEmpty() and q != null and !q.isBlank()}">Никого не нашлось. <a th:href="@{/heroes}">Показать всех</a></p>
+    <p th:if="${heroes.isEmpty() and (q == null or q.isBlank())}">Героев пока нет.</p>
+    <ul class="cards heroes">
+        <li th:each="hero : ${heroes}"><a th:replace="~{layout :: hero(${hero}, ${titles.get(hero.id)})}"></a></li>
+    </ul>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

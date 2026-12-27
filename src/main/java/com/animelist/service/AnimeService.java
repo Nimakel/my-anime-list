@@ -23,5 +23,7 @@ public interface AnimeService {
 
     List<Anime> findAllByAuthorId(Long id);
 
+    List<Anime> findAllByHeroId(Long id);
+
     List<Anime> findAllBySeriesId(Long id);
 }

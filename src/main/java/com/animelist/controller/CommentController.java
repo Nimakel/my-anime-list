@@ -25,6 +25,16 @@ public class CommentController {
         return "redirect:/people/" + id + "#comments";
     }
 
+    @PostMapping("/heroes/{id}/comments")
+    public String addToHero(@PathVariable Long id, @RequestParam String text,
+                            @RequestParam(defaultValue = "false") boolean spoiler,
+                            Principal principal, RedirectAttributes flash) {
+        if (isValid(text, spoiler, flash)) {
+            commentService.addToHero(id, principal.getName(), clean(text), spoiler);
+        }
+        return "redirect:/heroes/" + id + "#comments";
+    }
+
     @PostMapping("/anime/{id}/comments")
     public String addToTitle(@PathVariable Long id, @RequestParam String text,
                              @RequestParam(defaultValue = "false") boolean spoiler,
@@ -46,9 +56,10 @@ public class CommentController {
     }
 
     private String backTo(Comment comment) {
-        return "redirect:" + (comment.getAnime() != null
-                ? "/anime/" + comment.getAnime().getId()
-                : "/people/" + comment.getPerson().getId()) + "#comments";
+        String page = comment.getAnime() != null ? "/anime/" + comment.getAnime().getId()
+                : comment.getHero() != null ? "/heroes/" + comment.getHero().getId()
+                : "/people/" + comment.getPerson().getId();
+        return "redirect:" + page + "#comments";
     }
 
     private boolean isValid(String text, boolean spoiler, RedirectAttributes flash) {

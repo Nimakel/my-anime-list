@@ -10,7 +10,11 @@ public interface FavoriteService {
 
     boolean isFavoritePerson(String login, Long personId);
 
+    boolean isFavoriteHero(String login, Long heroId);
+
     void setFavoriteTitle(String login, Long animeId, boolean favorite);
 
     void setFavoritePerson(String login, Long personId, boolean favorite);
+
+    void setFavoriteHero(String login, Long heroId, boolean favorite);
 }

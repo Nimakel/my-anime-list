@@ -33,7 +33,7 @@ public class ImageController {
                 .body(image.getData());
     }
 
-    @PostMapping("/admin/{subject:anime|people|studios}/{id}/image")
+    @PostMapping("/admin/{subject:anime|people|heroes|studios}/{id}/image")
     public String save(@PathVariable String subject, @PathVariable Long id,
                        @RequestParam MultipartFile file,
                        @RequestParam(required = false) String source,
@@ -47,7 +47,7 @@ public class ImageController {
         return "redirect:/admin/" + subject + "/" + id + "#image";
     }
 
-    @PostMapping("/admin/{subject:anime|people|studios}/{id}/image/delete")
+    @PostMapping("/admin/{subject:anime|people|heroes|studios}/{id}/image/delete")
     public String delete(@PathVariable String subject, @PathVariable Long id,
                          RedirectAttributes flash) {
         imageService.delete(subject(subject), id);

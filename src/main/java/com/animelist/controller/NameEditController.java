@@ -17,7 +17,7 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 
 /**
- * Creating, renaming and merging people and studios. Similar names are shown before saving.
+ * Creating, renaming and merging people, heroes and studios. Similar names are shown before saving.
  */
 @AllArgsConstructor
 public abstract class NameEditController<T extends NamedEntity, F extends NameForm> {
@@ -26,10 +26,10 @@ public abstract class NameEditController<T extends NamedEntity, F extends NameFo
     private final ImageService imageService;
     private final Section section;
 
-    /** Texts and addresses that differ between people and studios. */
+    /** Texts and addresses that differ between the kinds of records. */
     public record Section(String path, String publicPath, String listPath, String creating,
                           String editing, String nameLabel, String different,
-                          boolean person) {
+                          String kind) {
     }
 
     public record Suggestion(Long id, String name, List<String> aliases) {

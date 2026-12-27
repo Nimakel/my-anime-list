@@ -4,10 +4,12 @@ import com.animelist.dto.request.AnimeForm;
 import com.animelist.dto.request.CatalogueFilter;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
+import com.animelist.model.AnimeHero;
 import com.animelist.model.Series;
 import com.animelist.model.Studio;
 import com.animelist.repository.AnimeRepository;
 import com.animelist.repository.AuthorRepository;
+import com.animelist.repository.HeroRepository;
 import com.animelist.repository.SeriesRepository;
 import com.animelist.repository.StudioRepository;
 import com.animelist.service.AnimeService;
@@ -24,9 +26,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
@@ -44,6 +48,7 @@ public class CatalogueServiceImpl implements CatalogueService {
     private final SeriesRepository seriesRepository;
     private final StudioRepository studioRepository;
     private final AuthorRepository authorRepository;
+    private final HeroRepository heroRepository;
     private final AnimeService animeService;
 
     @Override
@@ -79,6 +84,10 @@ public class CatalogueServiceImpl implements CatalogueService {
                 .sorted(Comparator.comparing(a -> a.getAuthor().getName()))
                 .collect(Collectors.groupingBy(AnimeAuthor::getJob, Collectors.mapping(
                         a -> a.getAuthor().getId(), Collectors.toList()))));
+        form.getHeroes().putAll(anime.getHeroes().stream()
+                .sorted(Comparator.comparing(h -> h.getHero().getName()))
+                .collect(Collectors.groupingBy(AnimeHero::getRole, Collectors.mapping(
+                        h -> h.getHero().getId(), Collectors.toList()))));
         return form;
     }
 
@@ -103,6 +112,12 @@ public class CatalogueServiceImpl implements CatalogueService {
         form.getAuthors().forEach((job, ids) -> authorRepository.findAllById(ids).forEach(
                 author -> authors.add(new AnimeAuthor(author, job))));
         anime.setAuthors(authors);
+        // Chosen in several lists by mistake, a hero keeps the most important role.
+        Map<Long, AnimeHero.HeroRole> roles = new HashMap<>();
+        form.getHeroes().forEach((role, ids) -> ids.forEach(hero -> roles.putIfAbsent(hero, role)));
+        anime.setHeroes(heroRepository.findAllById(roles.keySet()).stream()
+                .map(hero -> new AnimeHero(hero, roles.get(hero.getId())))
+                .collect(Collectors.toSet()));
         return animeRepository.save(anime);
     }
 

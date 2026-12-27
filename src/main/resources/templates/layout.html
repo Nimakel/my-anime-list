@@ -13,6 +13,7 @@
     <nav sec:authorize="isAuthenticated()" aria-label="Сайт">
         <a th:href="@{/}">Каталог</a>
         <a th:href="@{/people}">Люди</a>
+        <a th:href="@{/heroes}">Герои</a>
         <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/studios}">Студии</a>
         <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/invitations}">Приглашения</a>
         <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/moderation}">Модерация</a>
@@ -34,6 +35,14 @@
     <img th:if="${anime.imageId}" th:src="@{/images/{id}(id=${anime.imageId})}" loading="lazy" alt="">
     <span th:unless="${anime.imageId}" th:text="${#strings.abbreviate(anime.title, 70)}"></span>
 </div>
+<a th:fragment="hero(hero, note)" class="card" th:href="@{/heroes/{id}(id=${hero.id})}">
+    <div class="cover" aria-hidden="true" th:classappend="${'c' + hero.id % 8}">
+        <img th:if="${hero.imageId}" th:src="@{/images/{id}(id=${hero.imageId})}" loading="lazy" alt="">
+        <span th:unless="${hero.imageId}" th:text="${#strings.abbreviate(hero.name, 70)}"></span>
+    </div>
+    <b th:text="${hero.name}"></b>
+    <span class="muted" th:if="${note}" th:text="${note}"></span>
+</a>
 <a th:fragment="card(anime, currentId)" class="card" th:href="@{/anime/{id}(id=${anime.id})}"
    th:attr="aria-current=${anime.id == currentId ? 'page' : null}">
     <div th:replace="~{layout :: cover(${anime})}"></div>

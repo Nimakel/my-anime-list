@@ -3,8 +3,10 @@ package com.animelist.controller;
 import com.animelist.dto.request.AnimeForm;
 import com.animelist.model.Anime;
 import com.animelist.model.AnimeAuthor;
+import com.animelist.model.AnimeHero;
 import com.animelist.model.NamedEntity;
 import com.animelist.repository.AuthorRepository;
+import com.animelist.repository.HeroRepository;
 import com.animelist.repository.SeriesRepository;
 import com.animelist.repository.StudioRepository;
 import com.animelist.service.AnimeService;
@@ -34,6 +36,7 @@ public class AnimeEditController {
     private final ImageService imageService;
     private final SeriesRepository seriesRepository;
     private final AuthorRepository authorRepository;
+    private final HeroRepository heroRepository;
     private final StudioRepository studioRepository;
 
     @GetMapping("/new")
@@ -87,6 +90,9 @@ public class AnimeEditController {
         // Also names the people and studios when the form comes back with errors.
         model.addAttribute("people", names(authorRepository.findAllById(
                 form.getAuthors().values().stream().flatMap(List::stream).distinct().toList())));
+        model.addAttribute("roles", AnimeHero.HeroRole.values());
+        model.addAttribute("heroes", names(heroRepository.findAllById(
+                form.getHeroes().values().stream().flatMap(List::stream).distinct().toList())));
         model.addAttribute("studios", names(studioRepository.findAllById(form.getStudios())));
         model.addAttribute("allSeries", seriesRepository.findAll(Sort.by("name")));
         return "anime-form";

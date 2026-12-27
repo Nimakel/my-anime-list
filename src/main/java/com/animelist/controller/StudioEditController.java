@@ -17,7 +17,7 @@ public class StudioEditController extends NameEditController<Studio, NameForm> {
 
     public StudioEditController(StudioService studioService, ImageService imageService) {
         super(studioService, imageService, new Section("/admin/studios", "/?studio=", "/admin/studios",
-                "Новая студия", "Изменить студию", "Название", "Это другая студия", false));
+                "Новая студия", "Изменить студию", "Название", "Это другая студия", "studios"));
         this.studioService = studioService;
     }
 

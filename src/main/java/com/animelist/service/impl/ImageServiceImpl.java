@@ -8,6 +8,7 @@ import com.animelist.model.Image;
 import com.animelist.repository.ImageRepository;
 import com.animelist.service.AnimeService;
 import com.animelist.service.AuthorService;
+import com.animelist.service.HeroService;
 import com.animelist.service.ImageService;
 import com.animelist.service.StudioService;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ public class ImageServiceImpl implements ImageService {
     private final ImageRepository imageRepository;
     private final AnimeService animeService;
     private final AuthorService authorService;
+    private final HeroService heroService;
     private final StudioService studioService;
 
     @Override
@@ -79,6 +81,7 @@ public class ImageServiceImpl implements ImageService {
         return switch (subject) {
             case ANIME -> animeService.get(id);
             case PEOPLE -> authorService.get(id);
+            case HEROES -> heroService.get(id);
             case STUDIOS -> studioService.get(id);
         };
     }

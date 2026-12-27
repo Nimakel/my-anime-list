@@ -22,7 +22,7 @@
         <label for="aliases">Другие написания</label>
         <textarea id="aliases" th:field="*{aliases}" rows="4" aria-describedby="aliases-hint"></textarea>
         <p id="aliases-hint" class="muted">Каждое с новой строки. По ним запись найдётся в поиске.</p>
-        <th:block th:if="${section.person}">
+        <th:block th:if="${section.kind == 'people'}">
             <label for="mainJob">Основная роль</label>
             <select id="mainJob" th:field="*{mainJob}" aria-describedby="job-hint">
                 <option value="">Определять по работам</option>
@@ -42,12 +42,23 @@
             <input id="activeTo" th:field="*{activeTo}" type="number" inputmode="numeric" min="1800" max="2100" aria-describedby="active-hint">
             <p id="active-hint" class="muted">Оставьте пустым, если человек ещё работает.</p>
         </th:block>
+        <th:block th:if="${section.kind == 'heroes'}">
+            <label for="description">Описание</label>
+            <textarea id="description" th:field="*{description}" maxlength="5000" rows="5" aria-describedby="about-hint"></textarea>
+            <p id="about-hint" class="muted">Без спойлеров: описание видно сразу.</p>
+            <label for="lifeStatus">Жив или мёртв</label>
+            <select id="lifeStatus" th:field="*{lifeStatus}" aria-describedby="life-hint">
+                <option value="">Не указано</option>
+                <option th:each="item : ${lifeStatuses}" th:value="${item}" th:text="${item.label}"></option>
+            </select>
+            <p id="life-hint" class="muted">На странице спрятано под кнопкой «Спойлер».</p>
+        </th:block>
         <button class="main">Сохранить</button>
     </form>
-    <th:block th:if="${id != null}"><section th:replace="~{image :: edit(${section.person ? 'people' : 'studios'})}"></section></th:block>
+    <th:block th:if="${id != null}"><section th:replace="~{image :: edit(${section.kind})}"></section></th:block>
     <section th:if="${id != null}">
         <h2>Объединить с другой записью</h2>
-        <p>Если это дубль, выберите основную запись. К ней перейдут все работы и написания<th:block th:if="${section.person}">, комментарии и недостающие сведения</th:block>, а эта запись удалится. Отменить это нельзя.</p>
+        <p>Если это дубль, выберите основную запись. К ней перейдут все работы и написания<th:block th:if="${section.kind != 'studios'}">, комментарии и недостающие сведения</th:block>, а эта запись удалится. Отменить это нельзя.</p>
         <form th:action="@{{path}/{id}/merge(path=${section.path},id=${id})}" method="post" class="fields">
             <p class="bad" role="alert" th:if="${mergeError}" th:text="${mergeError}"></p>
             <div class="picker" data-single data-name="into" th:data-url="@{{path}(path=${section.path})}">
@@ -62,7 +73,7 @@
     </section>
     <section th:if="${id != null and !hasWorks}">
         <h2>Удалить</h2>
-        <p>Эта запись не привязана ни к одному тайтлу.<th:block th:if="${section.person}"> Комментарии к ней тоже удалятся.</th:block></p>
+        <p>Эта запись не привязана ни к одному тайтлу.<th:block th:if="${section.kind != 'studios'}"> Комментарии к ней тоже удалятся.</th:block></p>
         <form th:action="@{{path}/{id}/delete(path=${section.path},id=${id})}" method="post"><button>Удалить запись</button></form>
     </section>
 </main>
