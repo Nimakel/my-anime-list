@@ -75,6 +75,7 @@ public class CatalogueController {
                         Authentication principal, Model model) {
         Anime anime = animeService.get(id);
         model.addAttribute("rating", listService.getRatingSummary(id));
+        model.addAttribute("topPlace", listService.findTopPlace(id).orElse(null));
         model.addAttribute("score", listService.findScore(principal.getName(), id).orElse(null));
         model.addAttribute("entry", listService.findEntry(principal.getName(), id).orElse(null));
         model.addAttribute("favorite",

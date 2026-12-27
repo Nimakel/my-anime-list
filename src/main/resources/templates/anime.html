@@ -15,6 +15,7 @@
             <p class="description" th:if="${anime.description}" th:text="${anime.description}"></p>
             <p class="muted" th:unless="${anime.description}">Описания пока нет.</p>
             <dl>
+                <th:block th:if="${topPlace}"><dt>Топ 100</dt><dd><a th:href="@{/top} + '#anime-' + ${anime.id}" th:text="|${topPlace} место|"></a></dd></th:block>
                 <dt>Тип</dt><dd th:text="${anime.kind.label}"></dd>
                 <dt>Статус</dt><dd th:text="${anime.status.label}"></dd>
                 <th:block th:if="${anime.releaseYear}"><dt>Премьера</dt><dd th:text="${anime.releaseSeason != null ? anime.releaseSeason.label + ' ' : ''} + ${anime.releaseYear}"></dd></th:block>
