@@ -12,6 +12,6 @@ import java.util.Set;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByLogin(String login);
-    @Query("SELECT u FROM User u LEFT JOIN u.roles ur WHERE ur.roleName = :role")
+    @Query("SELECT u FROM User u JOIN u.roles ur WHERE ur = :role")
     List<User> findAllByRole(Role role);
 }

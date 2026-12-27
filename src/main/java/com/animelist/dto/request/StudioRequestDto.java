@@ -4,5 +4,5 @@ import lombok.Data;
 
 @Data
 public class StudioRequestDto {
-    private String studioName;
+    private String name;
 }

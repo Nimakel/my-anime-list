@@ -5,5 +5,5 @@ import lombok.Data;
 @Data
 public class StudioResponseDto {
     private Long id;
-    private String studioName;
+    private String name;
 }

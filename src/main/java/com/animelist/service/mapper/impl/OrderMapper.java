@@ -5,7 +5,6 @@ import com.animelist.model.Order;
 import com.animelist.service.AnimeService;
 import com.animelist.service.mapper.MapperToModel;
 import org.springframework.stereotype.Component;
-import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
@@ -17,9 +16,10 @@ public class OrderMapper implements MapperToModel<OrderRequestDto, Order> {
     public Order mapToModel(OrderRequestDto orderRequestDto) {
         Order order = new Order();
         order.setAnime(animeService.get(orderRequestDto.getAnimeId()));
-        order.setChangesDate(LocalDateTime.now());
-        order.setMark(order.getMark());
-        order.setList(order.getList());
+        order.setStatus(orderRequestDto.getStatus());
+        order.setEpisodesWatched(orderRequestDto.getEpisodesWatched());
+        order.setNote(orderRequestDto.getNote());
+        order.setNotePublic(orderRequestDto.isNotePublic());
         return order;
     }
 }

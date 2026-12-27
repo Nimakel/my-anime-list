@@ -4,10 +4,12 @@ import com.animelist.model.Studio;
 import com.animelist.repository.StudioRepository;
 import com.animelist.service.StudioService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 @Service
+@Transactional
 public class StudioServiceImpl implements StudioService {
     private final StudioRepository studioRepository;
 
@@ -26,7 +28,7 @@ public class StudioServiceImpl implements StudioService {
     public Studio update(Long id, Studio studio) {
         Studio reference = studioRepository.findById(id).orElseThrow(() ->
                 new RuntimeException("Can't get Studio from DB for update by ID: " + id));
-        reference.setStudioName(studio.getStudioName());
+        reference.setName(studio.getName());
         return reference;
     }
 

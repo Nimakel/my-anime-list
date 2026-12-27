@@ -10,7 +10,7 @@ public class StudioMapper implements MapperToModel<StudioRequestDto, Studio> {
     @Override
     public Studio mapToModel(StudioRequestDto studioRequestDto) {
         Studio studio = new Studio();
-        studio.setStudioName(studio.getStudioName());
+        studio.setName(studioRequestDto.getName());
         return studio;
     }
 }

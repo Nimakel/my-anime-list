@@ -4,7 +4,6 @@ import com.animelist.dto.request.UserRequestDto;
 import com.animelist.dto.response.UserResponseDto;
 import com.animelist.model.Role;
 import com.animelist.model.User;
-import com.animelist.service.OrderService;
 import com.animelist.service.RoleService;
 import com.animelist.service.mapper.MapperToDto;
 import com.animelist.service.mapper.MapperToModel;
@@ -17,7 +16,6 @@ import lombok.AllArgsConstructor;
 public class UserMapper implements MapperToModel<UserRequestDto, User>,
         MapperToDto<User, UserResponseDto> {
     private final RoleService roleService;
-    private final OrderService orderService;
 
     @Override
     public UserResponseDto mapToDto(User user) {
@@ -30,10 +28,9 @@ public class UserMapper implements MapperToModel<UserRequestDto, User>,
     @Override
     public User mapToModel(UserRequestDto userRequestDto) {
         User user = new User();
-        user.setLogin(user.getLogin());
-        user.setRoles(Set.of(roleService.getByName(String.valueOf(Role.RoleName.USER))));
-        user.setOrders(orderService.getOrdersByUserId(user.getId()));
-        user.setPassword(user.getPassword());
+        user.setLogin(userRequestDto.getLogin());
+        user.setRoles(Set.of(roleService.getByName(Role.RoleName.USER)));
+        user.setPassword(userRequestDto.getPassword());
         return user;
     }
 }

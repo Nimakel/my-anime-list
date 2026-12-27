@@ -8,6 +8,6 @@ import java.util.List;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
-    @Query("SELECT o FROM User o LEFT JOIN o.orders WHERE o.id = :id")
+    @Query("SELECT o FROM Order o WHERE o.user.id = :id")
     List<Order> getOrdersByUserId(Long id);
 }

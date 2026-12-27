@@ -6,7 +6,7 @@ import java.util.Optional;
 public interface RoleService {
     Role add(Role role);
 
-    Role getByName(String roleName);
+    Role getByName(Role.RoleName roleName);
 
     void delete(Long id);
 }

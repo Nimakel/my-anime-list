@@ -4,13 +4,14 @@ import com.animelist.model.Order;
 import com.animelist.repository.OrderRepository;
 import com.animelist.service.OrderService;
 import org.springframework.stereotype.Service;
-import java.time.LocalDateTime;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 @Service
+@Transactional
 public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
 
@@ -29,9 +30,10 @@ public class OrderServiceImpl implements OrderService {
         Order reference = orderRepository.findById(id).orElseThrow(() ->
                 new RuntimeException("Can't get Order from DB for update by ID: " + id));
         reference.setAnime(order.getAnime());
-        reference.setMark(order.getMark());
-        reference.setList(order.getList());
-        reference.setChangesDate(LocalDateTime.now());
+        reference.setStatus(order.getStatus());
+        reference.setEpisodesWatched(order.getEpisodesWatched());
+        reference.setNote(order.getNote());
+        reference.setNotePublic(order.isNotePublic());
         return reference;
     }
 
